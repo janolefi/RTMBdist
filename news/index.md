@@ -13,6 +13,19 @@
   and likewise for the `p`, `q` and `r` functions. The old names still
   work but are deprecated and give a warning.
 
+- Added the generalised beta distribution of the first kind
+  ([`dgenbeta()`](https://janolefi.github.io/RTMBdist/reference/genbeta.md)),
+  with matching `p`, `q` and `r` functions, in the parameterisation of
+  the `GB1` family of `gamlss.dist`. It is a distribution for
+  proportions with two more shape parameters than the beta distribution,
+  which is the special case `nu = tau = 1`. All functions are
+  differentiable, both tails of the distribution function are accurate,
+  and one-step-ahead residuals via `method = "cdf"` are supported. It is
+  not to be confused with
+  [`dgenbeta2()`](https://janolefi.github.io/RTMBdist/reference/genbeta2.md),
+  the distribution of the second kind, which lives on the positive real
+  line.
+
 - Added the ordered beta distribution
   ([`dordbeta()`](https://janolefi.github.io/RTMBdist/reference/ordbeta.md))
   of Kubinec (2023), with matching `p` and `r` functions, for

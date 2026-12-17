@@ -222,6 +222,11 @@ qqnorm(osa$res); abline(0, 1)
   [`qgamma2()`](https://janolefi.github.io/RTMBdist/reference/gamma2.md)
   [`rgamma2()`](https://janolefi.github.io/RTMBdist/reference/gamma2.md)
   : Reparameterised gamma distribution
+- [`dgenbeta()`](https://janolefi.github.io/RTMBdist/reference/genbeta.md)
+  [`pgenbeta()`](https://janolefi.github.io/RTMBdist/reference/genbeta.md)
+  [`qgenbeta()`](https://janolefi.github.io/RTMBdist/reference/genbeta.md)
+  [`rgenbeta()`](https://janolefi.github.io/RTMBdist/reference/genbeta.md)
+  : Generalised beta distribution of the first kind
 - [`dgenbeta2()`](https://janolefi.github.io/RTMBdist/reference/genbeta2.md)
   [`pgenbeta2()`](https://janolefi.github.io/RTMBdist/reference/genbeta2.md)
   [`qgenbeta2()`](https://janolefi.github.io/RTMBdist/reference/genbeta2.md)

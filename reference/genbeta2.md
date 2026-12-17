@@ -140,6 +140,10 @@ the GB2 with \\p = q = 1\\, and the beta prime distribution
 the GB2 with \\a = b = 1\\. The \\k\\-th moment exists for \\-ap \< k \<
 aq\\.
 
+The generalised beta distribution of the first kind,
+[`dgenbeta`](https://janolefi.github.io/RTMBdist/reference/genbeta.md),
+is a different distribution on the unit interval.
+
 The distribution functions are differentiable, so one-step-ahead (OSA)
 residuals via
 `RTMB::`[`oneStepPredict`](https://rdrr.io/pkg/RTMB/man/OSA-residuals.html)
@@ -158,6 +162,7 @@ Economics and Actuarial Sciences. Wiley.
 
 ## See also
 
+[genbeta](https://janolefi.github.io/RTMBdist/reference/genbeta.md),
 [llogis](https://janolefi.github.io/RTMBdist/reference/llogis.md),
 [betaprime](https://janolefi.github.io/RTMBdist/reference/betaprime.md),
 [pareto](https://janolefi.github.io/RTMBdist/reference/pareto.md)

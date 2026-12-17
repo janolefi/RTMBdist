@@ -54,6 +54,11 @@ distributions listed
 - [`gamma2(mean, sd)`](https://janolefi.github.io/RTMBdist/reference/gamma2.md):
   Gamma distribution reparameterised by mean and standard deviation
 
+- [`genbeta(mu, sigma, nu, tau)`](https://janolefi.github.io/RTMBdist/reference/genbeta.md):
+  Generalised beta distribution of the first kind (GB1) on the unit
+  interval, parameterised by location `mu`, scale `sigma`, and shapes
+  `nu` and `tau`
+
 - [`genbeta2(scale, shape1, shape2, shape3)`](https://janolefi.github.io/RTMBdist/reference/genbeta2.md):
   Generalised beta distribution of the second kind (GB2) parameterised
   by scale `scale` and shapes `shape1`, `shape2` and `shape3`
