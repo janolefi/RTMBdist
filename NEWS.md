@@ -1,5 +1,7 @@
 # RTMBdist (development version)
 
+- The generalised beta distribution of the second kind is now called `dgenbeta2()` instead of `dgb2()`, in line with `dgengamma()` and `dgenpois()`, and likewise for the `p`, `q` and `r` functions. The old names still work but are deprecated and give a warning.
+
 - Added the ordered beta distribution (`dordbeta()`) of Kubinec (2023), with matching `p` and `r` functions, for proportions that include exact zeros and ones. It is a zero- and one-inflated beta distribution whose zero and one probabilities follow from `mu` and two cutpoints on the logit scale, so a covariate on `mu` acts on the zeros, the ones and the proportions in between at once. The parameterisation is that of the `ordbeta` family of `glmmTMB`.
 
 - Hessians are now sparse for models with random effects in `dbell2()` or in the shape parameter `nu` of `dbccg()`, `dbct()` and `dbcpe()`, where every random effect was previously linked to every other one. With many random effects, this makes the Laplace approximation much cheaper. Elementwise minima and maxima, which many distributions and copulas use internally, are also taped much faster for long vectors.

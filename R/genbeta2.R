@@ -28,6 +28,9 @@
 #' residuals via \code{RTMB::\link[RTMB]{oneStepPredict}} with
 #' \code{method = "cdf"} are supported.
 #'
+#' \code{dgb2}, \code{pgb2}, \code{qgb2} and \code{rgb2} are the former names of the
+#' \code{genbeta2} functions. They are deprecated and will be removed in a future version.
+#'
 #' @references
 #' McDonald, J. B. (1984) Some generalized functions for the size distribution of income.
 #' Econometrica, 52, 647-663.
@@ -45,6 +48,7 @@
 #' @param shape3 shape parameter \eqn{q}, must be positive.
 #' @param log,log.p logical; if \code{TRUE}, probabilities/ densities \eqn{p} are returned as \eqn{\log(p)}.
 #' @param lower.tail logical; if \code{TRUE} (default), probabilities are \eqn{P[X \le x]}, otherwise \eqn{P[X > x]}.
+#' @param ... arguments passed on to the corresponding \code{genbeta2} function.
 #'
 #' @return
 #' \code{d...} gives the density, \code{p...} gives the distribution function,
@@ -52,34 +56,35 @@
 #'
 #' @examples
 #' set.seed(1)
-#' x <- rgb2(5, scale = 2, shape1 = 3, shape2 = 1.5, shape3 = 0.8)
-#' d <- dgb2(x, 2, 3, 1.5, 0.8)
-#' p <- pgb2(x, 2, 3, 1.5, 0.8)
-#' q <- qgb2(p, 2, 3, 1.5, 0.8)
+#' x <- rgenbeta2(5, scale = 2, shape1 = 3, shape2 = 1.5, shape3 = 0.8)
+#' d <- dgenbeta2(x, 2, 3, 1.5, 0.8)
+#' p <- pgenbeta2(x, 2, 3, 1.5, 0.8)
+#' q <- qgenbeta2(p, 2, 3, 1.5, 0.8)
 #'
 #' d <- ddagum(x, 2, 3, 1.5)
 #' d <- dsinmad(x, 2, 3, 0.8)
 #' d <- dlomax(x, 2, 0.8)
-#' @name gb2
+#' @name genbeta2
+#' @aliases gb2
 NULL
 
-#' @rdname gb2
+#' @rdname genbeta2
 #' @export
-dgb2 <- function(x, scale = 1, shape1, shape2, shape3, log = FALSE) {
+dgenbeta2 <- function(x, scale = 1, shape1, shape2, shape3, log = FALSE) {
 
   if (!ad_context()) {
     args <- as.list(environment())
     simulation_check(args) # informative error message if likelihood in wrong order
-    check_gb2(scale, shape1, shape2, shape3)
+    check_genbeta2(scale, shape1, shape2, shape3)
   }
 
   # potentially escape to RNG or CDF
   if (inherits(x, "simref")) {
-    return(dGenericSim("dgb2", x = x, scale = scale, shape1 = shape1, shape2 = shape2,
+    return(dGenericSim("dgenbeta2", x = x, scale = scale, shape1 = shape1, shape2 = shape2,
                        shape3 = shape3, log = log))
   }
   if (inherits(x, "osa")) {
-    return(dGenericOSA("dgb2", x = x, scale = scale, shape1 = shape1, shape2 = shape2,
+    return(dGenericOSA("dgenbeta2", x = x, scale = scale, shape1 = shape1, shape2 = shape2,
                        shape3 = shape3, log = log))
   }
 
@@ -96,12 +101,12 @@ dgb2 <- function(x, scale = 1, shape1, shape2, shape3, log = FALSE) {
   return(exp(logdens))
 }
 
-#' @rdname gb2
+#' @rdname genbeta2
 #' @export
 #' @importFrom RTMB plogis
-pgb2 <- function(q, scale = 1, shape1, shape2, shape3, lower.tail = TRUE, log.p = FALSE) {
+pgenbeta2 <- function(q, scale = 1, shape1, shape2, shape3, lower.tail = TRUE, log.p = FALSE) {
 
-  if (!ad_context()) check_gb2(scale, shape1, shape2, shape3)
+  if (!ad_context()) check_genbeta2(scale, shape1, shape2, shape3)
 
   t <- shape1 * log(q * (1 - smaller(q, 0)) / scale) # negative q is treated as 0
 
@@ -116,11 +121,11 @@ pgb2 <- function(q, scale = 1, shape1, shape2, shape3, lower.tail = TRUE, log.p 
   p
 }
 
-#' @rdname gb2
+#' @rdname genbeta2
 #' @export
-qgb2 <- function(p, scale = 1, shape1, shape2, shape3, lower.tail = TRUE, log.p = FALSE) {
+qgenbeta2 <- function(p, scale = 1, shape1, shape2, shape3, lower.tail = TRUE, log.p = FALSE) {
 
-  if (!ad_context()) check_gb2(scale, shape1, shape2, shape3)
+  if (!ad_context()) check_genbeta2(scale, shape1, shape2, shape3)
 
   if (log.p) p <- exp(p)
   if (!lower.tail) p <- 1 - p
@@ -132,17 +137,17 @@ qgb2 <- function(p, scale = 1, shape1, shape2, shape3, lower.tail = TRUE, log.p 
   scale * exp(qlogis(beta_ad(qbeta, p, shape2, shape3)) / shape1)
 }
 
-#' @rdname gb2
+#' @rdname genbeta2
 #' @export
 #' @importFrom stats rbeta
-rgb2 <- function(n, scale = 1, shape1, shape2, shape3) {
+rgenbeta2 <- function(n, scale = 1, shape1, shape2, shape3) {
 
-  check_gb2(scale, shape1, shape2, shape3)
+  check_genbeta2(scale, shape1, shape2, shape3)
 
   scale * exp(qlogis(rbeta(n, shape2, shape3)) / shape1)
 }
 
-check_gb2 <- function(scale, shape1, shape2, shape3) {
+check_genbeta2 <- function(scale, shape1, shape2, shape3) {
   if (any(scale <= 0)) stop("scale must be positive.")
   if (any(shape1 <= 0)) stop("shape1 must be positive.")
   if (any(shape2 <= 0)) stop("shape2 must be positive.")
@@ -150,7 +155,7 @@ check_gb2 <- function(scale, shape1, shape2, shape3) {
 }
 
 
-#' @rdname gb2
+#' @rdname genbeta2
 #' @export
 ddagum <- function(x, scale = 1, shape1, shape2, log = FALSE) {
 
@@ -164,29 +169,29 @@ ddagum <- function(x, scale = 1, shape1, shape2, log = FALSE) {
     return(dGenericOSA("ddagum", x = x, scale = scale, shape1 = shape1, shape2 = shape2, log = log))
   }
 
-  dgb2(x, scale, shape1, shape2, 1, log = log)
+  dgenbeta2(x, scale, shape1, shape2, 1, log = log)
 }
 
-#' @rdname gb2
+#' @rdname genbeta2
 #' @export
 pdagum <- function(q, scale = 1, shape1, shape2, lower.tail = TRUE, log.p = FALSE) {
-  pgb2(q, scale, shape1, shape2, 1, lower.tail = lower.tail, log.p = log.p)
+  pgenbeta2(q, scale, shape1, shape2, 1, lower.tail = lower.tail, log.p = log.p)
 }
 
-#' @rdname gb2
+#' @rdname genbeta2
 #' @export
 qdagum <- function(p, scale = 1, shape1, shape2, lower.tail = TRUE, log.p = FALSE) {
-  qgb2(p, scale, shape1, shape2, 1, lower.tail = lower.tail, log.p = log.p)
+  qgenbeta2(p, scale, shape1, shape2, 1, lower.tail = lower.tail, log.p = log.p)
 }
 
-#' @rdname gb2
+#' @rdname genbeta2
 #' @export
 rdagum <- function(n, scale = 1, shape1, shape2) {
-  rgb2(n, scale, shape1, shape2, 1)
+  rgenbeta2(n, scale, shape1, shape2, 1)
 }
 
 
-#' @rdname gb2
+#' @rdname genbeta2
 #' @export
 dsinmad <- function(x, scale = 1, shape1, shape3, log = FALSE) {
 
@@ -200,29 +205,29 @@ dsinmad <- function(x, scale = 1, shape1, shape3, log = FALSE) {
     return(dGenericOSA("dsinmad", x = x, scale = scale, shape1 = shape1, shape3 = shape3, log = log))
   }
 
-  dgb2(x, scale, shape1, 1, shape3, log = log)
+  dgenbeta2(x, scale, shape1, 1, shape3, log = log)
 }
 
-#' @rdname gb2
+#' @rdname genbeta2
 #' @export
 psinmad <- function(q, scale = 1, shape1, shape3, lower.tail = TRUE, log.p = FALSE) {
-  pgb2(q, scale, shape1, 1, shape3, lower.tail = lower.tail, log.p = log.p)
+  pgenbeta2(q, scale, shape1, 1, shape3, lower.tail = lower.tail, log.p = log.p)
 }
 
-#' @rdname gb2
+#' @rdname genbeta2
 #' @export
 qsinmad <- function(p, scale = 1, shape1, shape3, lower.tail = TRUE, log.p = FALSE) {
-  qgb2(p, scale, shape1, 1, shape3, lower.tail = lower.tail, log.p = log.p)
+  qgenbeta2(p, scale, shape1, 1, shape3, lower.tail = lower.tail, log.p = log.p)
 }
 
-#' @rdname gb2
+#' @rdname genbeta2
 #' @export
 rsinmad <- function(n, scale = 1, shape1, shape3) {
-  rgb2(n, scale, shape1, 1, shape3)
+  rgenbeta2(n, scale, shape1, 1, shape3)
 }
 
 
-#' @rdname gb2
+#' @rdname genbeta2
 #' @export
 dlomax <- function(x, scale = 1, shape3, log = FALSE) {
 
@@ -236,23 +241,54 @@ dlomax <- function(x, scale = 1, shape3, log = FALSE) {
     return(dGenericOSA("dlomax", x = x, scale = scale, shape3 = shape3, log = log))
   }
 
-  dgb2(x, scale, 1, 1, shape3, log = log)
+  dgenbeta2(x, scale, 1, 1, shape3, log = log)
 }
 
-#' @rdname gb2
+#' @rdname genbeta2
 #' @export
 plomax <- function(q, scale = 1, shape3, lower.tail = TRUE, log.p = FALSE) {
-  pgb2(q, scale, 1, 1, shape3, lower.tail = lower.tail, log.p = log.p)
+  pgenbeta2(q, scale, 1, 1, shape3, lower.tail = lower.tail, log.p = log.p)
 }
 
-#' @rdname gb2
+#' @rdname genbeta2
 #' @export
 qlomax <- function(p, scale = 1, shape3, lower.tail = TRUE, log.p = FALSE) {
-  qgb2(p, scale, 1, 1, shape3, lower.tail = lower.tail, log.p = log.p)
+  qgenbeta2(p, scale, 1, 1, shape3, lower.tail = lower.tail, log.p = log.p)
 }
 
-#' @rdname gb2
+#' @rdname genbeta2
 #' @export
 rlomax <- function(n, scale = 1, shape3) {
-  rgb2(n, scale, 1, 1, shape3)
+  rgenbeta2(n, scale, 1, 1, shape3)
+}
+
+
+# deprecated former names
+
+#' @rdname genbeta2
+#' @export
+dgb2 <- function(...) {
+  .Deprecated("dgenbeta2")
+  dgenbeta2(...)
+}
+
+#' @rdname genbeta2
+#' @export
+pgb2 <- function(...) {
+  .Deprecated("pgenbeta2")
+  pgenbeta2(...)
+}
+
+#' @rdname genbeta2
+#' @export
+qgb2 <- function(...) {
+  .Deprecated("qgenbeta2")
+  qgenbeta2(...)
+}
+
+#' @rdname genbeta2
+#' @export
+rgb2 <- function(...) {
+  .Deprecated("rgenbeta2")
+  rgenbeta2(...)
 }
