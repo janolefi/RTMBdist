@@ -1,3 +1,7 @@
+# RTMBdist (development version)
+
+- Added the ordered beta distribution (`dordbeta()`) of Kubinec (2023), with matching `p` and `r` functions, for proportions that include exact zeros and ones. It is a zero- and one-inflated beta distribution whose zero and one probabilities follow from `mu` and two cutpoints on the logit scale, so a covariate on `mu` acts on the zeros, the ones and the proportions in between at once. The parameterisation is that of the `ordbeta` family of `glmmTMB`.
+
 # RTMBdist 1.2.1
 
 - `mcreport()` gains a `par` argument for the mean of the samples, which defaults to `obj$env$last.par.best` as before. A supplied precision matrix `Q`, dense or sparse, is now used for models without random effects too instead of being ignored with a warning. `Q` may also be the joint precision of the model parameters and trailing hyperparameters, such as log smoothing parameters, with `par` given for all coordinates; the hyperparameters are then sampled and dropped, so the parameter samples account for their uncertainty.

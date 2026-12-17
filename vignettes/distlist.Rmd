@@ -82,6 +82,8 @@ Note that some famous non-standard distributions (Tweedie, SHASHo, COM-Pois, Cau
 
 * [`oibeta2(mu, phi, oneprob)`](../reference/oibeta2.html): One-inflated beta distribution reparameterised by mean `mu`, precision `phi`, and one-probability `oneprob`
 
+* [`ordbeta(mu, phi, cut0, cut1)`](../reference/ordbeta.html): Ordered beta distribution for proportions with exact zeros and ones, parameterised by mean `mu` and precision `phi` of the beta part, and cutpoints `cut0` and `cut1` on the logit scale
+
 * [`pareto(mu)`](../reference/pareto.html): Pareto distribution parameterised by `mu`
 
 * [`powerexp(mu, sigma, nu)`](../reference/powerexp.html): Power exponential distribution parameterised by mean `mu`, standard deviation `sigma` and shape `nu`
