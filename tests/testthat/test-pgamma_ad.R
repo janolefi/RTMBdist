@@ -1,4 +1,4 @@
-# Tests for the atomic tapes in R/atomic.R
+# Tests for the AD version of pgamma in R/pgamma_ad.R
 
 test_that("pgamma_ad matches stats::pgamma, in and outside AD context", {
   x <- c(-1, 0, 1e-8, 0.3, 1, 1.999, 2, 2.001, 7, 60, 1e3, Inf)
@@ -31,9 +31,9 @@ test_that("pgamma_ad has correct second and finite third derivatives, also where
   expect_true(all(is.finite(F3$jacobian(c(0, 0.5)))))
 })
 
-test_that("the atomic tape is reused across independent tapes", {
-  F1 <- RTMB::MakeTape(function(p) pgamma_ad(1.3, p), 2)
-  F2 <- RTMB::MakeTape(function(p) sum(pgamma_ad(c(0.4, 5), p)), 3)
-  expect_equal(F1(2.5), stats::pgamma(1.3, 2.5), tolerance = 1e-14)
-  expect_equal(F2(3.5), sum(stats::pgamma(c(0.4, 5), 3.5)), tolerance = 1e-14)
+test_that("pgamma_ad recycles AD and numeric arguments", {
+  F1 <- RTMB::MakeTape(function(p) sum(pgamma_ad(c(0.4, 5), p)), 3)
+  F2 <- RTMB::MakeTape(function(p) sum(pgamma_ad(p, c(0.5, 4))), 3)
+  expect_equal(F1(3.5), sum(stats::pgamma(c(0.4, 5), 3.5)), tolerance = 1e-14)
+  expect_equal(F2(1.2), sum(stats::pgamma(1.2, c(0.5, 4))), tolerance = 1e-14)
 })
