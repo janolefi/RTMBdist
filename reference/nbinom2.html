@@ -98,6 +98,9 @@ the negative binomial distribution reparameterised in terms of mean and size.</p
 <p><code>pnbinom</code> is an AD-compatible implementation of the standard parameterisation of the CDF, missing from <code>RTMB</code>.</p>
 <p>Reparameterises the negative binomial by mean \(\mu\) via \(p = r/(r+\mu)\):
 $$P(X=k;\,\mu,r) = \binom{k+r-1}{k}\left(\frac{r}{r+\mu}\right)^r\left(\frac{\mu}{r+\mu}\right)^k, \quad k = 0,1,2,\ldots$$</p>
+<p>This is also the Gamma-Poisson distribution: a Poisson distribution whose mean follows a gamma distribution
+with shape \(r\) and rate \(r/\mu\). For a gamma distribution with given <code>shape</code> and <code>rate</code>, use
+<code>mu = shape / rate</code> and <code>size = shape</code>.</p>
     </div>
 
     <div class="section level2">

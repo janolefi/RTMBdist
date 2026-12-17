@@ -870,7 +870,7 @@ system.time(
   opt_svt <- nlminb(obj_svt$par, obj_svt$fn, obj_svt$gr)
 )
 #>    user  system elapsed 
-#>  15.999   0.000   5.325
+#>  16.174   0.002   5.598
 sdr_svt <- sdreport(obj_svt)
 summary(sdr_svt, "report")
 #>          Estimate Std. Error
@@ -998,9 +998,10 @@ a point process observed on \[0, T\] is \sum_j \log \lambda(t_j) -
 \int_0^T \lambda(t) \\ dt, and the integral is \mu T + \sum_i K
 e^{\alpha (m_i - m_0)} G(T - t_i), where G is the Lomax distribution
 function. Hence
-[`dlomax()`](https://janolefi.github.io/RTMBdist/reference/gb2.md) and
-[`plomax()`](https://janolefi.github.io/RTMBdist/reference/gb2.md) give
-the whole likelihood. For the magnitudes above m_0, the
+[`dlomax()`](https://janolefi.github.io/RTMBdist/reference/genbeta2.md)
+and
+[`plomax()`](https://janolefi.github.io/RTMBdist/reference/genbeta2.md)
+give the whole likelihood. For the magnitudes above m_0, the
 Gutenberg-Richter law is an exponential distribution, which we
 generalise to a generalised Pareto distribution
 ([`dgpd()`](https://janolefi.github.io/RTMBdist/reference/gpd.md)).

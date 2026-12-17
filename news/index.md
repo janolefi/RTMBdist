@@ -2,6 +2,17 @@
 
 ## RTMBdist (development version)
 
+- The generalised beta distribution of the second kind is now called
+  [`dgenbeta2()`](https://janolefi.github.io/RTMBdist/reference/genbeta2.md)
+  instead of
+  [`dgb2()`](https://janolefi.github.io/RTMBdist/reference/genbeta2.md),
+  in line with
+  [`dgengamma()`](https://janolefi.github.io/RTMBdist/reference/gengamma.md)
+  and
+  [`dgenpois()`](https://janolefi.github.io/RTMBdist/reference/genpois.md),
+  and likewise for the `p`, `q` and `r` functions. The old names still
+  work but are deprecated and give a warning.
+
 - Added the ordered beta distribution
   ([`dordbeta()`](https://janolefi.github.io/RTMBdist/reference/ordbeta.md))
   of Kubinec (2023), with matching `p` and `r` functions, for
@@ -96,13 +107,13 @@ CRAN release: 2026-10-31
   distributions.
 
 - Added the generalised beta distribution of the second kind
-  ([`dgb2()`](https://janolefi.github.io/RTMBdist/reference/gb2.md)) and
-  its special cases, the Dagum
-  ([`ddagum()`](https://janolefi.github.io/RTMBdist/reference/gb2.md)),
+  ([`dgb2()`](https://janolefi.github.io/RTMBdist/reference/genbeta2.md))
+  and its special cases, the Dagum
+  ([`ddagum()`](https://janolefi.github.io/RTMBdist/reference/genbeta2.md)),
   Singh-Maddala or Burr XII
-  ([`dsinmad()`](https://janolefi.github.io/RTMBdist/reference/gb2.md))
+  ([`dsinmad()`](https://janolefi.github.io/RTMBdist/reference/genbeta2.md))
   and Lomax or Pareto II
-  ([`dlomax()`](https://janolefi.github.io/RTMBdist/reference/gb2.md))
+  ([`dlomax()`](https://janolefi.github.io/RTMBdist/reference/genbeta2.md))
   distributions, each with matching `p`, `q` and `r` functions. These
   are the standard models for income, wealth and claim sizes. The
   distribution functions are incomplete beta functions, computed with
@@ -486,8 +497,8 @@ CRAN release: 2026-10-31
   ([`dgev()`](https://janolefi.github.io/RTMBdist/reference/gev.md),
   [`pgev()`](https://janolefi.github.io/RTMBdist/reference/gev.md)), the
   ETAS model for earthquake aftershocks
-  ([`dlomax()`](https://janolefi.github.io/RTMBdist/reference/gb2.md),
-  [`plomax()`](https://janolefi.github.io/RTMBdist/reference/gb2.md),
+  ([`dlomax()`](https://janolefi.github.io/RTMBdist/reference/genbeta2.md),
+  [`plomax()`](https://janolefi.github.io/RTMBdist/reference/genbeta2.md),
   [`dgpd()`](https://janolefi.github.io/RTMBdist/reference/gpd.md)), and
   pooling opinion polls with house effects
   ([`dbetabinom()`](https://janolefi.github.io/RTMBdist/reference/betabinom.md)).

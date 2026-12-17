@@ -49,17 +49,17 @@ distributions listed
 - [`gamma2(mean, sd)`](https://janolefi.github.io/RTMBdist/reference/gamma2.md):
   Gamma distribution reparameterised by mean and standard deviation
 
-- [`gb2(scale, shape1, shape2, shape3)`](https://janolefi.github.io/RTMBdist/reference/gb2.md):
-  Generalised beta distribution of the second kind parameterised by
-  scale `scale` and shapes `shape1`, `shape2` and `shape3`
+- [`genbeta2(scale, shape1, shape2, shape3)`](https://janolefi.github.io/RTMBdist/reference/genbeta2.md):
+  Generalised beta distribution of the second kind (GB2) parameterised
+  by scale `scale` and shapes `shape1`, `shape2` and `shape3`
 
-- [`dagum(scale, shape1, shape2)`](https://janolefi.github.io/RTMBdist/reference/gb2.md):
+- [`dagum(scale, shape1, shape2)`](https://janolefi.github.io/RTMBdist/reference/genbeta2.md):
   Dagum distribution, the GB2 with `shape3 = 1`
 
-- [`sinmad(scale, shape1, shape3)`](https://janolefi.github.io/RTMBdist/reference/gb2.md):
+- [`sinmad(scale, shape1, shape3)`](https://janolefi.github.io/RTMBdist/reference/genbeta2.md):
   Singh-Maddala (Burr XII) distribution, the GB2 with `shape2 = 1`
 
-- [`lomax(scale, shape3)`](https://janolefi.github.io/RTMBdist/reference/gb2.md):
+- [`lomax(scale, shape3)`](https://janolefi.github.io/RTMBdist/reference/genbeta2.md):
   Lomax (Pareto II) distribution, the GB2 with `shape1 = shape2 = 1`
 
 - [`gengamma(mu, sigma, nu)`](https://janolefi.github.io/RTMBdist/reference/gengamma.md):

@@ -66,6 +66,11 @@ r/(r+\mu)\\: \$\$P(X=k;\\\mu,r) =
 \binom{k+r-1}{k}\left(\frac{r}{r+\mu}\right)^r\left(\frac{\mu}{r+\mu}\right)^k,
 \quad k = 0,1,2,\ldots\$\$
 
+This is also the Gamma-Poisson distribution: a Poisson distribution
+whose mean follows a gamma distribution with shape \\r\\ and rate
+\\r/\mu\\. For a gamma distribution with given `shape` and `rate`, use
+`mu = shape / rate` and `size = shape`.
+
 ## Examples
 
 ``` r
