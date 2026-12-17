@@ -663,7 +663,7 @@ independence model, the models are nested and we can also use a
 likelihood ratio test:</p>
 <div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/Chisquare.html" class="external-link">pchisq</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="op">(</span><span class="va">mod_elk</span><span class="op">$</span><span class="va">ll</span> <span class="op">-</span> <span class="va">mod_ind</span><span class="op">$</span><span class="va">ll</span><span class="op">)</span>, df <span class="op">=</span> <span class="fl">2</span>, lower.tail <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 0.002641691</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0.002641692</span></span></code></pre></div>
 <p>Both favour the copula model.</p>
 <p>To check the fit, we decode the states with the Viterbi algorithm and
 plot state-dependent histograms. To see the dependence, we split the
@@ -799,7 +799,7 @@ the covariance matrix anymore, but only proportional to it.</p>
 <span>  <span class="va">opt_svt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/nlminb.html" class="external-link">nlminb</a></span><span class="op">(</span><span class="va">obj_svt</span><span class="op">$</span><span class="va">par</span>, <span class="va">obj_svt</span><span class="op">$</span><span class="va">fn</span>, <span class="va">obj_svt</span><span class="op">$</span><span class="va">gr</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;    user  system elapsed </span></span>
-<span><span class="co">#&gt;   5.886   0.001   5.888</span></span>
+<span><span class="co">#&gt;  15.999   0.000   5.325</span></span>
 <span><span class="va">sdr_svt</span> <span class="op">&lt;-</span> <span class="fu">sdreport</span><span class="op">(</span><span class="va">obj_svt</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">sdr_svt</span>, <span class="st">"report"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;          Estimate Std. Error</span></span>

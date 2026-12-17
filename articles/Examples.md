@@ -714,7 +714,7 @@ use a likelihood ratio test:
 ``` r
 
 pchisq(2 * (mod_elk$ll - mod_ind$ll), df = 2, lower.tail = FALSE)
-#> [1] 0.002641691
+#> [1] 0.002641692
 ```
 
 Both favour the copula model.
@@ -870,7 +870,7 @@ system.time(
   opt_svt <- nlminb(obj_svt$par, obj_svt$fn, obj_svt$gr)
 )
 #>    user  system elapsed 
-#>   5.886   0.001   5.888
+#>  15.999   0.000   5.325
 sdr_svt <- sdreport(obj_svt)
 summary(sdr_svt, "report")
 #>          Estimate Std. Error

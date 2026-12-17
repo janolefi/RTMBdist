@@ -11,6 +11,28 @@
   acts on the zeros, the ones and the proportions in between at once.
   The parameterisation is that of the `ordbeta` family of `glmmTMB`.
 
+- Hessians are now sparse for models with random effects in
+  [`dbell2()`](https://janolefi.github.io/RTMBdist/reference/bell2.md)
+  or in the shape parameter `nu` of
+  [`dbccg()`](https://janolefi.github.io/RTMBdist/reference/bccg.md),
+  [`dbct()`](https://janolefi.github.io/RTMBdist/reference/bct.md) and
+  [`dbcpe()`](https://janolefi.github.io/RTMBdist/reference/bcpe.md),
+  where every random effect was previously linked to every other one.
+  With many random effects, this makes the Laplace approximation much
+  cheaper. Elementwise minima and maxima, which many distributions and
+  copulas use internally, are also taped much faster for long vectors.
+
+- One-step-ahead residuals via `oneStepPredict(..., method = "cdf")` are
+  about three times faster for distributions whose distribution function
+  is based on the incomplete gamma function, such as
+  [`dgamma2()`](https://janolefi.github.io/RTMBdist/reference/gamma2.md),
+  [`dgengamma()`](https://janolefi.github.io/RTMBdist/reference/gengamma.md),
+  [`dpowerexp()`](https://janolefi.github.io/RTMBdist/reference/powerexp.md)
+  and
+  [`dbcpe()`](https://janolefi.github.io/RTMBdist/reference/bcpe.md).
+  Model fits that use these distribution functions, for example as
+  copula margins, are faster too. Results are unchanged.
+
 ## RTMBdist 1.2.1
 
 CRAN release: 2026-11-06
