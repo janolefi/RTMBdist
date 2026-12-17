@@ -19,19 +19,17 @@ Solves \eqn{W(x) e^{W(x)} = x} for the principal branch \eqn{W_0}.
 This implementation allows for automatic differentiation with \code{RTMB}.
 
 The value is obtained by Halley iteration, which converges to machine
-precision in a handful of steps over the whole domain. For AD, the function
-is registered as an atomic operation via \code{\link[RTMB]{ADjoint}} with
-the analytic derivative
-\deqn{W'(x) = \frac{1}{e^{W(x)} (1 + W(x))},}
-expressed through the returned value rather than through \eqn{x}. Written
-this way the derivative is itself an AD-able expression, so derivatives of
-every order are available; in particular the third-order derivatives that
-the gradient of a Laplace approximation requires.
+precision in a handful of steps over the whole domain. For AD, a fixed
+number of steps is taped, through which derivatives of every order are
+available; in particular the third-order derivatives that the gradient of a
+Laplace approximation requires. Each element is taped separately, so sparsity
+of the Hessian is preserved.
 
 The principal branch is defined for \eqn{x \ge -1/e}, with
 \eqn{W_0(-1/e) = -1} and \eqn{W_0(x) \ge -1} throughout. Values below
-\eqn{-1/e} return \code{NaN} with a warning. The derivative is infinite at
-the branch point \eqn{x = -1/e}.
+\eqn{-1/e} return \code{NaN}, with a warning outside of AD. The derivative is
+infinite at the branch point \eqn{x = -1/e}, and the result is \code{NaN}
+there during AD.
 }
 \examples{
 lambertW(exp(1)) # 1

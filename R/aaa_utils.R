@@ -42,19 +42,17 @@ erfc <- function(x) {
 #' This implementation allows for automatic differentiation with \code{RTMB}.
 #'
 #' The value is obtained by Halley iteration, which converges to machine
-#' precision in a handful of steps over the whole domain. For AD, the function
-#' is registered as an atomic operation via \code{\link[RTMB]{ADjoint}} with
-#' the analytic derivative
-#' \deqn{W'(x) = \frac{1}{e^{W(x)} (1 + W(x))},}
-#' expressed through the returned value rather than through \eqn{x}. Written
-#' this way the derivative is itself an AD-able expression, so derivatives of
-#' every order are available; in particular the third-order derivatives that
-#' the gradient of a Laplace approximation requires.
+#' precision in a handful of steps over the whole domain. For AD, a fixed
+#' number of steps is taped, through which derivatives of every order are
+#' available; in particular the third-order derivatives that the gradient of a
+#' Laplace approximation requires. Each element is taped separately, so sparsity
+#' of the Hessian is preserved.
 #'
 #' The principal branch is defined for \eqn{x \ge -1/e}, with
 #' \eqn{W_0(-1/e) = -1} and \eqn{W_0(x) \ge -1} throughout. Values below
-#' \eqn{-1/e} return \code{NaN} with a warning. The derivative is infinite at
-#' the branch point \eqn{x = -1/e}.
+#' \eqn{-1/e} return \code{NaN}, with a warning outside of AD. The derivative is
+#' infinite at the branch point \eqn{x = -1/e}, and the result is \code{NaN}
+#' there during AD.
 #'
 #' @returns The principal branch of the Lambert W function evaluated at \code{x}.
 #' @export
@@ -103,16 +101,29 @@ lambertW.num <- function(x) {
   y
 }
 
-# AD version. df is written in terms of the returned value y (and uses only
-# AD-able operations), so RTMB can differentiate it again, and again: the
-# recursion closes and derivatives of all orders are exact. Using
-# 1 / (exp(y) (1 + y)) rather than the equivalent y / (x (1 + y)) also keeps
-# the derivative finite at x = 0, where the latter is 0/0.
-lambertW.ad <- RTMB::ADjoint(
-  f = function(x) lambertW.num(x),
-  df = function(x, y, dy) dy / (exp(y) * (1 + y)),
-  name = "lambertW"
-)
+# AD version for a single x: Halley iteration on the tape, with a fixed number of steps.
+# Four steps give machine precision for the value and the first three derivatives. This is
+# not an ADjoint() of the whole vector, because there every output depends on every input,
+# which makes sparse Hessians dense.
+lambertW_body <- function(x) {
+  # Initial guess: the series at the branch point for x < 0, and a global approximation
+  # otherwise. Each is evaluated at 0 where it is not used.
+  neg <- smaller(x, 0)
+  xneg <- neg * x
+  xpos <- (1 - neg) * x
+  p <- sqrt(2 * (exp(1) * xneg + 1)) # NaN for x < -1/e
+  L <- log1p(xpos)
+  y <- neg * (-1 + p - p^2 / 3 + 11 * p^3 / 72) +
+    (1 - neg) * L * (1 - log1p(L) / (2 + L))
+
+  for (i in 1:4) {
+    e <- exp(y)
+    f <- y * e - x
+    y <- y - f / (e * (y + 1) - (y + 2) * f / (2 * y + 2))
+  }
+  y
+}
+lambertW.ad <- RTMB::Vectorize(lambertW_body)
 
 #' Smooth approximation to the absolute value function
 #'
@@ -133,27 +144,20 @@ abs_smooth <- function(x, epsilon = 1e-6) {
   sqrt(x^2 + epsilon)
 }
 
-## AD pmin/pmax helpers that work for both ad and numeric:
-pmin.ad <- function(x, y) apply(cbind(x,y), 1, min)
-pmax.ad <- function(x, y) apply(cbind(x,y), 1, max)
+## AD pmin/pmax helpers that work for both ad and numeric.
+# RTMB's Vectorize() tapes min() once and maps it over the elements in C++, which is much
+# faster to tape than an R loop over the elements.
+min_vec <- RTMB::Vectorize(function(x, y) min(x, y))
+max_vec <- RTMB::Vectorize(function(x, y) max(x, y))
 
-# Replace with loop versions for now to avoid method dispatch error in r-devel
-# pmin.ad <- function(x, y) {
-#   n <- max(length(x), length(y))
-#   x <- x[rep_len(seq_along(x), n)]   # recycle via integer indexing;
-#   y <- y[rep_len(seq_along(y), n)]   # "[" has an explicit advector method
-#   out <- x
-#   for (j in seq_len(n)) out[j] <- min(x[j], y[j])
-#   out
-# }
-# pmax.ad <- function(x, y) {
-#   n <- max(length(x), length(y))
-#   x <- x[rep_len(seq_along(x), n)]
-#   y <- y[rep_len(seq_along(y), n)]
-#   out <- x
-#   for (j in seq_len(n)) out[j] <- min(-x[j], -y[j]) * (-1)
-#   out
-# }
+pmin.ad <- function(x, y) {
+  if (inherits(x, "advector") || inherits(y, "advector")) return(min_vec(x, y))
+  pmin(x, y)
+}
+pmax.ad <- function(x, y) {
+  if (inherits(x, "advector") || inherits(y, "advector")) return(max_vec(x, y))
+  pmax(x, y)
+}
 
 ## AD-indicator constructors
 # 1 if x == 0, 0 otherwise
@@ -165,15 +169,10 @@ iszero <- function(x) {
   }
 }
 
-iszero.ad <- RTMB::ADjoint(f = function(x) as.numeric(x==0),
-                           df = function(x,y,dy) RTMB::AD(rep(0, length(x))),
-                           name = "iszero.ad")
-# zero <- ADjoint(f = function(x) rep(0, length(x)),
-#                 df = function(x, y, dy) zero(x),
-#                 name = "zero")
-# iszero <- ADjoint(f = function(x) as.numeric(x==0),
-#                   df = function(x,y,dy) zero(x),
-#                   name = "iszero")
+# Written with sign() rather than as an ADjoint() of the whole vector, because in an
+# ADjoint() every output depends on every input, which makes sparse Hessians dense.
+# During taping sign(0) is 1, so this is 1 only if both x >= 0 and -x >= 0.
+iszero.ad <- function(x) ispos(x) * ispos(-x)
 # 1 if x != 0, 0 otherwise
 isnonzero <- function(x) {
   1 - iszero(x)
