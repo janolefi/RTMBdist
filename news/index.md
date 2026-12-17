@@ -22,6 +22,15 @@
   acts on the zeros, the ones and the proportions in between at once.
   The parameterisation is that of the `ordbeta` family of `glmmTMB`.
 
+- Added the Bhattacharjee distribution
+  ([`dbhatt()`](https://janolefi.github.io/RTMBdist/reference/bhatt.md)),
+  the sum of a uniform and a normal random variable, with matching `p`,
+  `q` and `r` functions. It is symmetric with a flat top and light
+  tails, for example for values known only up to an interval and
+  measured with normal error. Density and distribution function are in
+  closed form, differentiable and accurate in both tails, and
+  one-step-ahead residuals via `method = "cdf"` are supported.
+
 - Hessians are now sparse for models with random effects in
   [`dbell2()`](https://janolefi.github.io/RTMBdist/reference/bell2.md)
   or in the shape parameter `nu` of

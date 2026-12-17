@@ -44,6 +44,11 @@
   [`qbetaprime()`](https://janolefi.github.io/RTMBdist/reference/betaprime.md)
   [`rbetaprime()`](https://janolefi.github.io/RTMBdist/reference/betaprime.md)
   : Beta prime distribution
+- [`dbhatt()`](https://janolefi.github.io/RTMBdist/reference/bhatt.md)
+  [`pbhatt()`](https://janolefi.github.io/RTMBdist/reference/bhatt.md)
+  [`qbhatt()`](https://janolefi.github.io/RTMBdist/reference/bhatt.md)
+  [`rbhatt()`](https://janolefi.github.io/RTMBdist/reference/bhatt.md) :
+  Bhattacharjee distribution
 - [`dbisa()`](https://janolefi.github.io/RTMBdist/reference/bisa.md)
   [`pbisa()`](https://janolefi.github.io/RTMBdist/reference/bisa.md)
   [`qbisa()`](https://janolefi.github.io/RTMBdist/reference/bisa.md)

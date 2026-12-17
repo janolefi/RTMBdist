@@ -26,6 +26,11 @@ distributions listed
 - [`beta2(mu, phi)`](https://janolefi.github.io/RTMBdist/reference/beta2.md):
   Beta distribution reparameterised by mean `mu` and precision `phi`
 
+- [`bhatt(mu, sigma, a)`](https://janolefi.github.io/RTMBdist/reference/bhatt.md):
+  Bhattacharjee distribution, the sum of a uniform distribution on
+  `mu - a` to `mu + a` and a normal distribution with standard deviation
+  `sigma`
+
 - [`bisa(scale, shape)`](https://janolefi.github.io/RTMBdist/reference/bisa.md):
   Birnbaum-Saunders (fatigue life) distribution parameterised by scale
   `scale` (equal to the median) and shape `shape`
