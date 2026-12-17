@@ -32,6 +32,14 @@ This implementation of \code{ddirmult} allows for automatic differentiation with
 
 \deqn{P(\mathbf{x};\,\boldsymbol{\alpha}, n) = \frac{\Gamma(\alpha_0)\,\Gamma(n+1)}{\Gamma(n+\alpha_0)} \prod_i \frac{\Gamma(x_i + \alpha_i)}{\Gamma(\alpha_i)\,\Gamma(x_i+1)},}
 where \eqn{\alpha_0 = \sum_i \alpha_i} and \eqn{n = \sum_i x_i}.
+
+One-step-ahead (OSA) residuals via \code{RTMB::\link[RTMB]{oneStepPredict}} are supported with
+\code{method = "cdf"} and \code{discrete = TRUE}. There is one residual per category: given the
+counts of the previous categories, each count follows a beta-binomial distribution, see
+\code{\link{dbetabinom}}. The last count is determined by the others, so its residual is only
+random noise and should be discarded. By default, \code{oneStepPredict} goes through a matrix
+\code{x} column by column. If the rows are ordered in time, use its argument \code{subset} to go
+through \code{x} row by row, as in the example.
 }
 \examples{
 # single alpha
@@ -43,4 +51,18 @@ d <- ddirmult(x, size, alpha)
 alpha <- rbind(alpha, 2*alpha)
 size <- c(size, 3*size)
 x <- rdirmult(2, size, alpha)
+d <- ddirmult(x, size, alpha)
+
+# OSA residuals, going through x row by row
+x <- rdirmult(20, 10, c(1,2,3))
+nll <- function(par) {
+  x <- RTMB::OBS(x)
+  -sum(ddirmult(x, 10, exp(par$logalpha), log = TRUE))
+}
+obj <- RTMB::MakeADFun(nll, list(logalpha = log(c(1,2,3))), silent = TRUE)
+byrow <- as.vector(t(matrix(seq_along(x), nrow(x))))
+osa <- RTMB::oneStepPredict(obj, method = "cdf", discrete = TRUE,
+                            subset = byrow, trace = FALSE)
+res <- matrix(osa$residual, nrow(x), byrow = TRUE)
+res <- res[, -ncol(x)] # the last category is only noise
 }

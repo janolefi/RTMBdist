@@ -65,8 +65,10 @@ dbetabinom <- function(x, size, shape1, shape2, log = FALSE) {
   if (length(shape1) == 1) shape1 <- rep(shape1, nx)
   if (length(shape2) == 1) shape2 <- rep(shape2, nx)
 
+  # x and size - x are clamped in the second line, because both lines can be infinite outside
+  # of the support for integer shapes, giving NaN. The first line alone gives -Inf there.
   logdens <- lgamma(size + 1) - lgamma(x + 1) - lgamma(size - x + 1) +
-    lgamma(x + shape1) + lgamma(size - x + shape2) -
+    lgamma(pmax.ad(x, 0) + shape1) + lgamma(pmax.ad(size - x, 0) + shape2) -
     lgamma(size + shape1 + shape2) +
     lgamma(shape1 + shape2) - lgamma(shape1) - lgamma(shape2)
 

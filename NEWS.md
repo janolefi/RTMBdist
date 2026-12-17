@@ -10,6 +10,10 @@
 
 - One-step-ahead residuals via `oneStepPredict(..., method = "cdf")` are about three times faster for distributions whose distribution function is based on the incomplete gamma function, such as `dgamma2()`, `dgengamma()`, `dpowerexp()` and `dbcpe()`. Model fits that use these distribution functions, for example as copula margins, are faster too. Results are unchanged.
 
+- `ddirmult()` now supports one-step-ahead residuals via `RTMB::oneStepPredict()` with `method = "cdf"` and `discrete = TRUE` (#6). There is one residual per category, from the beta-binomial distribution of each count given the counts of the previous categories. The last count is determined by the others, so its residual is only noise and should be discarded.
+
+- Fixed `dbetabinom()` returning `NaN` instead of zero for some counts outside of the support when a shape parameter is an integer.
+
 # RTMBdist 1.2.1
 
 - `mcreport()` gains a `par` argument for the mean of the samples, which defaults to `obj$env$last.par.best` as before. A supplied precision matrix `Q`, dense or sparse, is now used for models without random effects too instead of being ignored with a warning. `Q` may also be the joint precision of the model parameters and trailing hyperparameters, such as log smoothing parameters, with `par` given for all coordinates; the hyperparameters are then sampled and dropped, so the parameter samples account for their uncertainty.

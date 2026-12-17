@@ -53,3 +53,9 @@ test_that("betabinom supports OSA residuals", {
   check_osa_cdf(dbetabinom, pbetabinom, c(0, 2, 5, 8, 10), shape1 = 2, shape2 = 3,
                 .fixed = list(size = 10), .discrete = TRUE)
 })
+
+test_that("dbetabinom is zero outside the support, also for integer shapes", {
+  expect_equal(dbetabinom(c(-3, -1, 11, 13), 10, 2, 3), rep(0, 4))
+  d <- RTMB::MakeTape(function(x) dbetabinom(x, 10, 2, 3), numeric(4))
+  expect_equal(d(c(-3, -1, 11, 13)), rep(0, 4))
+})

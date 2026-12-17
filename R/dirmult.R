@@ -8,6 +8,14 @@
 #' \deqn{P(\mathbf{x};\,\boldsymbol{\alpha}, n) = \frac{\Gamma(\alpha_0)\,\Gamma(n+1)}{\Gamma(n+\alpha_0)} \prod_i \frac{\Gamma(x_i + \alpha_i)}{\Gamma(\alpha_i)\,\Gamma(x_i+1)},}
 #' where \eqn{\alpha_0 = \sum_i \alpha_i} and \eqn{n = \sum_i x_i}.
 #'
+#' One-step-ahead (OSA) residuals via \code{RTMB::\link[RTMB]{oneStepPredict}} are supported with
+#' \code{method = "cdf"} and \code{discrete = TRUE}. There is one residual per category: given the
+#' counts of the previous categories, each count follows a beta-binomial distribution, see
+#' \code{\link{dbetabinom}}. The last count is determined by the others, so its residual is only
+#' random noise and should be discarded. By default, \code{oneStepPredict} goes through a matrix
+#' \code{x} column by column. If the rows are ordered in time, use its argument \code{subset} to go
+#' through \code{x} row by row, as in the example.
+#'
 #' @param x vector or matrix of non-negative counts, where rows are observations and columns are categories.
 #' @param size vector of total counts for each observation. Needs to match the row sums of \code{x}.
 #' @param n number of random values to return.
@@ -27,7 +35,20 @@
 #' alpha <- rbind(alpha, 2*alpha)
 #' size <- c(size, 3*size)
 #' x <- rdirmult(2, size, alpha)
-#  d <- ddirmult(x, size, alpha)
+#' d <- ddirmult(x, size, alpha)
+#'
+#' # OSA residuals, going through x row by row
+#' x <- rdirmult(20, 10, c(1,2,3))
+#' nll <- function(par) {
+#'   x <- RTMB::OBS(x)
+#'   -sum(ddirmult(x, 10, exp(par$logalpha), log = TRUE))
+#' }
+#' obj <- RTMB::MakeADFun(nll, list(logalpha = log(c(1,2,3))), silent = TRUE)
+#' byrow <- as.vector(t(matrix(seq_along(x), nrow(x))))
+#' osa <- RTMB::oneStepPredict(obj, method = "cdf", discrete = TRUE,
+#'                             subset = byrow, trace = FALSE)
+#' res <- matrix(osa$residual, nrow(x), byrow = TRUE)
+#' res <- res[, -ncol(x)] # the last category is only noise
 #' @name dirmult
 NULL
 
@@ -48,7 +69,7 @@ ddirmult <- function(x, size, alpha, log = FALSE) {
     return(0)
   }
   if(inherits(x, "osa")) {
-    stop("Dirichlet-multinomial does not support OSA residuals.")
+    return(ddirmult_osa(x = x, size = size, alpha = alpha, log = log))
   }
 
   # Check if x and alpha are vectors by checking if they have dimensions
@@ -145,4 +166,41 @@ rdirmult <- function(n, size, alpha) {
 
   # colnames(counts) <- paste0("cat", 1:ncol(counts))
   counts
+}
+
+# OSA version: product of the distributions of each count given the previous ones, which are
+# beta-binomial. Only for method = "cdf", as the other methods also evaluate counts that are
+# larger than what is left, where the likelihood is zero and the Laplace approximation fails.
+ddirmult_osa <- function(x, size, alpha, log = FALSE) {
+  if (!log) stop("OSA residuals require log = TRUE.")
+  if (ncol(x@keep) != 3) {
+    stop("OSA residuals of the Dirichlet-multinomial require method = \"cdf\" and discrete = TRUE.")
+  }
+
+  # Matrix case: one row at a time
+  if (is.matrix(x)) {
+    n <- nrow(x)
+    size <- rep(size, length.out = n)
+    if (is.null(dim(alpha))) alpha <- matrix(alpha, nrow = 1)
+    if (nrow(alpha) == 1) alpha <- alpha[rep(1, n), , drop = FALSE]
+    ans <- AD(numeric(n))
+    for (i in seq_len(n)) {
+      ans[i] <- ddirmult_osa(x[i, ], size[i], alpha[i, ], log = TRUE)
+    }
+    return(ans)
+  }
+
+  # Vector case: sort the categories by the order in which they are predicted
+  ord <- order(attr(x@keep, "ord"))
+  x <- x[ord]
+  alpha <- alpha[ord]
+  K <- length(x)
+  left <- size - cumsum(c(0, x@x[-K])) # counts left before each category
+
+  ans <- 0
+  for (i in seq_len(K - 1)) {
+    ans <- ans + dbetabinom(x[i], left[i], alpha[i], sum(alpha[(i + 1):K]), log = TRUE)
+  }
+  # the last category takes all that is left
+  ans + dbinom(x[K], left[K], 1, log = TRUE)
 }
