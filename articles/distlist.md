@@ -125,6 +125,11 @@ distributions listed
   One-inflated beta distribution reparameterised by mean `mu`, precision
   `phi`, and one-probability `oneprob`
 
+- [`ordbeta(mu, phi, cut0, cut1)`](https://janolefi.github.io/RTMBdist/reference/ordbeta.md):
+  Ordered beta distribution for proportions with exact zeros and ones,
+  parameterised by mean `mu` and precision `phi` of the beta part, and
+  cutpoints `cut0` and `cut1` on the logit scale
+
 - [`pareto(mu)`](https://janolefi.github.io/RTMBdist/reference/pareto.md):
   Pareto distribution parameterised by `mu`
 

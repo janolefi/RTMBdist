@@ -1,5 +1,16 @@
 # Changelog
 
+## RTMBdist (development version)
+
+- Added the ordered beta distribution
+  ([`dordbeta()`](https://janolefi.github.io/RTMBdist/reference/ordbeta.md))
+  of Kubinec (2023), with matching `p` and `r` functions, for
+  proportions that include exact zeros and ones. It is a zero- and
+  one-inflated beta distribution whose zero and one probabilities follow
+  from `mu` and two cutpoints on the logit scale, so a covariate on `mu`
+  acts on the zeros, the ones and the proportions in between at once.
+  The parameterisation is that of the `ordbeta` family of `glmmTMB`.
+
 ## RTMBdist 1.2.1
 
 CRAN release: 2026-11-06

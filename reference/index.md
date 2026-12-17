@@ -266,6 +266,10 @@
   [`poibeta2()`](https://janolefi.github.io/RTMBdist/reference/oibeta2.md)
   [`roibeta2()`](https://janolefi.github.io/RTMBdist/reference/oibeta2.md)
   : Reparameterised one-inflated beta distribution
+- [`dordbeta()`](https://janolefi.github.io/RTMBdist/reference/ordbeta.md)
+  [`pordbeta()`](https://janolefi.github.io/RTMBdist/reference/ordbeta.md)
+  [`rordbeta()`](https://janolefi.github.io/RTMBdist/reference/ordbeta.md)
+  : Ordered beta distribution
 - [`dpareto()`](https://janolefi.github.io/RTMBdist/reference/pareto.md)
   [`ppareto()`](https://janolefi.github.io/RTMBdist/reference/pareto.md)
   [`qpareto()`](https://janolefi.github.io/RTMBdist/reference/pareto.md)
