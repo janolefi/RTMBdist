@@ -2,6 +2,8 @@
 
 - The generalised beta distribution of the second kind is now called `dgenbeta2()` instead of `dgb2()`, in line with `dgengamma()` and `dgenpois()`, and likewise for the `p`, `q` and `r` functions. The old names still work but are deprecated and give a warning.
 
+- Added the generalised beta distribution of the first kind (`dgenbeta()`), with matching `p`, `q` and `r` functions, in the parameterisation of the `GB1` family of `gamlss.dist`. It is a distribution for proportions with two more shape parameters than the beta distribution, which is the special case `nu = tau = 1`. All functions are differentiable, both tails of the distribution function are accurate, and one-step-ahead residuals via `method = "cdf"` are supported. It is not to be confused with `dgenbeta2()`, the distribution of the second kind, which lives on the positive real line.
+
 - Added the ordered beta distribution (`dordbeta()`) of Kubinec (2023), with matching `p` and `r` functions, for proportions that include exact zeros and ones. It is a zero- and one-inflated beta distribution whose zero and one probabilities follow from `mu` and two cutpoints on the logit scale, so a covariate on `mu` acts on the zeros, the ones and the proportions in between at once. The parameterisation is that of the `ordbeta` family of `glmmTMB`.
 
 - Added the Bhattacharjee distribution (`dbhatt()`), the sum of a uniform and a normal random variable, with matching `p`, `q` and `r` functions. It is symmetric with a flat top and light tails, for example for values known only up to an interval and measured with normal error. Density and distribution function are in closed form, differentiable and accurate in both tails, and one-step-ahead residuals via `method = "cdf"` are supported.

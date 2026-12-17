@@ -131,6 +131,9 @@ The log-logistic distribution \code{\link{dllogis}} is the GB2 with
 \eqn{p = q = 1}, and the beta prime distribution \code{\link{dbetaprime}} the
 GB2 with \eqn{a = b = 1}. The \eqn{k}-th moment exists for \eqn{-ap < k < aq}.
 
+The generalised beta distribution of the first kind, \code{\link{dgenbeta}}, is a
+different distribution on the unit interval.
+
 The distribution functions are differentiable, so one-step-ahead (OSA)
 residuals via \code{RTMB::\link[RTMB]{oneStepPredict}} with
 \code{method = "cdf"} are supported.
@@ -156,5 +159,5 @@ Econometrica, 52, 647-663.
 Kleiber, C. and Kotz, S. (2003) Statistical Size Distributions in Economics and Actuarial Sciences. Wiley.
 }
 \seealso{
-\link{llogis}, \link{betaprime}, \link{pareto}
+\link{genbeta}, \link{llogis}, \link{betaprime}, \link{pareto}
 }

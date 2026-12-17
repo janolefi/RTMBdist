@@ -24,6 +24,9 @@
 #' \eqn{p = q = 1}, and the beta prime distribution \code{\link{dbetaprime}} the
 #' GB2 with \eqn{a = b = 1}. The \eqn{k}-th moment exists for \eqn{-ap < k < aq}.
 #'
+#' The generalised beta distribution of the first kind, \code{\link{dgenbeta}}, is a
+#' different distribution on the unit interval.
+#'
 #' The distribution functions are differentiable, so one-step-ahead (OSA)
 #' residuals via \code{RTMB::\link[RTMB]{oneStepPredict}} with
 #' \code{method = "cdf"} are supported.
@@ -37,7 +40,7 @@
 #'
 #' Kleiber, C. and Kotz, S. (2003) Statistical Size Distributions in Economics and Actuarial Sciences. Wiley.
 #'
-#' @seealso [llogis], [betaprime], [pareto]
+#' @seealso [genbeta], [llogis], [betaprime], [pareto]
 #'
 #' @param x,q vector of quantiles.
 #' @param p vector of probabilities.

@@ -42,6 +42,8 @@ Note that some famous non-standard distributions (Tweedie, SHASHo, COM-Pois, Cau
 
 * [`gamma2(mean, sd)`](../reference/gamma2.html): Gamma distribution reparameterised by mean and standard deviation
 
+* [`genbeta(mu, sigma, nu, tau)`](../reference/genbeta.html): Generalised beta distribution of the first kind (GB1) on the unit interval, parameterised by location `mu`, scale `sigma`, and shapes `nu` and `tau`
+
 * [`genbeta2(scale, shape1, shape2, shape3)`](../reference/genbeta2.html): Generalised beta distribution of the second kind (GB2) parameterised by scale `scale` and shapes `shape1`, `shape2` and `shape3`
 
 * [`dagum(scale, shape1, shape2)`](../reference/genbeta2.html): Dagum distribution, the GB2 with `shape3 = 1`
