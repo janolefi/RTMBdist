@@ -53,6 +53,20 @@
   Model fits that use these distribution functions, for example as
   copula margins, are faster too. Results are unchanged.
 
+- [`ddirmult()`](https://janolefi.github.io/RTMBdist/reference/dirmult.md)
+  now supports one-step-ahead residuals via
+  [`RTMB::oneStepPredict()`](https://rdrr.io/pkg/RTMB/man/OSA-residuals.html)
+  with `method = "cdf"` and `discrete = TRUE` (#6). There is one
+  residual per category, from the beta-binomial distribution of each
+  count given the counts of the previous categories. The last count is
+  determined by the others, so its residual is only noise and should be
+  discarded.
+
+- Fixed
+  [`dbetabinom()`](https://janolefi.github.io/RTMBdist/reference/betabinom.md)
+  returning `NaN` instead of zero for some counts outside of the support
+  when a shape parameter is an integer.
+
 ## RTMBdist 1.2.1
 
 CRAN release: 2026-11-06
