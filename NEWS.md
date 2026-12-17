@@ -2,6 +2,10 @@
 
 - Added the ordered beta distribution (`dordbeta()`) of Kubinec (2023), with matching `p` and `r` functions, for proportions that include exact zeros and ones. It is a zero- and one-inflated beta distribution whose zero and one probabilities follow from `mu` and two cutpoints on the logit scale, so a covariate on `mu` acts on the zeros, the ones and the proportions in between at once. The parameterisation is that of the `ordbeta` family of `glmmTMB`.
 
+- Hessians are now sparse for models with random effects in `dbell2()` or in the shape parameter `nu` of `dbccg()`, `dbct()` and `dbcpe()`, where every random effect was previously linked to every other one. With many random effects, this makes the Laplace approximation much cheaper. Elementwise minima and maxima, which many distributions and copulas use internally, are also taped much faster for long vectors.
+
+- One-step-ahead residuals via `oneStepPredict(..., method = "cdf")` are about three times faster for distributions whose distribution function is based on the incomplete gamma function, such as `dgamma2()`, `dgengamma()`, `dpowerexp()` and `dbcpe()`. Model fits that use these distribution functions, for example as copula margins, are faster too. Results are unchanged.
+
 # RTMBdist 1.2.1
 
 - `mcreport()` gains a `par` argument for the mean of the samples, which defaults to `obj$env$last.par.best` as before. A supplied precision matrix `Q`, dense or sparse, is now used for models without random effects too instead of being ignored with a warning. `Q` may also be the joint precision of the model parameters and trailing hyperparameters, such as log smoothing parameters, with `par` given for all coordinates; the hyperparameters are then sampled and dropped, so the parameter samples account for their uncertainty.
