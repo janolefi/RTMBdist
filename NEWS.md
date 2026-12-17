@@ -4,6 +4,8 @@
 
 - Added the ordered beta distribution (`dordbeta()`) of Kubinec (2023), with matching `p` and `r` functions, for proportions that include exact zeros and ones. It is a zero- and one-inflated beta distribution whose zero and one probabilities follow from `mu` and two cutpoints on the logit scale, so a covariate on `mu` acts on the zeros, the ones and the proportions in between at once. The parameterisation is that of the `ordbeta` family of `glmmTMB`.
 
+- Added the Bhattacharjee distribution (`dbhatt()`), the sum of a uniform and a normal random variable, with matching `p`, `q` and `r` functions. It is symmetric with a flat top and light tails, for example for values known only up to an interval and measured with normal error. Density and distribution function are in closed form, differentiable and accurate in both tails, and one-step-ahead residuals via `method = "cdf"` are supported.
+
 - Hessians are now sparse for models with random effects in `dbell2()` or in the shape parameter `nu` of `dbccg()`, `dbct()` and `dbcpe()`, where every random effect was previously linked to every other one. With many random effects, this makes the Laplace approximation much cheaper. Elementwise minima and maxima, which many distributions and copulas use internally, are also taped much faster for long vectors.
 
 - One-step-ahead residuals via `oneStepPredict(..., method = "cdf")` are about three times faster for distributions whose distribution function is based on the incomplete gamma function, such as `dgamma2()`, `dgengamma()`, `dpowerexp()` and `dbcpe()`. Model fits that use these distribution functions, for example as copula margins, are faster too. Results are unchanged.

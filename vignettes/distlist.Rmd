@@ -28,6 +28,8 @@ Note that some famous non-standard distributions (Tweedie, SHASHo, COM-Pois, Cau
 
 * [`beta2(mu, phi)`](../reference/beta2.html): Beta distribution reparameterised by mean `mu` and precision `phi`
 
+* [`bhatt(mu, sigma, a)`](../reference/bhatt.html): Bhattacharjee distribution, the sum of a uniform distribution on `mu - a` to `mu + a` and a normal distribution with standard deviation `sigma`
+
 * [`bisa(scale, shape)`](../reference/bisa.html): Birnbaum-Saunders (fatigue life) distribution parameterised by scale `scale` (equal to the median) and shape `shape`
 
 * [`card(mu, rho)`](../reference/card.html): Cardioid distribution parameterised by mean direction `mu` and concentration `rho`
