@@ -23,19 +23,16 @@ The principal branch of the Lambert W function evaluated at `x`.
 This implementation allows for automatic differentiation with `RTMB`.
 
 The value is obtained by Halley iteration, which converges to machine
-precision in a handful of steps over the whole domain. For AD, the
-function is registered as an atomic operation via
-[`ADjoint`](https://rdrr.io/pkg/RTMB/man/ADjoint.html) with the analytic
-derivative \$\$W'(x) = \frac{1}{e^{W(x)} (1 + W(x))},\$\$ expressed
-through the returned value rather than through \\x\\. Written this way
-the derivative is itself an AD-able expression, so derivatives of every
-order are available; in particular the third-order derivatives that the
-gradient of a Laplace approximation requires.
+precision in a handful of steps over the whole domain. For AD, a fixed
+number of steps is taped, through which derivatives of every order are
+available; in particular the third-order derivatives that the gradient
+of a Laplace approximation requires. Each element is taped separately,
+so sparsity of the Hessian is preserved.
 
 The principal branch is defined for \\x \ge -1/e\\, with \\W_0(-1/e) =
 -1\\ and \\W_0(x) \ge -1\\ throughout. Values below \\-1/e\\ return
-`NaN` with a warning. The derivative is infinite at the branch point \\x
-= -1/e\\.
+`NaN`, with a warning outside of AD. The derivative is infinite at the
+branch point \\x = -1/e\\, and the result is `NaN` there during AD.
 
 ## Examples
 

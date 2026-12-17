@@ -63,18 +63,16 @@
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>This implementation allows for automatic differentiation with <code>RTMB</code>.</p>
 <p>The value is obtained by Halley iteration, which converges to machine
-precision in a handful of steps over the whole domain. For AD, the function
-is registered as an atomic operation via <code><a href="https://rdrr.io/pkg/RTMB/man/ADjoint.html" class="external-link">ADjoint</a></code> with
-the analytic derivative
-$$W'(x) = \frac{1}{e^{W(x)} (1 + W(x))},$$
-expressed through the returned value rather than through \(x\). Written
-this way the derivative is itself an AD-able expression, so derivatives of
-every order are available; in particular the third-order derivatives that
-the gradient of a Laplace approximation requires.</p>
+precision in a handful of steps over the whole domain. For AD, a fixed
+number of steps is taped, through which derivatives of every order are
+available; in particular the third-order derivatives that the gradient of a
+Laplace approximation requires. Each element is taped separately, so sparsity
+of the Hessian is preserved.</p>
 <p>The principal branch is defined for \(x \ge -1/e\), with
 \(W_0(-1/e) = -1\) and \(W_0(x) \ge -1\) throughout. Values below
-\(-1/e\) return <code>NaN</code> with a warning. The derivative is infinite at
-the branch point \(x = -1/e\).</p>
+\(-1/e\) return <code>NaN</code>, with a warning outside of AD. The derivative is
+infinite at the branch point \(x = -1/e\), and the result is <code>NaN</code>
+there during AD.</p>
     </div>
 
     <div class="section level2">
