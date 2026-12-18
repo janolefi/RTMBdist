@@ -227,6 +227,10 @@ Bivariate copulas can be implemented in a modular way using the [`dcopula`](../r
 * [`cclayton(theta)`](../reference/cclayton.html) (Clayton copula)
 * [`cgumbel(theta)`](../reference/cgumbel.html) (Gumbel copula)
 * [`cfrank(theta)`](../reference/cfrank.html) (Frank copula)
+* [`cjoe(theta)`](../reference/cjoe.html) (Joe copula)
+* [`cbb1(theta, delta)`](../reference/cbb1.html), [`cbb6(theta, delta)`](../reference/cbb6.html), [`cbb7(theta, delta)`](../reference/cbb7.html), [`cbb8(theta, delta)`](../reference/cbb8.html) (two-parameter BB copulas)
+* [`ctawn(theta, psi1, psi2)`](../reference/ctawn.html) (asymmetric Tawn copula)
+* [`cindep()`](../reference/cindep.html) (independence copula; no rotation)
 
 For a circular and a linear margin, such as turning angles and step lengths, there are two circular-linear copula constructors. The circular margin has to be the first one in `dcopula`.
 

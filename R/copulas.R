@@ -74,6 +74,12 @@
 #'   \item \code{\link{cclayton}(theta)}: Clayton copula
 #'   \item \code{\link{cgumbel}(theta)}: Gumbel copula
 #'   \item \code{\link{cfrank}(theta)}: Frank copula
+#'   \item \code{\link{cjoe}(theta)}: Joe copula
+#'   \item \code{\link{cbb1}(theta, delta)}, \code{\link{cbb6}(theta, delta)},
+#'   \code{\link{cbb7}(theta, delta)}, \code{\link{cbb8}(theta, delta)}: two-parameter
+#'   Archimedean copulas, combining the Clayton, Gumbel, Joe and Frank copulas
+#'   \item \code{\link{ctawn}(theta, psi1, psi2)}: asymmetric Tawn copula, not exchangeable
+#'   \item \code{\link{cindep}()}: independence copula (no rotation)
 #' }
 #' For a circular and a linear margin, such as turning angles and step lengths, with the
 #' circular margin first:
@@ -253,6 +259,32 @@ ddcopula <- function(d1, d2, p1, p2, Copula, log = FALSE) {
   }
 }
 
+#' Independence copula
+#'
+#' Constructs the independence copula \eqn{C(u, v) = u v} as a copula object for
+#' \code{\link{dcopula}}, e.g. as a baseline or for a state without dependence in a hidden Markov
+#' model. Its density is \eqn{c(u, v) = 1} and its h-functions are \eqn{h_1(v \mid u) = v} and
+#' \eqn{h_2(u \mid v) = u}, so \code{dcopula()} returns the product of the margins.
+#'
+#' @return A copula object of class \code{bicopula}: a list with the log density \code{logc},
+#'   the distribution function \code{C} and the h-functions \code{h1} and \code{h2}, each a
+#'   function of \code{(u, v)}.
+#'
+#' @seealso [dcopula()]
+#'
+#' @export
+#'
+#' @examples
+#' cindep()
+#' dcopula(dnorm(0.3), dexp(1), pnorm(0.3), pexp(1), cindep())
+cindep <- function() {
+  new_bicopula("independence", list(),
+    logc = function(u, v) 0 * (u + v), # c = 1
+    C = function(u, v) u * v,
+    h1 = function(u, v) v + 0 * u,     # P(V <= v | U = u) = v
+    h2 = function(u, v) u + 0 * v)
+}
+
 #' Gaussian copula
 #'
 #' Constructs the bivariate Gaussian copula as a copula object for \code{\link{dcopula}}.
@@ -386,7 +418,7 @@ cclayton <- function(theta, rotation = 0) {
     a <- -theta * log(u)
     b <- -theta * log(v)
     m <- pmax.ad(a, b)
-    n <- pmin.ad(a, b)
+    n <- pmin.ad(b, a) # at a tie, the derivative goes to the first argument: a to m, b to n
     m + log1p(exp(n - m) * (-expm1(-n)))
   }
   h1 <- function(u, v) exp((1 + 1 / theta) * (-theta * log(u) - L(u, v))) # u^-(1+theta) C^(1+theta)
@@ -493,6 +525,90 @@ Cgumbel <- function(theta) {
   cgumbel(theta)$C
 }
 
+#' Tawn copula
+#'
+#' Constructs the asymmetric Tawn (asymmetric logistic) copula, an extreme-value copula with
+#' upper tail dependence, as a copula object for \code{\link{dcopula}}.
+#'
+#' With \eqn{x = -\log u} and \eqn{y = -\log v}, the Tawn copula has distribution function
+#' \deqn{C(u, v) = u^{1 - \psi_1} v^{1 - \psi_2}
+#' \exp\left[-\left\{(\psi_1 x)^\theta + (\psi_2 y)^\theta\right\}^{1/\theta}\right],
+#' \quad \theta \ge 1, \ 0 < \psi_1, \psi_2 \le 1.}
+#' Writing \eqn{A = \{(\psi_1 x)^\theta + (\psi_2 y)^\theta\}^{1/\theta}},
+#' \eqn{L_x = 1 - \psi_1 + \psi_1 (\psi_1 x / A)^{\theta - 1}} and
+#' \eqn{L_y = 1 - \psi_2 + \psi_2 (\psi_2 y / A)^{\theta - 1}}, its h-functions and density are
+#' \deqn{h_1(v \mid u) = \frac{C(u, v)}{u} L_x, \qquad h_2(u \mid v) = \frac{C(u, v)}{v} L_y,}
+#' \deqn{c(u, v) = \frac{C(u, v)}{u v}\left\{L_x L_y + (\theta - 1) \psi_1 \psi_2
+#' \frac{(\psi_1 x / A)^{\theta - 1} (\psi_2 y / A)^{\theta - 1}}{A}\right\}.}
+#' Unless \eqn{\psi_1 = \psi_2}, the copula is not exchangeable: \eqn{C(u, v) \ne C(v, u)}.
+#' \eqn{\psi_1 = \psi_2 = 1} gives the Gumbel copula, and \eqn{\theta = 1} independence. Its upper
+#' tail dependence coefficient is
+#' \eqn{\psi_1 + \psi_2 - (\psi_1^\theta + \psi_2^\theta)^{1/\theta}}.
+#' The pieces are computed on the log scale, as for \code{\link{cgumbel}}.
+#'
+#' @param theta Dependence parameter (\eqn{\theta \ge 1}).
+#' @param psi1,psi2 Asymmetry parameters of the first and second margin
+#'   (\eqn{0 < \psi_1, \psi_2 \le 1}).
+#' @param rotation Rotation of the copula in degrees: 0, 90, 180 or 270, see \code{\link{dcopula}}.
+#'
+#' @return A copula object of class \code{bicopula}: a list with the log density \code{logc},
+#'   the distribution function \code{C} and the h-functions \code{h1} and \code{h2}, each a
+#'   function of \code{(u, v)}.
+#'
+#' @seealso [cgumbel()], [dcopula()]
+#'
+#' @references
+#' Tawn, J. A. (1988) Bivariate extreme value theory: models and estimation. Biometrika, 75,
+#' 397-415, doi:10.1093/biomet/75.3.397.
+#'
+#' Joe, H. (2014) Dependence Modeling with Copulas. Chapman and Hall/CRC, Boca Raton,
+#' doi:10.1201/b17116.
+#'
+#' @export
+#'
+#' @examples
+#' cop <- ctawn(2, psi1 = 0.4, psi2 = 0.9)
+#' cop
+#' cop$C(0.3, 0.7) - cop$C(0.7, 0.3) # not exchangeable
+#'
+#' x <- c(0.5, 1.5, 2); y <- c(1, 2, 4)
+#' dcopula(dexp(x, log = TRUE), dgamma(y, 2, log = TRUE), pexp(x), pgamma(y, 2),
+#'         copula = ctawn(2, 0.4, 0.9), log = TRUE)
+ctawn <- function(theta, psi1 = 1, psi2 = 1, rotation = 0) {
+  # with x = -log u, y = -log v and A = ((psi1 x)^theta + (psi2 y)^theta)^(1 / theta):
+  # log C = -(1 - psi1) x - (1 - psi2) y - A
+  parts <- function(u, v) {
+    x <- -log(u); y <- -log(v)
+    la <- log(psi1 * x); lb <- log(psi2 * y)
+    lA <- logspace_add(theta * la, theta * lb) / theta # log A, without overflow
+    lra <- (theta - 1) * (la - lA)                     # log (psi1 x / A)^(theta - 1), at most 0
+    lrb <- (theta - 1) * (lb - lA)                     # log (psi2 y / A)^(theta - 1), at most 0
+    # Lx = -d log C / dx = 1 - psi1 + psi1 (psi1 x / A)^(theta - 1), and Ly likewise, on the log
+    # scale, which stays finite for psi = 1 where the power underflows
+    lLx <- logspace_add(log1p(-psi1), log(psi1) + lra)
+    lLy <- logspace_add(log1p(-psi2), log(psi2) + lrb)
+    list(lC = -(1 - psi1) * x - (1 - psi2) * y - exp(lA),
+         lLx = lLx, lLy = lLy,
+         # D / (Lx Ly) with D = -d Lx / dy = (theta - 1) psi1 psi2 (psi1 x / A)^(theta - 1) (psi2 y / A)^(theta - 1) / A
+         DL = (theta - 1) * psi1 * psi2 * exp(lra + lrb - lA - lLx - lLy))
+  }
+  cop <- new_bicopula("Tawn", list(theta = theta, psi1 = psi1, psi2 = psi2),
+    logc = function(u, v) {
+      p <- parts(u, v)
+      p$lC - log(u) - log(v) + p$lLx + p$lLy + log1p(p$DL) # c = C / (u v) Lx Ly (1 + D / (Lx Ly))
+    },
+    C = function(u, v) exp(parts(u, v)$lC),
+    h1 = function(u, v) {
+      p <- parts(u, v)
+      exp(p$lC - log(u) + p$lLx) # dC/du = C Lx / u
+    },
+    h2 = function(u, v) {
+      p <- parts(u, v)
+      exp(p$lC - log(v) + p$lLy) # dC/dv = C Ly / v
+    })
+  rotate_bicopula(cop, rotation)
+}
+
 #' Frank copula
 #'
 #' Constructs the bivariate Frank copula as a copula object for \code{\link{dcopula}},
@@ -565,7 +681,8 @@ cfrank <- function(theta, rotation = 0) {
       d <- den(u, v) / T
       # log1p(x) is accurate unless x is near -1 (strong dependence), where log(den / T) is;
       # one of the two brackets is always zero, so this picks the accurate one without branching
-      -(log1p(pmax.ad(x, -0.5)) + (log(pmin.ad(d, 0.5)) - log(0.5))) / theta
+      # (at a tie, pmin.ad / pmax.ad pass the derivative to their first argument, so d comes second)
+      -(log1p(pmax.ad(x, -0.5)) + (log(pmin.ad(0.5, d)) - log(0.5))) / theta
     },
     h1 = h1,
     h2 = function(u, v) h1(v, u)) # the copula is exchangeable, so h2 is h1 with u and v swapped

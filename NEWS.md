@@ -6,6 +6,8 @@
 
 - Breaking change: the result of a copula constructor is no longer a function. Code that called it directly, e.g. `cclayton(2)(u, v)`, now needs `cclayton(2)$logc(u, v)`. Passing your own function of `(u, v)` that returns a log copula density to `dcopula()` or `cfold()` still works, for continuous margins.
 
+- New copula families for `dcopula()`: the Joe copula (`cjoe()`), the two-parameter BB1, BB6, BB7 and BB8 copulas (`cbb1()`, `cbb6()`, `cbb7()`, `cbb8()`), the asymmetric Tawn copula (`ctawn()`) and the independence copula (`cindep()`), in the parameterisations of `VineCopula`. Like the other families, they join any combination of continuous and discrete margins and can be rotated. They are evaluated on the log scale and stay finite for strong dependence.
+
 - `ddcopula()` and the copula distribution functions `Cclayton()`, `Cgumbel()` and `Cfrank()` are deprecated and give a warning; use `dcopula(..., discrete = TRUE)` with the copula objects instead. Unlike `ddcopula()`, `dcopula()` takes log probability mass functions when `log = TRUE`, as it does for densities. The documentation of `ddcopula()` said so too, but its code needed raw probability mass functions; the deprecated function keeps that behaviour.
 
 - The generalised beta distribution of the second kind is now called `dgenbeta2()` instead of `dgb2()`, in line with `dgengamma()` and `dgenpois()`, and likewise for the `p`, `q` and `r` functions. The old names still work but are deprecated and give a warning.

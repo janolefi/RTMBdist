@@ -88,6 +88,12 @@ for two discrete margins)
 \item \code{\link{cclayton}(theta)}: Clayton copula
 \item \code{\link{cgumbel}(theta)}: Gumbel copula
 \item \code{\link{cfrank}(theta)}: Frank copula
+\item \code{\link{cjoe}(theta)}: Joe copula
+\item \code{\link{cbb1}(theta, delta)}, \code{\link{cbb6}(theta, delta)},
+\code{\link{cbb7}(theta, delta)}, \code{\link{cbb8}(theta, delta)}: two-parameter
+Archimedean copulas, combining the Clayton, Gumbel, Joe and Frank copulas
+\item \code{\link{ctawn}(theta, psi1, psi2)}: asymmetric Tawn copula, not exchangeable
+\item \code{\link{cindep}()}: independence copula (no rotation)
 }
 For a circular and a linear margin, such as turning angles and step lengths, with the
 circular margin first:

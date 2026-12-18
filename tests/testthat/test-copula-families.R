@@ -1,0 +1,188 @@
+# Tests for the Joe, BB1, BB6, BB7, BB8, Tawn and independence copulas
+
+uu <- c(0.05, 0.2, 0.5, 0.77, 0.95)
+vv <- c(0.3, 0.9, 0.5, 0.1, 0.6)
+
+# textbook distribution functions (Joe 2014), written naively as references
+C_joe <- function(u, v, th) 1 - ((1 - u)^th + (1 - v)^th - (1 - u)^th * (1 - v)^th)^(1 / th)
+C_bb1 <- function(u, v, th, de) (1 + ((u^-th - 1)^de + (v^-th - 1)^de)^(1 / de))^(-1 / th)
+C_bb6 <- function(u, v, th, de) {
+  1 - (1 - exp(-((-log(1 - (1 - u)^th))^de + (-log(1 - (1 - v)^th))^de)^(1 / de)))^(1 / th)
+}
+C_bb7 <- function(u, v, th, de) {
+  1 - (1 - ((1 - (1 - u)^th)^-de + (1 - (1 - v)^th)^-de - 1)^(-1 / de))^(1 / th)
+}
+C_bb8 <- function(u, v, th, de) {
+  (1 - (1 - (1 - (1 - de * u)^th) * (1 - (1 - de * v)^th) / (1 - (1 - de)^th))^(1 / th)) / de
+}
+C_tawn <- function(u, v, th, p1, p2) {
+  u^(1 - p1) * v^(1 - p2) * exp(-((-p1 * log(u))^th + (-p2 * log(v))^th)^(1 / th))
+}
+
+# each family at two parameter settings: the constructor (with a rotation) and its reference C
+families <- list(
+  joe   = list(f = function(r = 0) cjoe(2.5, r),          C = function(u, v) C_joe(u, v, 2.5)),
+  joe2  = list(f = function(r = 0) cjoe(1.2, r),          C = function(u, v) C_joe(u, v, 1.2)),
+  bb1   = list(f = function(r = 0) cbb1(0.8, 1.7, r),     C = function(u, v) C_bb1(u, v, 0.8, 1.7)),
+  bb1b  = list(f = function(r = 0) cbb1(2, 1.2, r),       C = function(u, v) C_bb1(u, v, 2, 1.2)),
+  bb6   = list(f = function(r = 0) cbb6(1.6, 1.4, r),     C = function(u, v) C_bb6(u, v, 1.6, 1.4)),
+  bb6b  = list(f = function(r = 0) cbb6(1.1, 2.5, r),     C = function(u, v) C_bb6(u, v, 1.1, 2.5)),
+  bb7   = list(f = function(r = 0) cbb7(1.8, 0.9, r),     C = function(u, v) C_bb7(u, v, 1.8, 0.9)),
+  bb7b  = list(f = function(r = 0) cbb7(1.2, 2, r),       C = function(u, v) C_bb7(u, v, 1.2, 2)),
+  bb8   = list(f = function(r = 0) cbb8(3, 0.7, r),       C = function(u, v) C_bb8(u, v, 3, 0.7)),
+  bb8b  = list(f = function(r = 0) cbb8(1.5, 0.95, r),    C = function(u, v) C_bb8(u, v, 1.5, 0.95)),
+  tawn  = list(f = function(r = 0) ctawn(2, 0.4, 0.9, r), C = function(u, v) C_tawn(u, v, 2, 0.4, 0.9)),
+  tawn2 = list(f = function(r = 0) ctawn(4, 0.8, 0.3, r), C = function(u, v) C_tawn(u, v, 4, 0.8, 0.3))
+)
+
+test_that("the distribution functions agree with the textbook formulas", {
+  for (fam in families) expect_equal(fam$f()$C(uu, vv), fam$C(uu, vv), tolerance = 1e-12)
+})
+
+test_that("h-functions and densities agree with derivatives of C in every rotation", {
+  for (fam in families) for (r in c(0, 90, 180, 270)) check_pieces(fam$f(r), uu, vv)
+})
+
+test_that("two discrete margins give probabilities that sum to one with the right margins", {
+  g <- expand.grid(y1 = 0:40, y2 = 0:50)
+  for (fam in families) for (r in c(0, 90)) {
+    p <- dcopula(dpois(g$y1, 3), dpois(g$y2, 5), ppois(g$y1, 3), ppois(g$y2, 5), fam$f(r), discrete = TRUE)
+    expect_equal(sum(p), 1, tolerance = 1e-10)
+    expect_equal(as.vector(tapply(p, g$y1, sum)), dpois(0:40, 3), tolerance = 1e-8)
+  }
+})
+
+test_that("one discrete margin gives conditional probabilities that sum to one", {
+  y <- 0:60
+  for (fam in families) for (r in c(0, 270)) {
+    for (x in c(-1.5, 0.2, 1.9)) {
+      dx <- rep(dnorm(x), length(y)); px <- rep(pnorm(x), length(y))
+      # continuous first, then discrete first: summing over the count leaves the density of x
+      s1 <- sum(dcopula(dx, dpois(y, 4), px, ppois(y, 4), fam$f(r), discrete = c(FALSE, TRUE)))
+      s2 <- sum(dcopula(dpois(y, 4), dx, ppois(y, 4), px, fam$f(r), discrete = c(TRUE, FALSE)))
+      expect_equal(c(s1, s2) / dnorm(x), c(1, 1), tolerance = 1e-8)
+    }
+  }
+})
+
+test_that("special cases reduce to the known families", {
+  same <- function(a, b) {
+    expect_equal(a$C(uu, vv), b$C(uu, vv), tolerance = 1e-12)
+    expect_equal(a$logc(uu, vv), b$logc(uu, vv), tolerance = 1e-10)
+  }
+  same(cbb1(1.3, 1), cclayton(1.3)) # delta = 1: Clayton
+  same(cbb6(1, 1.7), cgumbel(1.7))  # theta = 1: Gumbel
+  same(cbb6(2.2, 1), cjoe(2.2))     # delta = 1: Joe
+  same(cbb7(1, 1.5), cclayton(1.5)) # theta = 1: Clayton
+  same(cbb8(2.2, 1), cjoe(2.2))     # delta = 1: Joe
+  same(ctawn(1.7), cgumbel(1.7))    # psi1 = psi2 = 1: Gumbel
+  same(cjoe(1), cindep())           # theta = 1: independence
+  same(cbb8(1, 0.6), cindep())      # theta = 1: independence
+})
+
+test_that("the independence copula multiplies the margins in every case", {
+  y1 <- 0:4; y2 <- c(2, 0, 5, 1, 3)
+  d1 <- dpois(y1, 2); d2 <- dpois(y2, 3); p1 <- ppois(y1, 2); p2 <- ppois(y2, 3)
+  for (disc in list(FALSE, c(TRUE, FALSE), c(FALSE, TRUE), TRUE)) {
+    expect_equal(dcopula(d1, d2, p1, p2, cindep(), discrete = disc), d1 * d2)
+  }
+  expect_equal(cindep()$h1(uu, vv), vv)
+  expect_equal(cindep()$h2(uu, vv), uu)
+})
+
+test_that("near independence is exact", {
+  for (cop in list(cjoe(1 + 1e-9), cbb1(1e-9, 1), cbb7(1, 1e-9), cbb8(1 + 1e-9, 0.5), ctawn(1 + 1e-9, 0.5, 0.5))) {
+    expect_equal(cop$C(uu, vv), uu * vv, tolerance = 1e-7)
+    expect_equal(cop$h1(uu, vv), vv, tolerance = 1e-7)
+    expect_equal(cop$logc(uu, vv), rep(0, 5), tolerance = 1e-7)
+  }
+})
+
+test_that("the pieces stay finite and in range for strong dependence", {
+  e <- .Machine$double.eps
+  u <- c(e, 1e-10, 0.5, 1 - 1e-10, 1 - e, e)
+  v <- c(e, 0.3, 1 - e, 1 - 1e-10, 1 - e, 1 - e)
+  cops <- list(function(r) cjoe(30, r), function(r) cbb1(7, 7, r), function(r) cbb6(6, 8, r),
+               function(r) cbb7(6, 75, r), function(r) cbb8(8, 0.99, r), function(r) ctawn(30, 0.9, 0.6, r))
+  for (f in cops) for (r in c(0, 90, 180, 270)) {
+    cop <- f(r)
+    expect_true(all(is.finite(cop$logc(u, v))))
+    # in [0, 1] up to rounding, e.g. from v - C(1 - u, v) in a rotation
+    for (p in list(cop$C(u, v), cop$h1(u, v), cop$h2(u, v))) {
+      expect_true(all(is.finite(p) & p >= -1e-12 & p <= 1 + 1e-12))
+    }
+  }
+  # a strongly dependent table of two counts still sums to one
+  g <- expand.grid(y1 = 0:40, y2 = 0:50)
+  for (cop in list(cjoe(30), cbb1(7, 7), cbb7(6, 75))) {
+    p <- dcopula(dpois(g$y1, 3), dpois(g$y2, 5), ppois(g$y1, 3), ppois(g$y2, 5), cop, discrete = TRUE)
+    expect_equal(sum(p), 1, tolerance = 1e-10)
+  }
+})
+
+test_that("AD gradients with respect to the copula parameters are correct", {
+  # each family as a function of its parameter vector
+  makers <- list(
+    function(p) cjoe(p[1]), function(p) cbb1(p[1], p[2]), function(p) cbb6(p[1], p[2]),
+    function(p) cbb7(p[1], p[2]), function(p) cbb8(p[1], p[2]), function(p) ctawn(p[1], p[2], p[3])
+  )
+  starts <- list(2.5, c(0.8, 1.7), c(1.6, 1.4), c(1.8, 0.9), c(3, 0.7), c(2, 0.4, 0.9))
+  for (k in seq_along(makers)) {
+    total <- function(p) {
+      cop <- makers[[k]](p)
+      sum(cop$logc(uu, vv) + cop$C(uu, vv) + cop$h1(uu, vv) + cop$h2(uu, vv))
+    }
+    p0 <- starts[[k]]
+    F <- RTMB::MakeTape(total, p0)
+    fd <- sapply(seq_along(p0), function(j) {
+      e <- replace(0 * p0, j, 1e-6)
+      (total(p0 + e) - total(p0 - e)) / 2e-6
+    })
+    expect_equal(as.vector(F$jacobian(p0)), fd, tolerance = 1e-6)
+  }
+})
+
+test_that("the new copulas print their parameters", {
+  expect_output(print(cbb1(0.8, 1.7, 90)), "BB1 copula, theta = 0.8, delta = 1.7, rotated by 90 degrees")
+  expect_output(print(ctawn(2, 0.4, 0.9)), "Tawn copula, theta = 2, psi1 = 0.4, psi2 = 0.9")
+  expect_output(print(cjoe(2)), "Joe copula, theta = 2\nMargins: any combination of continuous and discrete")
+  expect_output(print(cindep()), "independence copula\nMargins: any combination")
+})
+
+test_that("the log-scale helpers have the right derivative at their switch points", {
+  # at a tie, pmin.ad / pmax.ad pass the derivative to their first argument
+  d <- function(f, x) as.vector(RTMB::MakeTape(f, x)$jacobian(x))
+  expect_equal(d(RTMBdist:::log1mexp, log(2)), 1 / (exp(log(2)) - 1))
+  expect_equal(d(RTMBdist:::log1mexp_exp, -40), 1, tolerance = 1e-12)
+  expect_equal(d(RTMBdist:::log_neglog1mexp, 40), -1, tolerance = 1e-12)
+})
+
+test_that("gradients with respect to a margin are correct, also at u = 0.5 and u = v", {
+  x <- c(0, 1.3); y <- c(0.4, -0.2) # mu = 0 puts x[1] at u = 0.5
+  cops <- list(cjoe(2), cbb1(0.8, 1.7), cbb6(1.6, 1.4), cbb7(1.8, 0.9), cbb8(3, 0.7), ctawn(2, 0.4, 0.9),
+               cbb1(1, 1.5), cbb6(1, 1.4), cbb7(1, 0.9), cclayton(2), cfrank(3))
+  for (cop in cops) {
+    f <- function(mu) sum(dcopula(dnorm(x, mu, log = TRUE), dnorm(y, log = TRUE), pnorm(x, mu), pnorm(y), cop, log = TRUE))
+    expect_equal(as.vector(RTMB::MakeTape(f, 0)$jacobian(0)), (f(1e-6) - f(-1e-6)) / 2e-6, tolerance = 1e-6)
+  }
+  # u = v exactly: each margin gets its own partial derivative
+  for (cop in list(cclayton(2), cjoe(2), cbb1(0.8, 1.7))) {
+    g <- function(p) cop$logc(p[1], p[2])
+    fd <- c((g(c(0.3 + 1e-6, 0.3)) - g(c(0.3 - 1e-6, 0.3))), (g(c(0.3, 0.3 + 1e-6)) - g(c(0.3, 0.3 - 1e-6)))) / 2e-6
+    expect_equal(as.vector(RTMB::MakeTape(g, c(0.3, 0.3))$jacobian(c(0.3, 0.3))), fd, tolerance = 1e-6)
+  }
+})
+
+test_that("BB7 and Tawn stay finite for strong upper tail dependence", {
+  e <- .Machine$double.eps
+  u <- c(1 - e, 1 - 1e-12, 0.5, 1 - e, 0.99); v <- c(1 - e, 1 - 1e-12, 1 - e, e, e)
+  for (cop in list(cbb7(20, 75), cbb7(30, 1), ctawn(20), ctawn(30, 1, 0.6), ctawn(30, 0.7, 1))) {
+    for (r in c(0, 90)) {
+      rc <- rotate_bicopula(cop, r)
+      expect_true(all(is.finite(c(rc$logc(u, v), rc$C(u, v), rc$h1(u, v), rc$h2(u, v)))))
+      F <- RTMB::MakeTape(function(p) sum(rc$logc(p[1:5], p[6:10])), c(u, v))
+      expect_true(all(is.finite(F$jacobian(c(u, v)))))
+    }
+  }
+  expect_equal(ctawn(30)$logc(u, v), cgumbel(30)$logc(u, v), tolerance = 1e-10)
+})
