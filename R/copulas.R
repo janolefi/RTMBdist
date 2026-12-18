@@ -69,8 +69,7 @@
 #' \code{dcopula()} stops if a case needs it. Printing a copula object shows its parameters
 #' and which margins it can combine. Available constructors:
 #' \itemize{
-#'   \item \code{\link{cgaussian}(rho)}: Gaussian copula (no distribution function yet, so not
-#'   for two discrete margins)
+#'   \item \code{\link{cgaussian}(rho)}: Gaussian copula
 #'   \item \code{\link{cstudent}(rho, df)}: t copula (no distribution function yet, so not
 #'   for two discrete margins)
 #'   \item \code{\link{cclayton}(theta)}: Clayton copula
@@ -300,20 +299,20 @@ cindep <- function() {
 #' and h-functions
 #' \deqn{h_1(v \mid u) = \frac{\partial C}{\partial u} = \Phi\left(\frac{z_2 - \rho z_1}{\sqrt{1 - \rho^2}}\right),}
 #' with \eqn{h_2(u \mid v)} the same with \eqn{u} and \eqn{v} swapped.
-#' Its distribution function, the bivariate normal distribution function, is not available yet,
-#' so the Gaussian copula cannot be used with two discrete margins. It can be used with two
-#' continuous margins or with one continuous and one discrete margin.
+#' Its distribution function is the bivariate normal distribution function,
+#' \eqn{C(u, v) = \Phi_2(z_1, z_2; \rho)}, computed by \code{\link{pbvnorm}}, so the Gaussian
+#' copula can combine any continuous and discrete margins.
 #' Negative dependence needs no rotation (use \eqn{\rho < 0}), but \code{rotation} is accepted
 #' as for the other families.
 #'
 #' @param rho Correlation parameter (\eqn{-1 < \rho < 1}).
 #' @param rotation Rotation of the copula in degrees: 0, 90, 180 or 270, see \code{\link{dcopula}}.
 #'
-#' @return A copula object of class \code{bicopula}: a list with the log density \code{logc}
-#' and the h-functions \code{h1} and \code{h2}, each a function of \code{(u, v)}, and
-#' \code{C = NULL}.
+#' @return A copula object of class \code{bicopula}: a list with the log density \code{logc},
+#' the distribution function \code{C} and the h-functions \code{h1} and \code{h2}, each a
+#' function of \code{(u, v)}.
 #'
-#' @seealso [cclayton()], [cgumbel()], [cfrank()], [dcopula()]
+#' @seealso [pbvnorm()], [cstudent()], [cclayton()], [cgumbel()], [cfrank()], [dcopula()]
 #'
 #' @importFrom RTMB qnorm
 #'
@@ -336,6 +335,11 @@ cindep <- function() {
 #' y <- c(0, 3)
 #' d2 <- dpois(y, 2, log = TRUE); p2 <- ppois(y, 2)
 #' dcopula(d1, d2, p1, p2, copula = cgaussian(0.5), discrete = c(FALSE, TRUE), log = TRUE)
+#'
+#' # two counts
+#' x <- c(1, 4)
+#' d1 <- dpois(x, 3, log = TRUE); p1 <- ppois(x, 3)
+#' dcopula(d1, d2, p1, p2, copula = cgaussian(0.5), discrete = TRUE, log = TRUE)
 cgaussian <- function(rho = 0, rotation = 0) {
   s <- sqrt(1 - rho * rho) # conditional standard deviation of z2 given z1
   h1 <- function(u, v) pnorm((qnorm(v) - rho * qnorm(u)) / s) # z2 given z1 is N(rho z1, 1 - rho^2)
@@ -347,6 +351,7 @@ cgaussian <- function(rho = 0, rotation = 0) {
       -0.5 * log1p(-rho * rho) -
         0.5 / (1 - rho * rho) * (z1 * z1 - 2 * rho * z1 * z2 + z2 * z2) + 0.5 * (z1 * z1 + z2 * z2)
     },
+    C = function(u, v) pbvnorm(qnorm(u), qnorm(v), rho), # the bivariate normal distribution function
     h1 = h1,
     h2 = function(u, v) h1(v, u)) # the copula is exchangeable, so h2 is h1 with u and v swapped
   rotate_bicopula(cop, rotation)

@@ -206,6 +206,8 @@ Note that some famous non-standard distributions (Tweedie, SHASHo, COM-Pois, Cau
 
 ## Multivariate distributions
 
+* [`pbvnorm(x, y, rho)`](../reference/pbvnorm.html): Bivariate normal distribution function with correlation `rho` (standard margins)
+
 * [`dirichlet(alpha)`](../reference/dirichlet.html): Dirichlet distribution parameterised by concentration parameter vector `alpha`
 
 * [`dirmult(size, alpha)`](../reference/dirmult.html): Dirichlet-multinomial distribution parameterised by `size` and concentration parameters `alpha`
@@ -223,7 +225,7 @@ Note that some famous non-standard distributions (Tweedie, SHASHo, COM-Pois, Cau
 
 Bivariate copulas can be implemented in a modular way using the [`dcopula`](../reference/dcopula.html) function together with one of the copula constructors below. Each margin can be continuous or discrete, set with the argument `discrete`, so the same copula can join two step lengths, a step length and a count, or two counts. Every constructor has an argument `rotation` (0, 90, 180 or 270 degrees), e.g. for negative dependence with the Clayton or Gumbel copula. Available copula constructors are:
 
-* [`cgaussian(rho)`](../reference/cgaussian.html) (Gaussian copula; not yet for two discrete margins)
+* [`cgaussian(rho)`](../reference/cgaussian.html) (Gaussian copula)
 * [`cstudent(rho, df)`](../reference/cstudent.html) (t copula; not yet for two discrete margins)
 * [`cclayton(theta)`](../reference/cclayton.html) (Clayton copula)
 * [`cgumbel(theta)`](../reference/cgumbel.html) (Gumbel copula)

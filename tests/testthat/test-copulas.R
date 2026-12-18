@@ -101,9 +101,8 @@ test_that("Gumbel, Frank and Gaussian pieces agree with each other", {
     e <- 1e-5
     expect_equal(exp(cop$logc(u, v)), (cop$h1(u, v + e) - cop$h1(u, v - e)) / (2 * e), tolerance = 1e-6)
     expect_equal(cop$h2(u, v), cop$h1(v, u))
-    expect_null(cop$C)
   }
-  expect_output(print(cgaussian(0.5)), "Margins: continuous, or one discrete")
+  expect_output(print(cstudent(0.5, 4)), "Margins: continuous, or one discrete")
 })
 
 test_that("cgumbel stays finite for strong dependence", {
@@ -177,7 +176,7 @@ test_that("tail cells keep a gradient, so a fit from a far start reaches the opt
 })
 
 test_that("missing pieces give clear errors", {
-  expect_error(dcopula(0.1, 0.2, 0.3, 0.4, cgaussian(0.5), discrete = TRUE), "distribution function")
+  expect_error(dcopula(0.1, 0.2, 0.3, 0.4, cstudent(0.5, 4), discrete = TRUE), "distribution function")
   expect_error(dcopula(0.1, 0.2, 0.3, 0.4, function(u, v) 0 * u, discrete = c(FALSE, TRUE)), "h-function")
 })
 
