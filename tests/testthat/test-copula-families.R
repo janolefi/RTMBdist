@@ -204,3 +204,77 @@ test_that("BB8 is accurate for small delta", {
     expect_lt(max(abs(cbb8(p[1], p[2])$logc(uu, vv) - r$logc)), 1e-12) # log c is near 0: absolute error
   }
 })
+
+# t copula -----------------------------------------------------------------------------------
+
+# reference log density: bivariate t log density minus the two univariate t log densities
+logc_t_ref <- function(u, v, rho, df) {
+  x <- stats::qt(u, df); y <- stats::qt(v, df)
+  R <- matrix(c(1, rho, rho, 1), 2)
+  mvtnorm::dmvt(cbind(x, y), sigma = R, df = df, log = TRUE) - stats::dt(x, df, log = TRUE) - stats::dt(y, df, log = TRUE)
+}
+t_settings <- list(c(0.5, 4), c(-0.7, 1.5), c(0.3, 30), c(0.9, 0.6))
+
+test_that("the t copula density agrees with mvtnorm", {
+  skip_if_not_installed("mvtnorm")
+  for (s in t_settings) expect_equal(cstudent(s[1], s[2])$logc(uu, vv), logc_t_ref(uu, vv, s[1], s[2]), tolerance = 1e-10)
+})
+
+test_that("the t copula h-functions integrate its density, in every rotation", {
+  for (s in t_settings) {
+    cop <- cstudent(s[1], s[2])
+    for (i in seq_along(uu)) {
+      int <- integrate(function(w) exp(cop$logc(rep(uu[i], length(w)), w)), 0, vv[i], rel.tol = 1e-10)$value
+      expect_equal(cop$h1(uu[i], vv[i]), int, tolerance = 1e-7)
+    }
+    expect_equal(cop$h2(uu, vv), cop$h1(vv, uu))
+    expect_null(cop$C)
+    # h1 is the derivative of C in u, so the density is the derivative of h1 in v
+    e <- 1e-5
+    for (r in c(0, 90, 180, 270)) {
+      rc <- cstudent(s[1], s[2], r)
+      expect_equal(exp(rc$logc(uu, vv)), (rc$h1(uu, vv + e) - rc$h1(uu, vv - e)) / (2 * e), tolerance = 1e-6)
+      expect_equal(exp(rc$logc(uu, vv)), (rc$h2(uu + e, vv) - rc$h2(uu - e, vv)) / (2 * e), tolerance = 1e-6)
+    }
+  }
+})
+
+test_that("the t copula approaches the Gaussian copula for large df, and has the stated tail dependence", {
+  expect_equal(cstudent(0.6, 1e5)$logc(uu, vv), cgaussian(0.6)$logc(uu, vv), tolerance = 1e-4)
+  expect_equal(cstudent(0.6, 1e5)$h1(uu, vv), cgaussian(0.6)$h1(uu, vv), tolerance = 1e-4)
+  # lambda = 2 t_{df+1}(-sqrt((df + 1)(1 - rho) / (1 + rho))), the limit of 2 h1(t, t) as t -> 0
+  rho <- 0.5; df <- 1.5
+  lambda <- 2 * stats::pt(-sqrt((df + 1) * (1 - rho) / (1 + rho)), df + 1)
+  expect_equal(2 * cstudent(rho, df)$h1(1e-14, 1e-14), lambda, tolerance = 1e-6)
+})
+
+test_that("the t copula works with one discrete margin, but not with two", {
+  y <- 0:60
+  cop <- cstudent(0.6, 3)
+  for (x in c(-1.5, 0.2, 1.9)) {
+    dx <- rep(dnorm(x), length(y)); px <- rep(pnorm(x), length(y))
+    p <- dcopula(dx, dpois(y, 4), px, ppois(y, 4), cop, discrete = c(FALSE, TRUE))
+    expect_equal(sum(p), dnorm(x), tolerance = 1e-10)
+  }
+  expect_error(dcopula(0.1, 0.2, 0.3, 0.4, cop, discrete = TRUE), "distribution function")
+})
+
+test_that("the t copula has correct AD gradients in rho, df and the margins, also at the edges", {
+  e <- .Machine$double.eps
+  u <- c(e, 0.3, 0.5, 1 - e, 0.5); v <- c(0.2, 1 - e, 0.5, e, 0.5 + 1e-9)
+  f <- function(p) sum(cstudent(p[1], p[2])$logc(uu, vv)) + sum(cstudent(p[1], p[2])$h1(uu, vv))
+  F <- RTMB::MakeTape(f, c(0.4, 3))
+  h <- 1e-6
+  fd <- c(f(c(0.4 + h, 3)) - f(c(0.4 - h, 3)), f(c(0.4, 3 + h)) - f(c(0.4, 3 - h))) / (2 * h)
+  expect_equal(as.vector(F$jacobian(c(0.4, 3))), fd, tolerance = 1e-6)
+  for (s in list(c(0.95, 0.5), c(-0.95, 2), c(0.3, 50))) {
+    G <- RTMB::MakeTape(function(p) sum(cstudent(p[1], p[2])$logc(p[3:7], p[8:12])) +
+                                   sum(cstudent(p[1], p[2])$h1(p[3:7], p[8:12])), c(s, u, v))
+    expect_true(all(is.finite(G$jacobian(c(s, u, v)))))
+  }
+})
+
+test_that("the t copula prints its parameters", {
+  expect_output(print(cstudent(0.5, 4)), "t copula, rho = 0.5, df = 4")
+  expect_output(print(cstudent(0.5, 4)), "Margins: continuous, or one discrete")
+})

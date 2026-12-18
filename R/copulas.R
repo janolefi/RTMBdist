@@ -71,6 +71,8 @@
 #' \itemize{
 #'   \item \code{\link{cgaussian}(rho)}: Gaussian copula (no distribution function yet, so not
 #'   for two discrete margins)
+#'   \item \code{\link{cstudent}(rho, df)}: t copula (no distribution function yet, so not
+#'   for two discrete margins)
 #'   \item \code{\link{cclayton}(theta)}: Clayton copula
 #'   \item \code{\link{cgumbel}(theta)}: Gumbel copula
 #'   \item \code{\link{cfrank}(theta)}: Frank copula
@@ -344,6 +346,90 @@ cgaussian <- function(rho = 0, rotation = 0) {
       # bivariate normal log density minus the two standard normal log densities
       -0.5 * log1p(-rho * rho) -
         0.5 / (1 - rho * rho) * (z1 * z1 - 2 * rho * z1 * z2 + z2 * z2) + 0.5 * (z1 * z1 + z2 * z2)
+    },
+    h1 = h1,
+    h2 = function(u, v) h1(v, u)) # the copula is exchangeable, so h2 is h1 with u and v swapped
+  rotate_bicopula(cop, rotation)
+}
+
+#' Student t copula
+#'
+#' Constructs the bivariate t copula as a copula object for \code{\link{dcopula}}.
+#'
+#' With \eqn{x = t_\nu^{-1}(u)} and \eqn{y = t_\nu^{-1}(v)}, where \eqn{t_\nu} is the distribution
+#' function of the t distribution with \eqn{\nu} degrees of freedom, the t copula has density
+#' \deqn{
+#' c(u,v) = \frac{\Gamma\left(\frac{\nu+2}{2}\right) \Gamma\left(\frac{\nu}{2}\right)}
+#' {\Gamma\left(\frac{\nu+1}{2}\right)^2 \sqrt{1-\rho^2}}
+#' \left(1 + \frac{x^2 - 2 \rho x y + y^2}{\nu (1-\rho^2)}\right)^{-\frac{\nu+2}{2}}
+#' \left(1 + \frac{x^2}{\nu}\right)^{\frac{\nu+1}{2}} \left(1 + \frac{y^2}{\nu}\right)^{\frac{\nu+1}{2}},
+#' \quad -1 < \rho < 1, \; \nu > 0,
+#' }
+#' the bivariate t density divided by its two margins, and h-functions
+#' \deqn{h_1(v \mid u) = \frac{\partial C}{\partial u} =
+#' t_{\nu+1}\left(\frac{y - \rho x}{\sqrt{(\nu + x^2)(1 - \rho^2) / (\nu + 1)}}\right),}
+#' with \eqn{h_2(u \mid v)} the same with \eqn{u} and \eqn{v} swapped.
+#'
+#' Unlike the Gaussian copula, it has symmetric tail dependence,
+#' \eqn{\lambda_L = \lambda_U = 2\, t_{\nu+1}\left(-\sqrt{(\nu+1)(1-\rho)/(1+\rho)}\right)},
+#' which is larger for smaller \eqn{\nu}; Kendall's tau is \eqn{2 \arcsin(\rho) / \pi}, as for the
+#' Gaussian copula, which is the limit for \eqn{\nu \to \infty}. Both \eqn{\rho} and \eqn{\nu}
+#' can be estimated: the quantiles \eqn{x} and \eqn{y} are computed by \code{\link{qt.ad}}, which
+#' has exact derivatives in \eqn{\nu}.
+#'
+#' Its distribution function, the bivariate t distribution function, is not available yet,
+#' so the t copula cannot be used with two discrete margins. It can be used with two
+#' continuous margins or with one continuous and one discrete margin.
+#' Negative dependence needs no rotation (use \eqn{\rho < 0}), but \code{rotation} is accepted
+#' as for the other families.
+#'
+#' @param rho Correlation parameter (\eqn{-1 < \rho < 1}).
+#' @param df Degrees of freedom (\eqn{\nu > 0}).
+#' @param rotation Rotation of the copula in degrees: 0, 90, 180 or 270, see \code{\link{dcopula}}.
+#'
+#' @return A copula object of class \code{bicopula}: a list with the log density \code{logc}
+#' and the h-functions \code{h1} and \code{h2}, each a function of \code{(u, v)}, and
+#' \code{C = NULL}.
+#'
+#' @seealso [cgaussian()], [dcopula()]
+#'
+#' @references
+#' Demarta, S. and McNeil, A. J. (2005) The t copula and related copulas.
+#' International Statistical Review, 73, 111-129, doi:10.1111/j.1751-5823.2005.tb00254.x.
+#'
+#' Joe, H. (2014) Dependence Modeling with Copulas. Chapman and Hall/CRC, Boca Raton,
+#' doi:10.1201/b17116.
+#'
+#' @export
+#'
+#' @examples
+#' x <- c(0.5, 1); y <- c(1, 2)
+#' d1 <- dnorm(x, 1, log = TRUE); d2 <- dexp(y, 2, log = TRUE)
+#' p1 <- pnorm(x, 1); p2 <- pexp(y, 2)
+#' dcopula(d1, d2, p1, p2, copula = cstudent(0.5, df = 4), log = TRUE)
+#'
+#' # a count as the second margin
+#' y <- c(0, 3)
+#' d2 <- dpois(y, 2, log = TRUE); p2 <- ppois(y, 2)
+#' dcopula(d1, d2, p1, p2, copula = cstudent(0.5, df = 4), discrete = c(FALSE, TRUE), log = TRUE)
+cstudent <- function(rho = 0, df, rotation = 0) {
+  r2 <- 1 - rho * rho
+  # y given x is t with df + 1 degrees of freedom, location rho x and scale^2 (df + x^2) r2 / (df + 1)
+  h1 <- function(u, v) {
+    x <- qt(u, df)
+    y <- qt(v, df)
+    pt((y - rho * x) / sqrt((df + x * x) * r2 / (df + 1)), df + 1)
+  }
+  # log of the normalising constant, Gamma((df + 2) / 2) Gamma(df / 2) / Gamma((df + 1) / 2)^2
+  lconst <- lgamma((df + 2) / 2) + lgamma(df / 2) - 2 * lgamma((df + 1) / 2)
+  cop <- new_bicopula("t", list(rho = rho, df = df),
+    logc = function(u, v) {
+      x <- qt(u, df)
+      y <- qt(v, df)
+      # bivariate t log density minus the two univariate t log densities
+      lconst - 0.5 * log(r2) -
+        (df + 2) / 2 * log1p((x * x - 2 * rho * x * y + y * y) / (df * r2)) +
+        (df + 1) / 2 * (log1p(x * x / df) + log1p(y * y / df))
     },
     h1 = h1,
     h2 = function(u, v) h1(v, u)) # the copula is exchangeable, so h2 is h1 with u and v swapped
