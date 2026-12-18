@@ -86,23 +86,35 @@ T_2(x, y; \rho, \nu) = \int_0^\infty \Phi_2(x s, y s; \rho)\, f_S(s)\, ds, \qqua
 f_S(s) = \frac{2 (\nu/2)^{\nu/2}}{\Gamma(\nu/2)}\, s^{\nu - 1} e^{-\nu s^2 / 2},
 $$
 where \(\Phi_2\) is the bivariate normal distribution function, computed by
-<code><a href="pbvnorm.html">pbvnorm</a></code>. For large \(\nu\), \(f_S\) is a narrow peak at \(s = 1\) of
-width about \(1/\sqrt{2\nu}\), so the integral is taken over \(t = \sqrt{\nu} \log s\),
-whose density has about the same width for every \(\nu\):
+<code><a href="pbvnorm.html">pbvnorm</a></code>. The integral is split at \(s = 1\), the mode of \(f_S\), and each
+half is taken over \(t = k \log s\), with the density
 $$
-\log f(t) = \log 2 - \tfrac{1}{2}\log \nu + B(\nu/2) - \tfrac{\nu}{2}\left(e^{z} - 1 - z\right),
-\qquad z = 2t/\sqrt{\nu},
+\log f(t) = \log 2 - \log k + B(\nu/2) - \tfrac{\nu}{2}\left(e^{z} - 1 - z\right),
+\qquad z = 2t/k,
 $$
-with \(B(a) = a \log a - a - \log\Gamma(a)\), which is computed by Stirling's series for
-\(a &gt; 15\), where the direct formula would lose digits to cancellation.</p>
-<p>The integral is computed by RTMB's <code><a href="https://rdrr.io/r/stats/integrate.html" class="external-link">integrate()</a></code>, which integrates adaptively and can be
-differentiated, to an absolute accuracy of \(10^{-13}\), and RTMB's <code><a href="https://rdrr.io/r/base/Vectorize.html" class="external-link">Vectorize()</a></code>
-tapes it once and replays it for every element. The result agrees with the exact algorithm of
-Genz (2004) for integer degrees of freedom (as in <code>mvtnorm</code>) to about \(10^{-14}\), and
-approaches <code>pbvnorm</code> as \(\nu \to \infty\).</p>
-<p>Each value needs an adaptive integral, so <code>pbvt</code> is much slower than <code>pbvnorm</code>: a
-gradient costs about 1 ms per value.</p>
-    </div>
+where \(B(a) = a \log a - a - \log\Gamma(a)\) is computed by Stirling's series for
+\(a &gt; 15\), where the direct formula would lose digits to cancellation. The scale \(k\)
+makes \(f(t)\) well behaved for every \(\nu\): \(k = \min(\nu, \sqrt{\nu})\) for
+\(s &lt; 1\), where \(f_S\) decays only like \(s^{\nu - 1}\), slowly for small \(\nu\),
+and \(k = \max(1, \sqrt{\nu})\) for \(s &gt; 1\); for large \(\nu\), \(f_S\) is a narrow
+peak of width about \(1/\sqrt{2\nu}\), and \(f(t)\) is about as wide as a standard normal
+density. The ranges \(-50 &lt; t &lt; 0\) and \(0 &lt; t &lt; 8 + \log(1 + 1/\nu)/2\) hold all the
+mass but \(10^{-17}\).</p>
+<p>Both integrals are computed by RTMB's <code><a href="https://rdrr.io/r/stats/integrate.html" class="external-link">integrate()</a></code>, which integrates adaptively and can
+be differentiated, and RTMB's <code><a href="https://rdrr.io/r/base/Vectorize.html" class="external-link">Vectorize()</a></code> tapes them once and replays them for every
+element. The result agrees with the exact algorithm of Genz (2004) for integer degrees of
+freedom (as in <code>mvtnorm</code>) to about \(10^{-11}\), and approaches <code>pbvnorm</code> as
+\(\nu \to \infty\). Each value needs two adaptive integrals, so <code>pbvt</code> is much slower
+than <code>pbvnorm</code>: a gradient costs about 1.5 ms per value.</p>
+<p>Two limitations come from RTMB's <code><a href="https://rdrr.io/r/stats/integrate.html" class="external-link">integrate()</a></code> (RTMB 3.0):</p><ul><li><p>Second derivatives are only correct for a single value. For two or more values
+(<code>x</code> of length 2 or more, with any argument an AD variable) they are wrong or crash R,
+so <code>pbvt</code> cannot be used with a Laplace approximation (random effects) or with the
+Hessian <code>obj$he()</code> of <code>RTMB::MakeADFun</code>. Fits and <code>sdreport()</code>, which needs
+only first derivatives, work.</p></li>
+<li><p>At a small share of arguments (about 1 in 150 for random quantiles and \(\nu\)
+between 0.01 and \(10^6\), mostly for \(\nu &lt; 1\) or values near 0 or 1), first
+derivatives are NaN although the value is right.</p></li>
+</ul></div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Genz, A. (2004) Numerical computation of rectangular bivariate and trivariate normal and t

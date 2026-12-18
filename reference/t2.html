@@ -107,9 +107,13 @@ Like <code>pt.ad</code>, it is reached automatically inside RTMBdist whenever an
 variable, and <code><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">stats::qt</a></code> is left untouched. Under AD, each quantile is the root of <code>pt.ad(q, df) - p</code>, found by RTMB's
 differentiable <code><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">uniroot()</a></code> (so first and second derivatives in <code>p</code> and <code>df</code>
 are exact) and vectorised by RTMB's <code><a href="https://rdrr.io/r/base/Vectorize.html" class="external-link">Vectorize()</a></code>, which tapes the root once and replays
-it for every element. Quantiles are accurate to about \(10^{-13}\) relative to
-<code><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">stats::qt</a></code>, also far in the tails, for \(|q| &lt; 10^{130}\); without AD,
-<code><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">stats::qt</a></code> is called.</p>
+it for every element. Quantiles are accurate to about \(10^{-12}\) relative, for \(\nu\)
+up to about \(10^6\) and \(p\) down to about \(10^{-100}\); further out the accuracy
+drops (to about \(10^{-9}\) at \(p = 10^{-300}\) or \(\nu = 10^8\)). Quantiles beyond
+\(|q| = 10^{130}\), which only occur for \(\nu &lt; 0.12\) far in the tails, are returned as
+\(\pm 9.7 \cdot 10^{129}\). Without AD, <code><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">stats::qt</a></code> is called, with the upper tail
+computed from the lower one by symmetry, as <code><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">stats::qt</a></code> itself is inaccurate in the
+upper tail for \(\nu &lt; 1\).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

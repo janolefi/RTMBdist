@@ -61,11 +61,23 @@ Its distribution function is the bivariate t distribution function,
 \\C(u, v) = T_2(x, y; \rho, \nu)\\, computed by
 [`pbvt`](https://janolefi.github.io/RTMBdist/reference/pbvt.md), so the
 t copula can combine any continuous and discrete margins. With two
-discrete margins, each observation needs four values of \\T_2\\, each an
-adaptive integral, so fits are much slower than with one discrete margin
-(a gradient costs about 1 ms per observation). Negative dependence needs
-no rotation (use \\\rho \< 0\\), but `rotation` is accepted as for the
-other families.
+discrete margins, each observation needs four values of \\T_2\\, each
+from adaptive integrals, so fits are much slower than with one discrete
+margin (a gradient costs about 6 ms per observation). Because of a
+limitation of RTMB (see
+[`pbvt`](https://janolefi.github.io/RTMBdist/reference/pbvt.md)), two
+discrete margins also cannot be combined with random effects or with
+`obj$he()`, as their second derivatives are wrong; fits and `sdreport()`
+work.
+
+For very large \\\nu\\ the t copula is indistinguishable from the
+Gaussian copula, and the likelihood becomes numerically flat in \\\nu\\:
+up to about \\\nu = 10^7\\ it is computed accurately, beyond that the
+quantiles lose accuracy. If an estimate of \\\nu\\ drifts upwards,
+bounding it (for example `df = 1e6 * plogis(par)`) or switching to
+[`cgaussian`](https://janolefi.github.io/RTMBdist/reference/cgaussian.md)
+helps. Negative dependence needs no rotation (use \\\rho \< 0\\), but
+`rotation` is accepted as for the other families.
 
 ## References
 

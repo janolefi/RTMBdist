@@ -93,8 +93,16 @@ has exact derivatives in \(\nu\).</p>
 <p>Its distribution function is the bivariate t distribution function,
 \(C(u, v) = T_2(x, y; \rho, \nu)\), computed by <code><a href="pbvt.html">pbvt</a></code>, so the t copula can
 combine any continuous and discrete margins. With two discrete margins, each observation
-needs four values of \(T_2\), each an adaptive integral, so fits are much slower than with
-one discrete margin (a gradient costs about 1 ms per observation).
+needs four values of \(T_2\), each from adaptive integrals, so fits are much slower than
+with one discrete margin (a gradient costs about 6 ms per observation). Because of a
+limitation of RTMB (see <code><a href="pbvt.html">pbvt</a></code>), two discrete margins also cannot be combined with
+random effects or with <code>obj$he()</code>, as their second derivatives are wrong; fits and
+<code>sdreport()</code> work.</p>
+<p>For very large \(\nu\) the t copula is indistinguishable from the Gaussian copula, and the
+likelihood becomes numerically flat in \(\nu\): up to about \(\nu = 10^7\) it is computed
+accurately, beyond that the quantiles lose accuracy. If an estimate of \(\nu\) drifts
+upwards, bounding it (for example <code>df = 1e6 * plogis(par)</code>) or switching to
+<code><a href="cgaussian.html">cgaussian</a></code> helps.
 Negative dependence needs no rotation (use \(\rho &lt; 0\)), but <code>rotation</code> is accepted
 as for the other families.</p>
     </div>

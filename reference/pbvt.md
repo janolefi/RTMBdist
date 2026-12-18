@@ -41,26 +41,42 @@ Conditioning on \\S\\ gives \$\$ T_2(x, y; \rho, \nu) = \int_0^\infty
 where \\\Phi_2\\ is the bivariate normal distribution function, computed
 by
 [`pbvnorm`](https://janolefi.github.io/RTMBdist/reference/pbvnorm.md).
-For large \\\nu\\, \\f_S\\ is a narrow peak at \\s = 1\\ of width about
-\\1/\sqrt{2\nu}\\, so the integral is taken over \\t = \sqrt{\nu} \log
-s\\, whose density has about the same width for every \\\nu\\: \$\$ \log
-f(t) = \log 2 - \tfrac{1}{2}\log \nu + B(\nu/2) -
-\tfrac{\nu}{2}\left(e^{z} - 1 - z\right), \qquad z = 2t/\sqrt{\nu}, \$\$
-with \\B(a) = a \log a - a - \log\Gamma(a)\\, which is computed by
-Stirling's series for \\a \> 15\\, where the direct formula would lose
-digits to cancellation.
+The integral is split at \\s = 1\\, the mode of \\f_S\\, and each half
+is taken over \\t = k \log s\\, with the density \$\$ \log f(t) = \log
+2 - \log k + B(\nu/2) - \tfrac{\nu}{2}\left(e^{z} - 1 - z\right), \qquad
+z = 2t/k, \$\$ where \\B(a) = a \log a - a - \log\Gamma(a)\\ is computed
+by Stirling's series for \\a \> 15\\, where the direct formula would
+lose digits to cancellation. The scale \\k\\ makes \\f(t)\\ well behaved
+for every \\\nu\\: \\k = \min(\nu, \sqrt{\nu})\\ for \\s \< 1\\, where
+\\f_S\\ decays only like \\s^{\nu - 1}\\, slowly for small \\\nu\\, and
+\\k = \max(1, \sqrt{\nu})\\ for \\s \> 1\\; for large \\\nu\\, \\f_S\\
+is a narrow peak of width about \\1/\sqrt{2\nu}\\, and \\f(t)\\ is about
+as wide as a standard normal density. The ranges \\-50 \< t \< 0\\ and
+\\0 \< t \< 8 + \log(1 + 1/\nu)/2\\ hold all the mass but \\10^{-17}\\.
 
-The integral is computed by RTMB's
+Both integrals are computed by RTMB's
 [`integrate()`](https://rdrr.io/r/stats/integrate.html), which
-integrates adaptively and can be differentiated, to an absolute accuracy
-of \\10^{-13}\\, and RTMB's
-[`Vectorize()`](https://rdrr.io/r/base/Vectorize.html) tapes it once and
-replays it for every element. The result agrees with the exact algorithm
-of Genz (2004) for integer degrees of freedom (as in `mvtnorm`) to about
-\\10^{-14}\\, and approaches `pbvnorm` as \\\nu \to \infty\\.
+integrates adaptively and can be differentiated, and RTMB's
+[`Vectorize()`](https://rdrr.io/r/base/Vectorize.html) tapes them once
+and replays them for every element. The result agrees with the exact
+algorithm of Genz (2004) for integer degrees of freedom (as in
+`mvtnorm`) to about \\10^{-11}\\, and approaches `pbvnorm` as \\\nu \to
+\infty\\. Each value needs two adaptive integrals, so `pbvt` is much
+slower than `pbvnorm`: a gradient costs about 1.5 ms per value.
 
-Each value needs an adaptive integral, so `pbvt` is much slower than
-`pbvnorm`: a gradient costs about 1 ms per value.
+Two limitations come from RTMB's
+[`integrate()`](https://rdrr.io/r/stats/integrate.html) (RTMB 3.0):
+
+- Second derivatives are only correct for a single value. For two or
+  more values (`x` of length 2 or more, with any argument an AD
+  variable) they are wrong or crash R, so `pbvt` cannot be used with a
+  Laplace approximation (random effects) or with the Hessian `obj$he()`
+  of `RTMB::MakeADFun`. Fits and `sdreport()`, which needs only first
+  derivatives, work.
+
+- At a small share of arguments (about 1 in 150 for random quantiles and
+  \\\nu\\ between 0.01 and \\10^6\\, mostly for \\\nu \< 1\\ or values
+  near 0 or 1), first derivatives are NaN although the value is right.
 
 ## References
 

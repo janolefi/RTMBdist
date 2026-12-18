@@ -90,9 +90,12 @@
   dispatches to
   [`qt.ad()`](https://janolefi.github.io/RTMBdist/reference/t2.md) when
   an argument is an AD variable and to
-  [`stats::qt()`](https://rdrr.io/r/stats/TDist.html) otherwise;
-  [`stats::qt()`](https://rdrr.io/r/stats/TDist.html) itself is
-  untouched.
+  [`stats::qt()`](https://rdrr.io/r/stats/TDist.html) otherwise, with
+  the upper tail computed from the lower one by symmetry, as
+  [`stats::qt()`](https://rdrr.io/r/stats/TDist.html) is inaccurate
+  there for `df < 1` (`qt(1 - 2.2e-16, 0.5)` gives 1.27e30 instead of
+  2.09e30); [`stats::qt()`](https://rdrr.io/r/stats/TDist.html) itself
+  is untouched.
 
 - New `pbvnorm(x, y, rho)`, the distribution function of the standard
   bivariate normal distribution, following Genz (2004), accurate to
@@ -109,7 +112,9 @@
   [`qt.ad()`](https://janolefi.github.io/RTMBdist/reference/t2.md). It
   can join any combination of continuous and discrete margins; with two
   discrete margins its distribution function is needed, which is much
-  slower (about 1 ms per observation for a gradient).
+  slower (about 6 ms per observation for a gradient) and, because of a
+  limitation of RTMB, cannot be combined with random effects. Its
+  likelihood is computed accurately up to about `df = 1e7`.
 
 - New `pbvt(x, y, rho, df)`, the distribution function of the standard
   bivariate t distribution, also for non-integer degrees of freedom and
@@ -117,9 +122,11 @@
   [`pbvnorm()`](https://janolefi.github.io/RTMBdist/reference/pbvnorm.md)
   over the chi-distributed scale with RTMB’s differentiable
   [`integrate()`](https://rdrr.io/r/stats/integrate.html), vectorised by
-  RTMB’s [`Vectorize()`](https://rdrr.io/r/base/Vectorize.html), and
-  agrees with the exact algorithm for integer degrees of freedom to
-  about 1e-14.
+  RTMB’s [`Vectorize()`](https://rdrr.io/r/base/Vectorize.html), on a
+  log scale that works from `df = 0.01` to `1e9`, and agrees with the
+  exact algorithm for integer degrees of freedom to about 1e-11. Its
+  second derivatives are only correct for a single value (an RTMB
+  limitation), so it cannot be used with random effects.
 
 - [`ddcopula()`](https://janolefi.github.io/RTMBdist/reference/ddcopula.md)
   and the copula distribution functions
