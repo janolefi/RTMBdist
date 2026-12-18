@@ -46,8 +46,17 @@ has exact derivatives in \eqn{\nu}.
 Its distribution function is the bivariate t distribution function,
 \eqn{C(u, v) = T_2(x, y; \rho, \nu)}, computed by \code{\link{pbvt}}, so the t copula can
 combine any continuous and discrete margins. With two discrete margins, each observation
-needs four values of \eqn{T_2}, each an adaptive integral, so fits are much slower than with
-one discrete margin (a gradient costs about 1 ms per observation).
+needs four values of \eqn{T_2}, each from adaptive integrals, so fits are much slower than
+with one discrete margin (a gradient costs about 6 ms per observation). Because of a
+limitation of RTMB (see \code{\link{pbvt}}), two discrete margins also cannot be combined with
+random effects or with \code{obj$he()}, as their second derivatives are wrong; fits and
+\code{sdreport()} work.
+
+For very large \eqn{\nu} the t copula is indistinguishable from the Gaussian copula, and the
+likelihood becomes numerically flat in \eqn{\nu}: up to about \eqn{\nu = 10^7} it is computed
+accurately, beyond that the quantiles lose accuracy. If an estimate of \eqn{\nu} drifts
+upwards, bounding it (for example \code{df = 1e6 * plogis(par)}) or switching to
+\code{\link{cgaussian}} helps.
 Negative dependence needs no rotation (use \eqn{\rho < 0}), but \code{rotation} is accepted
 as for the other families.
 }

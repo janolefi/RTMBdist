@@ -31,24 +31,39 @@ T_2(x, y; \rho, \nu) = \int_0^\infty \Phi_2(x s, y s; \rho)\, f_S(s)\, ds, \qqua
 f_S(s) = \frac{2 (\nu/2)^{\nu/2}}{\Gamma(\nu/2)}\, s^{\nu - 1} e^{-\nu s^2 / 2},
 }
 where \eqn{\Phi_2} is the bivariate normal distribution function, computed by
-\code{\link{pbvnorm}}. For large \eqn{\nu}, \eqn{f_S} is a narrow peak at \eqn{s = 1} of
-width about \eqn{1/\sqrt{2\nu}}, so the integral is taken over \eqn{t = \sqrt{\nu} \log s},
-whose density has about the same width for every \eqn{\nu}:
+\code{\link{pbvnorm}}. The integral is split at \eqn{s = 1}, the mode of \eqn{f_S}, and each
+half is taken over \eqn{t = k \log s}, with the density
 \deqn{
-\log f(t) = \log 2 - \tfrac{1}{2}\log \nu + B(\nu/2) - \tfrac{\nu}{2}\left(e^{z} - 1 - z\right),
-\qquad z = 2t/\sqrt{\nu},
+\log f(t) = \log 2 - \log k + B(\nu/2) - \tfrac{\nu}{2}\left(e^{z} - 1 - z\right),
+\qquad z = 2t/k,
 }
-with \eqn{B(a) = a \log a - a - \log\Gamma(a)}, which is computed by Stirling's series for
-\eqn{a > 15}, where the direct formula would lose digits to cancellation.
+where \eqn{B(a) = a \log a - a - \log\Gamma(a)} is computed by Stirling's series for
+\eqn{a > 15}, where the direct formula would lose digits to cancellation. The scale \eqn{k}
+makes \eqn{f(t)} well behaved for every \eqn{\nu}: \eqn{k = \min(\nu, \sqrt{\nu})} for
+\eqn{s < 1}, where \eqn{f_S} decays only like \eqn{s^{\nu - 1}}, slowly for small \eqn{\nu},
+and \eqn{k = \max(1, \sqrt{\nu})} for \eqn{s > 1}; for large \eqn{\nu}, \eqn{f_S} is a narrow
+peak of width about \eqn{1/\sqrt{2\nu}}, and \eqn{f(t)} is about as wide as a standard normal
+density. The ranges \eqn{-50 < t < 0} and \eqn{0 < t < 8 + \log(1 + 1/\nu)/2} hold all the
+mass but \eqn{10^{-17}}.
 
-The integral is computed by RTMB's \code{integrate()}, which integrates adaptively and can be
-differentiated, to an absolute accuracy of \eqn{10^{-13}}, and RTMB's \code{Vectorize()}
-tapes it once and replays it for every element. The result agrees with the exact algorithm of
-Genz (2004) for integer degrees of freedom (as in \code{mvtnorm}) to about \eqn{10^{-14}}, and
-approaches \code{pbvnorm} as \eqn{\nu \to \infty}.
+Both integrals are computed by RTMB's \code{integrate()}, which integrates adaptively and can
+be differentiated, and RTMB's \code{Vectorize()} tapes them once and replays them for every
+element. The result agrees with the exact algorithm of Genz (2004) for integer degrees of
+freedom (as in \code{mvtnorm}) to about \eqn{10^{-11}}, and approaches \code{pbvnorm} as
+\eqn{\nu \to \infty}. Each value needs two adaptive integrals, so \code{pbvt} is much slower
+than \code{pbvnorm}: a gradient costs about 1.5 ms per value.
 
-Each value needs an adaptive integral, so \code{pbvt} is much slower than \code{pbvnorm}: a
-gradient costs about 1 ms per value.
+Two limitations come from RTMB's \code{integrate()} (RTMB 3.0):
+\itemize{
+\item Second derivatives are only correct for a single value. For two or more values
+(\code{x} of length 2 or more, with any argument an AD variable) they are wrong or crash R,
+so \code{pbvt} cannot be used with a Laplace approximation (random effects) or with the
+Hessian \code{obj$he()} of \code{RTMB::MakeADFun}. Fits and \code{sdreport()}, which needs
+only first derivatives, work.
+\item At a small share of arguments (about 1 in 150 for random quantiles and \eqn{\nu}
+between 0.01 and \eqn{10^6}, mostly for \eqn{\nu < 1} or values near 0 or 1), first
+derivatives are NaN although the value is right.
+}
 }
 \examples{
 pbvt(0.5, -1, 0.3, df = 4)

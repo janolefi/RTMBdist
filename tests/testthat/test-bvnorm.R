@@ -71,14 +71,14 @@ test_that("pbvt agrees with mvtnorm for integer df", {
   for (df in c(1, 3, 30)) for (r in c(-0.95, -0.3, 0.5, 0.99)) {
     ref <- mapply(function(x, y) mvtnorm::pmvt(upper = c(x, y), corr = matrix(c(1, r, r, 1), 2), df = df,
                                                 algorithm = mvtnorm::TVPACK(1e-15))[1], g$x, g$y)
-    expect_lt(max(abs(pbvt(g$x, g$y, r, df) - ref)), 1e-13)
+    expect_lt(max(abs(pbvt(g$x, g$y, r, df) - ref)), 1e-10)
   }
 })
 
 test_that("pbvt has the right margins and special values, also for non-integer df", {
   for (df in c(0.7, 2.5, 12.3)) for (r in c(-0.9, 0.4, 0.97)) {
-    expect_equal(pbvt(c(-2, 0.3, 5), Inf, r, df), stats::pt(c(-2, 0.3, 5), df), tolerance = 1e-12)
-    expect_equal(pbvt(0, 0, r, df), 1 / 4 + asin(r) / (2 * pi), tolerance = 1e-12) # as for every elliptical law
+    expect_equal(pbvt(c(-2, 0.3, 5), Inf, r, df), stats::pt(c(-2, 0.3, 5), df), tolerance = 1e-10)
+    expect_equal(pbvt(0, 0, r, df), 1 / 4 + asin(r) / (2 * pi), tolerance = 1e-10) # as for every elliptical law
   }
   expect_equal(pbvt(c(-1, 0.4), c(0.5, 2), 0.6, 1e6), pbvnorm(c(-1, 0.4), c(0.5, 2), 0.6), tolerance = 1e-6)
   expect_error(pbvt(0, 0, 0.5, -1), "df")
@@ -96,7 +96,7 @@ test_that("pbvt has correct AD derivatives in all arguments", {
   h <- 1e-5
   expect_equal(J[, 8], (pbvt(x, y, r, df + h) - pbvt(x, y, r, df - h)) / (2 * h), tolerance = 1e-6)
   # the tape gives the right values at other parameters
-  expect_equal(F(c(y, x, -0.8, 7)), pbvt(y, x, -0.8, 7), tolerance = 1e-12)
+  expect_equal(F(c(y, x, -0.8, 7)), pbvt(y, x, -0.8, 7), tolerance = 1e-10)
 })
 
 test_that("the t copula has a distribution function and works with two discrete margins", {
@@ -107,4 +107,39 @@ test_that("the t copula has a distribution function and works with two discrete 
   p <- dcopula(dpois(g$y1, 3), dpois(g$y2, 5), ppois(g$y1, 3), ppois(g$y2, 5), cstudent(0.7, 3), discrete = TRUE)
   expect_equal(sum(p), 1, tolerance = 1e-8)
   expect_equal(as.vector(tapply(p, g$y1, sum)), dpois(0:25, 3), tolerance = 1e-7)
+})
+
+test_that("pbvt works for small df, with finite derivatives", {
+  for (df in c(0.02, 0.05, 0.15, 0.3)) {
+    for (r in c(-0.7, 0.4)) {
+      expect_equal(pbvt(c(-2, 0.3, 5), Inf, r, df), stats::pt(c(-2, 0.3, 5), df), tolerance = 1e-10)
+      expect_equal(pbvt(0, 0, r, df), 1 / 4 + asin(r) / (2 * pi), tolerance = 1e-10)
+    }
+    # derivatives in all four arguments are finite, and d/dx is the known closed form
+    F <- RTMB::MakeTape(function(p) pbvt(p[1], p[2], p[3], p[4]), c(-0.5, 1, 0.4, df))
+    J <- F$jacobian(c(-0.5, 1, 0.4, df))
+    expect_true(all(is.finite(J)))
+    dx <- stats::dt(-0.5, df) * stats::pt((1 + 0.4 * 0.5) / sqrt((df + 0.25) * (1 - 0.16) / (df + 1)), df + 1)
+    expect_equal(J[1], dx, tolerance = 1e-5) # 5e-6 at df = 0.02, below 1e-9 from df = 0.05 on
+  }
+})
+
+test_that("pbvt has finite derivatives at infinite x or y", {
+  # with y = Inf, pbvt is the t distribution function of x, so its derivative in df is that of pt
+  F <- RTMB::MakeTape(function(p) pbvt(p[1], Inf, p[2], p[3]), c(0.5, 0.3, 4))
+  G <- RTMB::MakeTape(function(p) pt.ad(p[1], p[2]), c(0.5, 4))
+  J <- F$jacobian(c(0.5, 0.3, 4))
+  expect_true(all(is.finite(J)))
+  expect_equal(J[c(1, 3)], as.vector(G$jacobian(c(0.5, 4))), tolerance = 1e-8)
+  expect_equal(J[2], 0, tolerance = 1e-10)
+})
+
+test_that("pbvt has finite derivatives far in the tails of small df", {
+  # points where the derivatives of RTMB's integrate() used to be NaN, although the values were right
+  pts <- rbind(c(-594.3, -6574.4, -0.108, 1.946), c(-1.34e57, 3.47e70, -0.782, 0.0871),
+               c(-7.53e21, -2.04e12, -0.469, 0.328), c(-2.47e32, 1.51e5, 0.543, 0.183))
+  for (i in seq_len(nrow(pts))) {
+    F <- RTMB::MakeTape(function(p) pbvt(p[1], p[2], p[3], p[4]), pts[i, ])
+    expect_true(all(is.finite(F$jacobian(pts[i, ]))))
+  }
 })

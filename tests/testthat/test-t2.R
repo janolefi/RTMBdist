@@ -100,3 +100,20 @@ test_that("qt() inside RTMBdist dispatches to stats::qt for numbers and to qt.ad
   expect_equal(H(c(0.01, 4)), stats::qt(log(0.01), 4, lower.tail = FALSE, log.p = TRUE), tolerance = 1e-10)
   expect_error(RTMB::MakeTape(function(d) qt_int(0.3, d, ncp = 1), 3), "non-centrality")
 })
+
+test_that("numeric qt() is accurate in the upper tail, also for df < 1", {
+  # stats::qt loses accuracy in the upper tail for small df (qt(1 - eps, 0.5) is 2^100),
+  # while its lower tail is accurate, so the upper tail is checked against it by symmetry
+  eps <- .Machine$double.eps
+  ref <- -stats::qt(eps, 0.5)
+  expect_equal(RTMBdist:::qt(1 - eps, 0.5), ref, tolerance = 1e-12)
+  expect_equal(RTMBdist:::qt(eps, 0.5, lower.tail = FALSE), ref, tolerance = 1e-12)
+  expect_equal(RTMBdist:::qt(log1p(-eps), 0.5, log.p = TRUE), ref, tolerance = 1e-12)
+  expect_equal(qt.ad(1 - eps, 0.5), ref, tolerance = 1e-12)
+  # ordinary values, the edges and recycling are unchanged
+  p <- c(0, 0.1, 0.5, 0.9, 1)
+  expect_equal(RTMBdist:::qt(p, 3), stats::qt(p, 3))
+  expect_equal(RTMBdist:::qt(0.9, c(1, 2, 3)), stats::qt(0.9, c(1, 2, 3)))
+  expect_equal(RTMBdist:::qt(log(p), 3, log.p = TRUE), stats::qt(p, 3))
+  expect_equal(RTMBdist:::qt(0.9, 3, ncp = 1), stats::qt(0.9, 3, ncp = 1))
+})

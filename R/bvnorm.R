@@ -157,24 +157,39 @@ pbvnorm <- function(x, y, rho = 0) {
 #' f_S(s) = \frac{2 (\nu/2)^{\nu/2}}{\Gamma(\nu/2)}\, s^{\nu - 1} e^{-\nu s^2 / 2},
 #' }
 #' where \eqn{\Phi_2} is the bivariate normal distribution function, computed by
-#' \code{\link{pbvnorm}}. For large \eqn{\nu}, \eqn{f_S} is a narrow peak at \eqn{s = 1} of
-#' width about \eqn{1/\sqrt{2\nu}}, so the integral is taken over \eqn{t = \sqrt{\nu} \log s},
-#' whose density has about the same width for every \eqn{\nu}:
+#' \code{\link{pbvnorm}}. The integral is split at \eqn{s = 1}, the mode of \eqn{f_S}, and each
+#' half is taken over \eqn{t = k \log s}, with the density
 #' \deqn{
-#' \log f(t) = \log 2 - \tfrac{1}{2}\log \nu + B(\nu/2) - \tfrac{\nu}{2}\left(e^{z} - 1 - z\right),
-#' \qquad z = 2t/\sqrt{\nu},
+#' \log f(t) = \log 2 - \log k + B(\nu/2) - \tfrac{\nu}{2}\left(e^{z} - 1 - z\right),
+#' \qquad z = 2t/k,
 #' }
-#' with \eqn{B(a) = a \log a - a - \log\Gamma(a)}, which is computed by Stirling's series for
-#' \eqn{a > 15}, where the direct formula would lose digits to cancellation.
+#' where \eqn{B(a) = a \log a - a - \log\Gamma(a)} is computed by Stirling's series for
+#' \eqn{a > 15}, where the direct formula would lose digits to cancellation. The scale \eqn{k}
+#' makes \eqn{f(t)} well behaved for every \eqn{\nu}: \eqn{k = \min(\nu, \sqrt{\nu})} for
+#' \eqn{s < 1}, where \eqn{f_S} decays only like \eqn{s^{\nu - 1}}, slowly for small \eqn{\nu},
+#' and \eqn{k = \max(1, \sqrt{\nu})} for \eqn{s > 1}; for large \eqn{\nu}, \eqn{f_S} is a narrow
+#' peak of width about \eqn{1/\sqrt{2\nu}}, and \eqn{f(t)} is about as wide as a standard normal
+#' density. The ranges \eqn{-50 < t < 0} and \eqn{0 < t < 8 + \log(1 + 1/\nu)/2} hold all the
+#' mass but \eqn{10^{-17}}.
 #'
-#' The integral is computed by RTMB's \code{integrate()}, which integrates adaptively and can be
-#' differentiated, to an absolute accuracy of \eqn{10^{-13}}, and RTMB's \code{Vectorize()}
-#' tapes it once and replays it for every element. The result agrees with the exact algorithm of
-#' Genz (2004) for integer degrees of freedom (as in \code{mvtnorm}) to about \eqn{10^{-14}}, and
-#' approaches \code{pbvnorm} as \eqn{\nu \to \infty}.
+#' Both integrals are computed by RTMB's \code{integrate()}, which integrates adaptively and can
+#' be differentiated, and RTMB's \code{Vectorize()} tapes them once and replays them for every
+#' element. The result agrees with the exact algorithm of Genz (2004) for integer degrees of
+#' freedom (as in \code{mvtnorm}) to about \eqn{10^{-11}}, and approaches \code{pbvnorm} as
+#' \eqn{\nu \to \infty}. Each value needs two adaptive integrals, so \code{pbvt} is much slower
+#' than \code{pbvnorm}: a gradient costs about 1.5 ms per value.
 #'
-#' Each value needs an adaptive integral, so \code{pbvt} is much slower than \code{pbvnorm}: a
-#' gradient costs about 1 ms per value.
+#' Two limitations come from RTMB's \code{integrate()} (RTMB 3.0):
+#' \itemize{
+#'   \item Second derivatives are only correct for a single value. For two or more values
+#'   (\code{x} of length 2 or more, with any argument an AD variable) they are wrong or crash R,
+#'   so \code{pbvt} cannot be used with a Laplace approximation (random effects) or with the
+#'   Hessian \code{obj$he()} of \code{RTMB::MakeADFun}. Fits and \code{sdreport()}, which needs
+#'   only first derivatives, work.
+#'   \item At a small share of arguments (about 1 in 150 for random quantiles and \eqn{\nu}
+#'   between 0.01 and \eqn{10^6}, mostly for \eqn{\nu < 1} or values near 0 or 1), first
+#'   derivatives are NaN although the value is right.
+#' }
 #'
 #' @param x,y vectors of quantiles (recycled to a common length).
 #' @param rho correlation, \eqn{-1 < \rho < 1}.
@@ -203,37 +218,58 @@ pbvt <- function(x, y, rho = 0, df) {
     if (any(abs(rho) >= 1)) stop("rho must be strictly between -1 and 1.")
     if (any(df <= 0)) stop("df must be positive.")
   }
-  # one value: integrate the bivariate normal distribution function over t = sqrt(df) log(s)
+  # one value: integrate the bivariate normal distribution function over the log scale log(s),
+  # split at log(s) = 0, the mode of its density. Each half uses the variable t = k log(s), with a
+  # scale k chosen so that the density of t is well behaved for every df:
+  #   left (s < 1): the density decays like exp(df log(s)), slowly for small df, so k = min(df, sqrt(df))
+  #     makes it decay at least like exp(t), and like a standard normal for large df;
+  #   right (s > 1): the density decays like exp(-df s^2 / 2), so k = max(1, sqrt(df)) keeps that
+  #     region from being squeezed into a narrow cliff for small df.
   one_value <- function(x, y, rho, df) {
-    integrand <- function(t) {
-      # the density of t is exactly 0 in double precision beyond log(s) = +-300; clamping there keeps
-      # s and the density finite for the huge t that integrate() uses for the infinite range
-      t <- sqrt(df) * pmax.ad(pmin.ad(t / sqrt(df), 300), -300)
-      s <- exp(t / sqrt(df))
-      pbvnorm(x * s, y * s, rho) * exp(log_density_scale(t, df))
+    integrand <- function(t, k) {
+      # log(s) is clamped to +-300, so that s and 40 / s stay finite
+      s <- exp(pmax.ad(pmin.ad(t / k, 300), -300))
+      # x and y are clamped to +-40 / s before scaling (pbvnorm() clamps to +-40 anyway), so an
+      # infinite x or y never multiplies the derivative of s
+      xs <- pmax.ad(pmin.ad(x, 40 / s), -40 / s) * s
+      ys <- pmax.ad(pmin.ad(y, 40 / s), -40 / s) * s
+      pbvnorm(xs, ys, rho) * exp(log_density_scale(t, df, k))
     }
-    # the absolute error is what matters for a distribution function (rel.tol = 0 switches the
-    # relative one off); stop.on.error = FALSE returns the best value instead of stopping a fit
-    RTMB::integrate(integrand, -Inf, Inf, rel.tol = 0, abs.tol = 1e-13, stop.on.error = FALSE)$value
+    k_left <- pmin.ad(df, sqrt(df))
+    k_right <- pmax.ad(1, sqrt(df))
+    # Finite ranges hold all the mass to below 1e-17 (RTMB's mapping of an infinite range divides by
+    # (1 - u)^2 and can then give NaN derivatives): on the left, the density of t decays at least like
+    # exp(t), so t > -50 suffices; on the right, the log density -a (e^z - 1 - z), a = df / 2,
+    # z = 2 t / k, is below -40 from t = 6.3 on for df >= 1 and from t = log(80 / df) / 2 for df < 1.
+    # The mode t = 0 is an end of both ranges, where the integration nodes cluster.
+    t_right <- 8 + log1p(1 / df) / 2
+    # Too tight a tolerance makes the derivative of integrate() NaN in many places even where its
+    # value is fine; these tolerances give an accuracy of about 1e-11 and finite derivatives almost
+    # everywhere. stop.on.error = FALSE returns the best value instead of stopping a fit.
+    I <- function(f, a, b) RTMB::integrate(f, a, b, rel.tol = 1e-10, abs.tol = 1e-14, stop.on.error = FALSE)$value
+    I(function(t) integrand(t, k_left), -50, 0) + I(function(t) integrand(t, k_right), 0, t_right)
   }
   # RTMB's Vectorize() tapes one_value() once and replays it for every element; integrate() already
   # tapes the integrand itself, so pbvnorm() needs no tape of its own
   RTMB::Vectorize(one_value)(x, y, rho, df)
 }
 
-# Log density of t = sqrt(df) log(S), S = sqrt(W / df), W ~ chi^2_df, written without cancellation:
-#   log f(t) = log 2 - log(df) / 2 + B(a) - a (expm1(z) - z),  a = df / 2,  z = 2 t / sqrt(df),
+# Log density of t = k log(S), S = sqrt(W / df), W ~ chi^2_df, written without cancellation:
+#   log f(t) = log 2 - log(k) + B(a) - a (expm1(z) - z),  a = df / 2,  z = 2 t / k,
 # where B(a) = a log a - a - lgamma(a) = log(a) / 2 - log(2 pi) / 2 - stirlerr(a)
-log_density_scale <- function(t, df) {
+log_density_scale <- function(t, df, k) {
   a <- df / 2
-  z <- 2 * t / sqrt(df)
+  z <- 2 * t / k
+  big <- greater(a, 15) # 1 if a > 15, where a log a - a - lgamma(a) would cancel
+  B <- big * (log(a) / 2 - log(2 * pi) / 2 - stirlerr_ad(a)) + (1 - big) * (a * log(a) - a - lgamma(a))
+  log(2) - log(k) + B - a * (expm1(z) - z)
+}
+
+# Stirling series of lgamma(a) - (a - 1/2) log(a) + a - log(2 pi) / 2, accurate to 1e-16 for a > 15
+stirlerr_ad <- function(a) {
   ia <- 1 / a
   ia2 <- ia * ia
-  # Stirling series of lgamma(a) - (a - 1/2) log a + a - log(2 pi) / 2, accurate to 1e-16 for a > 15
-  stirlerr <- ia / 12 * (1 - ia2 / 30 * (1 - ia2 * 2 / 7 * (1 - ia2 * 3 / 4 * (1 - ia2 * 77 / 99))))
-  big <- greater(a, 15) # 1 if a > 15, where a log a - a - lgamma(a) would cancel
-  B <- big * (log(a) / 2 - log(2 * pi) / 2 - stirlerr) + (1 - big) * (a * log(a) - a - lgamma(a))
-  log(2) - log(df) / 2 + B - a * (expm1(z) - z)
+  ia / 12 * (1 - ia2 / 30 * (1 - ia2 * 2 / 7 * (1 - ia2 * 3 / 4 * (1 - ia2 * 77 / 99))))
 }
 
 # Gauss-Legendre nodes and weights on (-1, 1) by the Golub-Welsch method: the nodes are the

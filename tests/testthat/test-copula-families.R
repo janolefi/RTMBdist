@@ -276,3 +276,17 @@ test_that("the t copula prints its parameters", {
   expect_output(print(cstudent(0.5, 4)), "t copula, rho = 0.5, df = 4")
   expect_output(print(cstudent(0.5, 4)), "any combination of continuous and discrete")
 })
+
+test_that("the t copula's normalising constant is accurate for large df", {
+  # log of Gamma((df + 2) / 2) Gamma(df / 2) / Gamma((df + 1) / 2)^2, about 1 / (2 df) for large df
+  lconst <- RTMBdist:::t_copula_lconst
+  direct <- function(df) lgamma((df + 2) / 2) + lgamma(df / 2) - 2 * lgamma((df + 1) / 2)
+  for (df in c(0.3, 3, 29, 31, 100)) expect_equal(lconst(df), direct(df), tolerance = 1e-10)
+  # for large df, against the expansion of Gamma(a + 1/2) / Gamma(a), accurate to 1e-10 from a = 200 on
+  series <- function(df) { a <- df / 2; -2 * log1p(-1 / (8 * a) + 1 / (128 * a^2) + 5 / (1024 * a^3) - 21 / (32768 * a^4)) }
+  F <- RTMB::MakeTape(function(df) lconst(df), 10)
+  for (df in c(400, 1e4, 1e6, 1e8, 1e10)) {
+    expect_equal(lconst(df), series(df), tolerance = 1e-10)
+    expect_equal(F(df), series(df), tolerance = 1e-10)
+  }
+})

@@ -51,9 +51,13 @@ Like \code{pt.ad}, it is reached automatically inside RTMBdist whenever an argum
 variable, and \code{stats::qt} is left untouched. Under AD, each quantile is the root of \code{pt.ad(q, df) - p}, found by RTMB's
 differentiable \code{uniroot()} (so first and second derivatives in \code{p} and \code{df}
 are exact) and vectorised by RTMB's \code{Vectorize()}, which tapes the root once and replays
-it for every element. Quantiles are accurate to about \eqn{10^{-13}} relative to
-\code{stats::qt}, also far in the tails, for \eqn{|q| < 10^{130}}; without AD,
-\code{stats::qt} is called.
+it for every element. Quantiles are accurate to about \eqn{10^{-12}} relative, for \eqn{\nu}
+up to about \eqn{10^6} and \eqn{p} down to about \eqn{10^{-100}}; further out the accuracy
+drops (to about \eqn{10^{-9}} at \eqn{p = 10^{-300}} or \eqn{\nu = 10^8}). Quantiles beyond
+\eqn{|q| = 10^{130}}, which only occur for \eqn{\nu < 0.12} far in the tails, are returned as
+\eqn{\pm 9.7 \cdot 10^{129}}. Without AD, \code{stats::qt} is called, with the upper tail
+computed from the lower one by symmetry, as \code{stats::qt} itself is inaccurate in the
+upper tail for \eqn{\nu < 1}.
 }
 \description{
 Density, distribution function, quantile function, and random generation for

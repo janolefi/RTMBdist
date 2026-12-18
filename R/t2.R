@@ -30,9 +30,13 @@
 #' variable, and \code{stats::qt} is left untouched. Under AD, each quantile is the root of \code{pt.ad(q, df) - p}, found by RTMB's
 #' differentiable \code{uniroot()} (so first and second derivatives in \code{p} and \code{df}
 #' are exact) and vectorised by RTMB's \code{Vectorize()}, which tapes the root once and replays
-#' it for every element. Quantiles are accurate to about \eqn{10^{-13}} relative to
-#' \code{stats::qt}, also far in the tails, for \eqn{|q| < 10^{130}}; without AD,
-#' \code{stats::qt} is called.
+#' it for every element. Quantiles are accurate to about \eqn{10^{-12}} relative, for \eqn{\nu}
+#' up to about \eqn{10^6} and \eqn{p} down to about \eqn{10^{-100}}; further out the accuracy
+#' drops (to about \eqn{10^{-9}} at \eqn{p = 10^{-300}} or \eqn{\nu = 10^8}). Quantiles beyond
+#' \eqn{|q| = 10^{130}}, which only occur for \eqn{\nu < 0.12} far in the tails, are returned as
+#' \eqn{\pm 9.7 \cdot 10^{129}}. Without AD, \code{stats::qt} is called, with the upper tail
+#' computed from the lower one by symmetry, as \code{stats::qt} itself is inaccurate in the
+#' upper tail for \eqn{\nu < 1}.
 #'
 #' @examples
 #' x <- rt2(1, 1, 2, 5)
@@ -95,7 +99,7 @@ qt2 <- function(p, mu, sigma, df, lower.tail = TRUE, log.p = FALSE){
 qt.ad <- function(p, df, lower.tail = TRUE, log.p = FALSE) {
   # AD-compatible version of stats::qt: the quantile is the root of pt.ad(q, df) - p.
   # Like pt.ad(), it is reached through the internal S4 generic in R/ad-dispatch.R.
-  if (!ad_context()) return(stats::qt(p, df, lower.tail = lower.tail, log.p = log.p))
+  if (!ad_context()) return(qt_num(p, df, lower.tail = lower.tail, log.p = log.p))
 
   # RTMB's uniroot() can be differentiated (also twice) with respect to p and df. It finds one
   # root at a time, and RTMB's Vectorize() tapes it once and replays the tape for every element,
@@ -118,6 +122,21 @@ qt.ad <- function(p, df, lower.tail = TRUE, log.p = FALSE) {
     (1 - 2 * up) * sinh(z)
   }
   q <- RTMB::Vectorize(one_root)(p, df)
+  if (lower.tail) q else -q # the upper tail quantile of p is the lower tail quantile of p, negated
+}
+
+# stats::qt for numbers, made accurate in the upper tail: for df < 1, stats::qt(1 - eps, 0.5)
+# is 2^100 instead of 2.1e30, while its lower tail is accurate. So above the median the quantile
+# is found from the tail probability 1 - p, which is exact there, by symmetry: q(p) = -q(1 - p)
+qt_num <- function(p, df, lower.tail = TRUE, log.p = FALSE) {
+  if (log.p) {
+    up <- p > log(0.5)
+    tail <- ifelse(up, log(-expm1(p)), p) # log of the tail probability, at most log(1/2)
+  } else {
+    up <- p > 0.5
+    tail <- ifelse(up, 1 - p, p)          # tail probability, at most 1/2
+  }
+  q <- (1 - 2 * up) * stats::qt(tail, df, log.p = log.p)
   if (lower.tail) q else -q # the upper tail quantile of p is the lower tail quantile of p, negated
 }
 

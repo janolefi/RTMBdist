@@ -384,8 +384,17 @@ cgaussian <- function(rho = 0, rotation = 0) {
 #' Its distribution function is the bivariate t distribution function,
 #' \eqn{C(u, v) = T_2(x, y; \rho, \nu)}, computed by \code{\link{pbvt}}, so the t copula can
 #' combine any continuous and discrete margins. With two discrete margins, each observation
-#' needs four values of \eqn{T_2}, each an adaptive integral, so fits are much slower than with
-#' one discrete margin (a gradient costs about 1 ms per observation).
+#' needs four values of \eqn{T_2}, each from adaptive integrals, so fits are much slower than
+#' with one discrete margin (a gradient costs about 6 ms per observation). Because of a
+#' limitation of RTMB (see \code{\link{pbvt}}), two discrete margins also cannot be combined with
+#' random effects or with \code{obj$he()}, as their second derivatives are wrong; fits and
+#' \code{sdreport()} work.
+#'
+#' For very large \eqn{\nu} the t copula is indistinguishable from the Gaussian copula, and the
+#' likelihood becomes numerically flat in \eqn{\nu}: up to about \eqn{\nu = 10^7} it is computed
+#' accurately, beyond that the quantiles lose accuracy. If an estimate of \eqn{\nu} drifts
+#' upwards, bounding it (for example \code{df = 1e6 * plogis(par)}) or switching to
+#' \code{\link{cgaussian}} helps.
 #' Negative dependence needs no rotation (use \eqn{\rho < 0}), but \code{rotation} is accepted
 #' as for the other families.
 #'
@@ -427,7 +436,7 @@ cstudent <- function(rho = 0, df, rotation = 0) {
     pt((y - rho * x) / sqrt((df + x * x) * r2 / (df + 1)), df + 1)
   }
   # log of the normalising constant, Gamma((df + 2) / 2) Gamma(df / 2) / Gamma((df + 1) / 2)^2
-  lconst <- lgamma((df + 2) / 2) + lgamma(df / 2) - 2 * lgamma((df + 1) / 2)
+  lconst <- t_copula_lconst(df)
   cop <- new_bicopula("t", list(rho = rho, df = df),
     logc = function(u, v) {
       x <- qt(u, df)
@@ -441,6 +450,20 @@ cstudent <- function(rho = 0, df, rotation = 0) {
     h1 = h1,
     h2 = function(u, v) h1(v, u)) # the copula is exchangeable, so h2 is h1 with u and v swapped
   rotate_bicopula(cop, rotation)
+}
+
+# log of Gamma((df + 2) / 2) Gamma(df / 2) / Gamma((df + 1) / 2)^2, the normalising constant of the
+# t copula density. It is about 1 / (2 df) for large df, where the direct formula loses its digits to
+# cancellation (a fifth of them at df = 1e7, all from 1e8 on). With a = df / 2, x = 1 / df and
+# Stirling's series it is 1 - log(1 + x) / x - 2 (stirlerr(a + 1/2) - stirlerr(a)), without cancellation.
+t_copula_lconst <- function(df) {
+  a <- df / 2
+  x <- 1 / df
+  # 1 - log(1 + x) / x = x / 2 - x^2 / 3 + x^3 / 4 - ..., to 1e-14 relative for x < 1/30
+  g <- x * (1/2 - x * (1/3 - x * (1/4 - x * (1/5 - x * (1/6 - x * (1/7 - x * (1/8 - x * (1/9 - x / 10))))))))
+  big <- greater(a, 15) # 1 if df > 30, where the series are accurate
+  big * (g - 2 * (stirlerr_ad(a + 0.5) - stirlerr_ad(a))) +
+    (1 - big) * (lgamma(a + 1) + lgamma(a) - 2 * lgamma(a + 0.5))
 }
 
 #' Clayton copula

@@ -33,7 +33,11 @@ setMethod("pt", signature(q = "ad", df = "ad."),
 
 setGeneric("qt", signature = c("p", "df"))
 
-setMethod("qt", signature(p = "num", df = "num."), stats::qt)
+setMethod("qt", signature(p = "num", df = "num."),
+          function(p, df, ncp, lower.tail = TRUE, log.p = FALSE) {
+            if (!missing(ncp)) return(stats::qt(p, df, ncp, lower.tail, log.p))
+            qt_num(p, df, lower.tail = lower.tail, log.p = log.p) # accurate in the upper tail
+          })
 
 setMethod("qt", signature(p = "ad", df = "ad."),
           function(p, df, ncp, lower.tail = TRUE, log.p = FALSE) {
