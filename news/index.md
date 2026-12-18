@@ -67,6 +67,35 @@
   be rotated. They are evaluated on the log scale and stay finite for
   strong dependence.
 
+- [`pt.ad()`](https://janolefi.github.io/RTMBdist/reference/t2.md) and
+  [`pt2()`](https://janolefi.github.io/RTMBdist/reference/t2.md) with
+  `lower.tail = FALSE` compute the upper tail directly, as the lower
+  tail at `-q`, so it stays accurate far out instead of rounding to 0 as
+  `1 - p` did; this also applies to
+  [`pt()`](https://rdrr.io/r/stats/TDist.html) inside RTMBdist when an
+  argument is an AD variable.
+  [`pt.ad()`](https://janolefi.github.io/RTMBdist/reference/t2.md) has
+  the new arguments `lower.tail` and `log.p`.
+
+- New [`qt.ad()`](https://janolefi.github.io/RTMBdist/reference/t2.md),
+  an AD-compatible quantile function of the t distribution, with exact
+  first and second derivatives in `p` and `df`. It finds each quantile
+  with RTMB’s differentiable
+  [`uniroot()`](https://rdrr.io/r/stats/uniroot.html), vectorised by
+  RTMB’s [`Vectorize()`](https://rdrr.io/r/base/Vectorize.html), so
+  100,000 quantiles take under a second to tape and about 0.1 s per
+  gradient.
+  [`qt2()`](https://janolefi.github.io/RTMBdist/reference/t2.md) now
+  uses it, so it works under AD too. Like
+  [`pt()`](https://rdrr.io/r/stats/TDist.html),
+  [`qt()`](https://rdrr.io/r/stats/TDist.html) inside RTMBdist
+  dispatches to
+  [`qt.ad()`](https://janolefi.github.io/RTMBdist/reference/t2.md) when
+  an argument is an AD variable and to
+  [`stats::qt()`](https://rdrr.io/r/stats/TDist.html) otherwise;
+  [`stats::qt()`](https://rdrr.io/r/stats/TDist.html) itself is
+  untouched.
+
 - [`ddcopula()`](https://janolefi.github.io/RTMBdist/reference/ddcopula.md)
   and the copula distribution functions
   [`Cclayton()`](https://janolefi.github.io/RTMBdist/reference/cclayton.md),

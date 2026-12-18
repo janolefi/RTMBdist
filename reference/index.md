@@ -358,6 +358,7 @@
   [`pt2()`](https://janolefi.github.io/RTMBdist/reference/t2.md)
   [`rt2()`](https://janolefi.github.io/RTMBdist/reference/t2.md)
   [`qt2()`](https://janolefi.github.io/RTMBdist/reference/t2.md)
+  [`qt.ad()`](https://janolefi.github.io/RTMBdist/reference/t2.md)
   [`pt.ad()`](https://janolefi.github.io/RTMBdist/reference/t2.md) :
   Student t distribution with location and scale
 - [`dtruncnorm()`](https://janolefi.github.io/RTMBdist/reference/truncnorm.md)

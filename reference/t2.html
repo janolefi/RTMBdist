@@ -55,7 +55,9 @@ the t distribution with location and scale parameters.</p>
 <span></span>
 <span><span class="fu">qt2</span><span class="op">(</span><span class="va">p</span>, <span class="va">mu</span>, <span class="va">sigma</span>, <span class="va">df</span>, lower.tail <span class="op">=</span> <span class="cn">TRUE</span>, log.p <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">pt.ad</span><span class="op">(</span><span class="va">q</span>, <span class="va">df</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">qt.ad</span><span class="op">(</span><span class="va">p</span>, <span class="va">df</span>, lower.tail <span class="op">=</span> <span class="cn">TRUE</span>, log.p <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">pt.ad</span><span class="op">(</span><span class="va">q</span>, <span class="va">df</span>, lower.tail <span class="op">=</span> <span class="cn">TRUE</span>, log.p <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -100,6 +102,14 @@ the t distribution with location and scale parameters.</p>
 <p><code>pt.ad</code> is an AD-compatible replacement for <code><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">stats::pt</a></code>. It is used
 internally and is reached automatically whenever an argument is an AD variable,
 so <code><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">stats::pt</a></code> is left untouched for ordinary use.</p>
+<p><code>qt.ad</code> is an AD-compatible replacement for <code><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">stats::qt</a></code>, which <code>qt2</code> uses.
+Like <code>pt.ad</code>, it is reached automatically inside RTMBdist whenever an argument is an AD
+variable, and <code><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">stats::qt</a></code> is left untouched. Under AD, each quantile is the root of <code>pt.ad(q, df) - p</code>, found by RTMB's
+differentiable <code><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">uniroot()</a></code> (so first and second derivatives in <code>p</code> and <code>df</code>
+are exact) and vectorised by RTMB's <code><a href="https://rdrr.io/r/base/Vectorize.html" class="external-link">Vectorize()</a></code>, which tapes the root once and replays
+it for every element. Quantiles are accurate to about \(10^{-13}\) relative to
+<code><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">stats::qt</a></code>, also far in the tails, for \(|q| &lt; 10^{130}\); without AD,
+<code><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">stats::qt</a></code> is called.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
