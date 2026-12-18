@@ -25,6 +25,15 @@
 #' internally and is reached automatically whenever an argument is an AD variable,
 #' so \code{stats::pt} is left untouched for ordinary use.
 #'
+#' \code{qt.ad} is an AD-compatible replacement for \code{stats::qt}, which \code{qt2} uses.
+#' Like \code{pt.ad}, it is reached automatically inside RTMBdist whenever an argument is an AD
+#' variable, and \code{stats::qt} is left untouched. Under AD, each quantile is the root of \code{pt.ad(q, df) - p}, found by RTMB's
+#' differentiable \code{uniroot()} (so first and second derivatives in \code{p} and \code{df}
+#' are exact) and vectorised by RTMB's \code{Vectorize()}, which tapes the root once and replays
+#' it for every element. Quantiles are accurate to about \eqn{10^{-13}} relative to
+#' \code{stats::qt}, also far in the tails, for \eqn{|q| < 10^{130}}; without AD,
+#' \code{stats::qt} is called.
+#'
 #' @examples
 #' x <- rt2(1, 1, 2, 5)
 #' d <- dt2(x, 1, 2, 5)
@@ -65,10 +74,7 @@ dt2 = function(x, mu, sigma, df, log = FALSE){
 #' @importFrom stats pt
 pt2 <- function(q, mu, sigma, df, lower.tail = TRUE, log.p = FALSE){
   z <- (q - mu) / sigma
-  p <- pt.ad(z, df)
-  if (!lower.tail) p <- 1 - p
-  if (log.p) p <- log(p)
-  p
+  pt.ad(z, df, lower.tail = lower.tail, log.p = log.p)
 }
 #' @rdname t2
 #' @export
@@ -81,19 +87,51 @@ rt2 <- function(n, mu, sigma, df) {
 #' @export
 #' @importFrom stats qt
 qt2 <- function(p, mu, sigma, df, lower.tail = TRUE, log.p = FALSE){
-  if (log.p) p <- exp(p)
-  if (!lower.tail) p <- 1 - p
-  z <- stats::qt(p, df)
-  return(mu + sigma * z)
+  mu + sigma * qt.ad(p, df, lower.tail = lower.tail, log.p = log.p)
+}
+
+#' @rdname t2
+#' @export
+qt.ad <- function(p, df, lower.tail = TRUE, log.p = FALSE) {
+  # AD-compatible version of stats::qt: the quantile is the root of pt.ad(q, df) - p.
+  # Like pt.ad(), it is reached through the internal S4 generic in R/ad-dispatch.R.
+  if (!ad_context()) return(stats::qt(p, df, lower.tail = lower.tail, log.p = log.p))
+
+  # RTMB's uniroot() can be differentiated (also twice) with respect to p and df. It finds one
+  # root at a time, and RTMB's Vectorize() tapes it once and replays the tape for every element,
+  # so nothing in one_root() may branch on values: switches use greater(), which is taped.
+  one_root <- function(p, df) {
+    # Above the median the quantile is found from the upper tail probability 1 - p, which is
+    # exact there, by symmetry: q(p) = -q(1 - p). At p = 1/2 the lower half is used.
+    if (log.p) {
+      up <- greater(p, log(0.5))
+      lpp <- up * log(-expm1(p)) + (1 - up) * p # log of the tail probability, at most log(1/2)
+      f <- function(z) log(pt.ad(sinh(z), df)) - lpp
+    } else {
+      up <- greater(p, 0.5)
+      pp <- up * (1 - p) + (1 - up) * p         # tail probability, at most 1/2
+      f <- function(z) pt.ad(sinh(z), df) - pp
+    }
+    # the root is found for z = asinh(q), so a fixed interval covers |q| up to 1e130, and the
+    # quantile is found to a relative accuracy of about 1e-13, also far in the tails
+    z <- RTMB::uniroot(f, c(-300, 300), tol = 1e-13)$root
+    (1 - 2 * up) * sinh(z)
+  }
+  q <- RTMB::Vectorize(one_root)(p, df)
+  if (lower.tail) q else -q # the upper tail quantile of p is the lower tail quantile of p, negated
 }
 
 #' @rdname t2
 #' @export
 #' @importFrom RTMB pbeta
-pt.ad <- function(q, df) {
+pt.ad <- function(q, df, lower.tail = TRUE, log.p = FALSE) {
   # AD-compatible version of stats::pt, built from the incomplete beta function.
   # It is reached through the internal S4 generic in R/ad-dispatch.R whenever an
   # argument is an advector; plain numeric input goes to stats::pt instead.
+
+  # the t distribution is symmetric, so P(T > q) = P(T < -q): computing the upper tail this
+  # way keeps it accurate far out, where 1 - P(T < q) would round to 0
+  if (!lower.tail) q <- -q
 
   # At q = 0, x = df / (df + q^2) has slope 0 while pbeta(x, df / 2, 0.5) has infinite
   # slope at x = 1, so AD returns a derivative of 0 instead of dt(0, df). Close to 0, the
@@ -119,5 +157,7 @@ pt.ad <- function(q, df) {
   series <- 0.5 + exp(logf0) *
     (qn - (df + 1) / (6 * df) * qn^3 + (df + 1) * (df + 3) / (40 * df^2) * qn^5)
 
-  near * series + (1 - near) * far
+  p <- near * series + (1 - near) * far
+  if (log.p) p <- log(p)
+  p
 }

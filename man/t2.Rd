@@ -6,6 +6,7 @@
 \alias{pt2}
 \alias{rt2}
 \alias{qt2}
+\alias{qt.ad}
 \alias{pt.ad}
 \title{Student t distribution with location and scale}
 \usage{
@@ -17,7 +18,9 @@ rt2(n, mu, sigma, df)
 
 qt2(p, mu, sigma, df, lower.tail = TRUE, log.p = FALSE)
 
-pt.ad(q, df)
+qt.ad(p, df, lower.tail = TRUE, log.p = FALSE)
+
+pt.ad(q, df, lower.tail = TRUE, log.p = FALSE)
 }
 \arguments{
 \item{x, q}{vector of quantiles}
@@ -42,6 +45,15 @@ pt.ad(q, df)
 \code{pt.ad} is an AD-compatible replacement for \code{stats::pt}. It is used
 internally and is reached automatically whenever an argument is an AD variable,
 so \code{stats::pt} is left untouched for ordinary use.
+
+\code{qt.ad} is an AD-compatible replacement for \code{stats::qt}, which \code{qt2} uses.
+Like \code{pt.ad}, it is reached automatically inside RTMBdist whenever an argument is an AD
+variable, and \code{stats::qt} is left untouched. Under AD, each quantile is the root of \code{pt.ad(q, df) - p}, found by RTMB's
+differentiable \code{uniroot()} (so first and second derivatives in \code{p} and \code{df}
+are exact) and vectorised by RTMB's \code{Vectorize()}, which tapes the root once and replays
+it for every element. Quantiles are accurate to about \eqn{10^{-13}} relative to
+\code{stats::qt}, also far in the tails, for \eqn{|q| < 10^{130}}; without AD,
+\code{stats::qt} is called.
 }
 \description{
 Density, distribution function, quantile function, and random generation for

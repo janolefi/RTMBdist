@@ -12,8 +12,8 @@
 # taped, and the "ad" method is reached only when some argument is an advector.
 # A trailing dot ("num.", "ad.") additionally allows the argument to be missing.
 #
-# The AD implementations themselves are exported under the names pt.ad() and
-# plnorm.ad(), so they can also be called directly.
+# The AD implementations themselves are exported under the names pt.ad(), qt.ad()
+# and plnorm.ad(), so they can also be called directly.
 
 #' @importFrom methods setGeneric setMethod signature
 #' @importFrom stats dgeom pgeom
@@ -28,10 +28,19 @@ setMethod("pt", signature(q = "ad", df = "ad."),
             if (!missing(ncp)) {
               stop("non-centrality is not supported under automatic differentiation")
             }
-            p <- pt.ad(q, df)
-            if (!lower.tail) p <- 1 - p
-            if (log.p) p <- log(p)
-            p
+            pt.ad(q, df, lower.tail = lower.tail, log.p = log.p)
+          })
+
+setGeneric("qt", signature = c("p", "df"))
+
+setMethod("qt", signature(p = "num", df = "num."), stats::qt)
+
+setMethod("qt", signature(p = "ad", df = "ad."),
+          function(p, df, ncp, lower.tail = TRUE, log.p = FALSE) {
+            if (!missing(ncp)) {
+              stop("non-centrality is not supported under automatic differentiation")
+            }
+            qt.ad(p, df, lower.tail = lower.tail, log.p = log.p)
           })
 
 setGeneric("plnorm", signature = c("q", "meanlog", "sdlog"))

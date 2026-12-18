@@ -8,6 +8,10 @@
 
 - New copula families for `dcopula()`: the Joe copula (`cjoe()`), the two-parameter BB1, BB6, BB7 and BB8 copulas (`cbb1()`, `cbb6()`, `cbb7()`, `cbb8()`), the asymmetric Tawn copula (`ctawn()`) and the independence copula (`cindep()`), in the parameterisations of `VineCopula`. Like the other families, they join any combination of continuous and discrete margins and can be rotated. They are evaluated on the log scale and stay finite for strong dependence.
 
+- `pt.ad()` and `pt2()` with `lower.tail = FALSE` compute the upper tail directly, as the lower tail at `-q`, so it stays accurate far out instead of rounding to 0 as `1 - p` did; this also applies to `pt()` inside RTMBdist when an argument is an AD variable. `pt.ad()` has the new arguments `lower.tail` and `log.p`.
+
+- New `qt.ad()`, an AD-compatible quantile function of the t distribution, with exact first and second derivatives in `p` and `df`. It finds each quantile with RTMB's differentiable `uniroot()`, vectorised by RTMB's `Vectorize()`, so 100,000 quantiles take under a second to tape and about 0.1 s per gradient. `qt2()` now uses it, so it works under AD too. Like `pt()`, `qt()` inside RTMBdist dispatches to `qt.ad()` when an argument is an AD variable and to `stats::qt()` otherwise; `stats::qt()` itself is untouched.
+
 - `ddcopula()` and the copula distribution functions `Cclayton()`, `Cgumbel()` and `Cfrank()` are deprecated and give a warning; use `dcopula(..., discrete = TRUE)` with the copula objects instead. Unlike `ddcopula()`, `dcopula()` takes log probability mass functions when `log = TRUE`, as it does for densities. The documentation of `ddcopula()` said so too, but its code needed raw probability mass functions; the deprecated function keeps that behaviour.
 
 - The generalised beta distribution of the second kind is now called `dgenbeta2()` instead of `dgb2()`, in line with `dgengamma()` and `dgenpois()`, and likewise for the `p`, `q` and `r` functions. The old names still work but are deprecated and give a warning.

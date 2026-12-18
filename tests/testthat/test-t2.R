@@ -46,3 +46,57 @@ test_that("pt.ad matches stats::pt, including derivatives at and around q = 0", 
 test_that("pt2 has the right gradient at q = mu", {
   check_ad_cdf(pt2, dt2, c(-1, 2, 2 + 1e-4, 5), mu = 2, sigma = 3, df = 10)
 })
+
+test_that("the upper tail of pt.ad and pt2 is accurate far out", {
+  q <- c(-2, 0.5, 5, 30, 1e3)
+  for (df in c(1, 4, 30)) {
+    F <- RTMB::MakeTape(function(x) pt.ad(x, df, lower.tail = FALSE), q)
+    expect_equal(F(q), stats::pt(q, df, lower.tail = FALSE), tolerance = 1e-12)
+    expect_equal(diag(F$jacobian(q)), -stats::dt(q, df), tolerance = 1e-9)
+    # also through the internal generic, and through pt2
+    G <- RTMB::MakeTape(function(x) RTMBdist:::pt(x, df, lower.tail = FALSE, log.p = TRUE), q)
+    expect_equal(G(q), stats::pt(q, df, lower.tail = FALSE, log.p = TRUE), tolerance = 1e-12)
+    expect_equal(pt2(3 * q + 1, 1, 3, df, lower.tail = FALSE), stats::pt(q, df, lower.tail = FALSE), tolerance = 1e-12)
+  }
+})
+
+test_that("qt.ad matches stats::qt, with derivatives in p and df", {
+  p <- c(1e-12, 1e-4, 0.03, 0.5, 0.8, 1 - 1e-9)
+  for (df in c(0.7, 1, 4, 30, 1e4)) {
+    F <- RTMB::MakeTape(function(th) qt.ad(th[-1], th[1]), c(df, p))
+    expect_equal(F(c(df, p)), stats::qt(p, df), tolerance = 1e-10)
+    J <- F$jacobian(c(df, p))
+    expect_equal(diag(J[, -1]), 1 / stats::dt(stats::qt(p, df), df), tolerance = 1e-8) # dq/dp = 1 / f(q)
+    h <- 1e-4 * df
+    expect_equal(J[, 1], (stats::qt(p, df + h) - stats::qt(p, df - h)) / (2 * h), tolerance = 1e-5)
+    # the tape is recorded once, so it must also be right at other parameter values
+    expect_equal(F(c(2 * df, rev(p))), stats::qt(rev(p), 2 * df), tolerance = 1e-10)
+  }
+  # upper tail and log scale, far out
+  G <- RTMB::MakeTape(function(d) qt.ad(c(1e-20, 1e-5), d, lower.tail = FALSE), 3)
+  expect_equal(G(3), stats::qt(c(1e-20, 1e-5), 3, lower.tail = FALSE), tolerance = 1e-10)
+  H <- RTMB::MakeTape(function(d) qt.ad(-c(400, 2, 0.1, 600), d, log.p = TRUE), 3)
+  expect_equal(H(3)[1:3], stats::qt(-c(400, 2, 0.1), 3, log.p = TRUE), tolerance = 1e-10)
+  # at log p = -600, stats::qt is off by about 1e-8, so check against stats::pt instead
+  expect_equal(stats::pt(H(3)[4], 3, log.p = TRUE), -600, tolerance = 1e-13)
+  # second derivative in df, which the Laplace approximation needs
+  D2 <- RTMB::MakeTape(function(d) qt.ad(0.9, d), 4)$jacfun()$jacfun()
+  expect_equal(as.vector(D2(4)), (stats::qt(0.9, 4.001) - 2 * stats::qt(0.9, 4) + stats::qt(0.9, 3.999)) / 1e-6, tolerance = 1e-4)
+  # plain numbers go to stats::qt, and qt2 works under AD
+  expect_identical(qt.ad(c(0.1, 0.7), 3), stats::qt(c(0.1, 0.7), 3))
+  Q <- RTMB::MakeTape(function(s) qt2(c(0.2, 0.99), 1, s, 5), 2)
+  expect_equal(Q(2), 1 + 2 * stats::qt(c(0.2, 0.99), 5), tolerance = 1e-10)
+})
+
+test_that("qt() inside RTMBdist dispatches to stats::qt for numbers and to qt.ad under AD", {
+  qt_int <- RTMBdist:::qt
+  expect_identical(qt_int(c(0.1, 0.7), 3, lower.tail = FALSE), stats::qt(c(0.1, 0.7), 3, lower.tail = FALSE))
+  # AD in p, in df, or in both
+  F <- RTMB::MakeTape(function(p) qt_int(p, 3), c(0.1, 0.7))
+  expect_equal(F(c(0.2, 0.9)), stats::qt(c(0.2, 0.9), 3), tolerance = 1e-10)
+  G <- RTMB::MakeTape(function(d) qt_int(c(0.1, 0.7), d, log.p = FALSE), 3)
+  expect_equal(G(6), stats::qt(c(0.1, 0.7), 6), tolerance = 1e-10)
+  H <- RTMB::MakeTape(function(th) qt_int(log(th[1]), th[2], lower.tail = FALSE, log.p = TRUE), c(0.01, 4))
+  expect_equal(H(c(0.01, 4)), stats::qt(log(0.01), 4, lower.tail = FALSE, log.p = TRUE), tolerance = 1e-10)
+  expect_error(RTMB::MakeTape(function(d) qt_int(0.3, d, ncp = 1), 3), "non-centrality")
+})
