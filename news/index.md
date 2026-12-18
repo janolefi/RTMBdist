@@ -37,9 +37,7 @@
   [`cgmrf()`](https://janolefi.github.io/RTMBdist/reference/cgmrf.md)
   return copula objects too. The Clayton and Gumbel copulas are now
   evaluated on the log scale and stay finite for strong dependence; the
-  Clayton copula is also exact near independence. The Gaussian copula
-  cannot be used with two discrete margins yet, because its distribution
-  function is not available.
+  Clayton copula is also exact near independence.
 
 - Breaking change: the result of a copula constructor is no longer a
   function. Code that called it directly, e.g. `cclayton(2)(u, v)`, now
@@ -95,6 +93,14 @@
   [`stats::qt()`](https://rdrr.io/r/stats/TDist.html) otherwise;
   [`stats::qt()`](https://rdrr.io/r/stats/TDist.html) itself is
   untouched.
+
+- New `pbvnorm(x, y, rho)`, the distribution function of the standard
+  bivariate normal distribution, following Genz (2004), accurate to
+  about 1e-15 and differentiable in all three arguments, also when `rho`
+  is estimated. It gives the Gaussian copula
+  [`cgaussian()`](https://janolefi.github.io/RTMBdist/reference/cgaussian.md)
+  its distribution function, so the Gaussian copula can now also join
+  two discrete margins, e.g. two counts.
 
 - New t copula `cstudent(rho, df)` for
   [`dcopula()`](https://janolefi.github.io/RTMBdist/reference/dcopula.md),

@@ -104,8 +104,7 @@ object shows its parameters and which margins it can combine. Available
 constructors:
 
 - [`cgaussian`](https://janolefi.github.io/RTMBdist/reference/cgaussian.md)`(rho)`:
-  Gaussian copula (no distribution function yet, so not for two discrete
-  margins)
+  Gaussian copula
 
 - [`cstudent`](https://janolefi.github.io/RTMBdist/reference/cstudent.md)`(rho, df)`:
   t copula (no distribution function yet, so not for two discrete

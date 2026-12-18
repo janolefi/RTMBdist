@@ -306,6 +306,8 @@
   [`qpareto()`](https://janolefi.github.io/RTMBdist/reference/pareto.md)
   [`rpareto()`](https://janolefi.github.io/RTMBdist/reference/pareto.md)
   : Pareto distribution
+- [`pbvnorm()`](https://janolefi.github.io/RTMBdist/reference/pbvnorm.md)
+  : Bivariate normal distribution function
 - [`spgweibull()`](https://janolefi.github.io/RTMBdist/reference/pgweibull.md)
   [`hpgweibull()`](https://janolefi.github.io/RTMBdist/reference/pgweibull.md)
   [`ppgweibull()`](https://janolefi.github.io/RTMBdist/reference/pgweibull.md)

@@ -364,6 +364,10 @@ distributions listed
 
 ## Multivariate distributions
 
+- [`pbvnorm(x, y, rho)`](https://janolefi.github.io/RTMBdist/reference/pbvnorm.md):
+  Bivariate normal distribution function with correlation `rho`
+  (standard margins)
+
 - [`dirichlet(alpha)`](https://janolefi.github.io/RTMBdist/reference/dirichlet.md):
   Dirichlet distribution parameterised by concentration parameter vector
   `alpha`
@@ -401,7 +405,7 @@ degrees), e.g. for negative dependence with the Clayton or Gumbel
 copula. Available copula constructors are:
 
 - [`cgaussian(rho)`](https://janolefi.github.io/RTMBdist/reference/cgaussian.md)
-  (Gaussian copula; not yet for two discrete margins)
+  (Gaussian copula)
 - [`cstudent(rho, df)`](https://janolefi.github.io/RTMBdist/reference/cstudent.md)
   (t copula; not yet for two discrete margins)
 - [`cclayton(theta)`](https://janolefi.github.io/RTMBdist/reference/cclayton.md)
