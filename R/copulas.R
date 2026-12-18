@@ -63,7 +63,9 @@
 #' @section Copula objects:
 #' A copula object (class \code{bicopula}) is a list with the copula's pieces, each a function
 #' of \code{(u, v)}: the log density \code{logc}, the distribution function \code{C} and the
-#' h-functions \code{h1} and \code{h2}. A piece that is not available is \code{NULL}, and
+#' h-functions \code{h1} and \code{h2}. All pieces take their arguments in the order
+#' \code{(u, v)}, so \code{h1(u, v)} returns \eqn{h_1(v \mid u)} and \code{h2(u, v)} returns
+#' \eqn{h_2(u \mid v)}. A piece that is not available is \code{NULL}, and
 #' \code{dcopula()} stops if a case needs it. Printing a copula object shows its parameters
 #' and which margins it can combine. Available constructors:
 #' \itemize{
@@ -159,6 +161,7 @@
 #' cop
 #' dcopula(d1, d2, p1, p2, copula = cop, discrete = TRUE, log = TRUE)
 dcopula <- function(d1, d2, p1, p2, copula = cgaussian(0), log = FALSE, discrete = FALSE) {
+  if (!(length(discrete) %in% 1:2)) stop("discrete must have length 1 or 2.")
   discrete <- rep_len(discrete, 2) # one value applies to both margins
   copula <- as_bicopula(copula)    # a bare function is taken as the log copula density
 
@@ -301,6 +304,7 @@ ddcopula <- function(d1, d2, p1, p2, Copula, log = FALSE) {
 #' dcopula(d1, d2, p1, p2, copula = cgaussian(0.5), discrete = c(FALSE, TRUE), log = TRUE)
 cgaussian <- function(rho = 0, rotation = 0) {
   s <- sqrt(1 - rho * rho) # conditional standard deviation of z2 given z1
+  h1 <- function(u, v) pnorm((qnorm(v) - rho * qnorm(u)) / s) # z2 given z1 is N(rho z1, 1 - rho^2)
   cop <- new_bicopula("Gaussian", list(rho = rho),
     logc = function(u, v) {
       z1 <- qnorm(u)
@@ -309,8 +313,8 @@ cgaussian <- function(rho = 0, rotation = 0) {
       -0.5 * log1p(-rho * rho) -
         0.5 / (1 - rho * rho) * (z1 * z1 - 2 * rho * z1 * z2 + z2 * z2) + 0.5 * (z1 * z1 + z2 * z2)
     },
-    h1 = function(u, v) pnorm((qnorm(v) - rho * qnorm(u)) / s), # z2 given z1 is N(rho z1, 1 - rho^2)
-    h2 = function(u, v) pnorm((qnorm(u) - rho * qnorm(v)) / s))
+    h1 = h1,
+    h2 = function(u, v) h1(v, u)) # the copula is exchangeable, so h2 is h1 with u and v swapped
   rotate_bicopula(cop, rotation)
 }
 
@@ -385,11 +389,12 @@ cclayton <- function(theta, rotation = 0) {
     n <- pmin.ad(a, b)
     m + log1p(exp(n - m) * (-expm1(-n)))
   }
+  h1 <- function(u, v) exp((1 + 1 / theta) * (-theta * log(u) - L(u, v))) # u^-(1+theta) C^(1+theta)
   cop <- new_bicopula("Clayton", list(theta = theta),
     logc = function(u, v) log1p(theta) - (theta + 1) * (log(u) + log(v)) - (2 + 1 / theta) * L(u, v),
     C    = function(u, v) exp(-L(u, v) / theta),
-    h1   = function(u, v) exp((1 + 1 / theta) * (-theta * log(u) - L(u, v))), # u^-(1+theta) C^(1+theta)
-    h2   = function(u, v) exp((1 + 1 / theta) * (-theta * log(v) - L(u, v))))
+    h1   = h1,
+    h2   = function(u, v) h1(v, u)) # the copula is exchangeable, so h2 is h1 with u and v swapped
   rotate_bicopula(cop, rotation)
 }
 
@@ -463,6 +468,10 @@ NULL
 cgumbel <- function(theta, rotation = 0) {
   # log S = log(lu^theta + lv^theta) with lu = -log u, lv = -log v, without overflow
   logS <- function(lu, lv) logspace_add(theta * log(lu), theta * log(lv))
+  h1 <- function(u, v) {
+    lu <- -log(u); lS <- logS(lu, -log(v))
+    exp(-exp(lS / theta) - log(u) + (theta - 1) * log(lu) + (1 / theta - 1) * lS)
+  }
   cop <- new_bicopula("Gumbel", list(theta = theta),
     logc = function(u, v) {
       lu <- -log(u); lv <- -log(v)
@@ -472,14 +481,8 @@ cgumbel <- function(theta, rotation = 0) {
         (-2 + 1 / theta) * lS + log(A + theta - 1)
     },
     C = function(u, v) exp(-exp(logS(-log(u), -log(v)) / theta)),
-    h1 = function(u, v) {
-      lu <- -log(u); lS <- logS(lu, -log(v))
-      exp(-exp(lS / theta) - log(u) + (theta - 1) * log(lu) + (1 / theta - 1) * lS)
-    },
-    h2 = function(u, v) {
-      lv <- -log(v); lS <- logS(-log(u), lv)
-      exp(-exp(lS / theta) - log(v) + (theta - 1) * log(lv) + (1 / theta - 1) * lS)
-    })
+    h1 = h1,
+    h2 = function(u, v) h1(v, u)) # the copula is exchangeable, so h2 is h1 with u and v swapped
   rotate_bicopula(cop, rotation)
 }
 
@@ -550,6 +553,7 @@ cfrank <- function(theta, rotation = 0) {
   # den = (1 - e^-theta) - (1 - e^(-theta u)) (1 - e^(-theta v)), written as a sum of two terms
   # of the same sign, so it cancels neither for strong dependence nor for theta near 0
   den <- function(u, v) exp(-theta * u) * -expm1(-theta * (1 - u)) - exp(-theta * v) * expm1(-theta * u)
+  h1 <- function(u, v) exp(-theta * u) * -expm1(-theta * v) / den(u, v)
   cop <- new_bicopula("Frank", list(theta = theta),
     logc = function(u, v) {
       d <- den(u, v)
@@ -563,8 +567,8 @@ cfrank <- function(theta, rotation = 0) {
       # one of the two brackets is always zero, so this picks the accurate one without branching
       -(log1p(pmax.ad(x, -0.5)) + (log(pmin.ad(d, 0.5)) - log(0.5))) / theta
     },
-    h1 = function(u, v) exp(-theta * u) * -expm1(-theta * v) / den(u, v),
-    h2 = function(u, v) exp(-theta * v) * -expm1(-theta * u) / den(u, v))
+    h1 = h1,
+    h2 = function(u, v) h1(v, u)) # the copula is exchangeable, so h2 is h1 with u and v swapped
   rotate_bicopula(cop, rotation)
 }
 
@@ -636,6 +640,9 @@ Cfrank <- function(theta) {
 #' npar <- length(cor_func$parms())
 #' R <- cor_func$corr(rep(0.1, npar))
 dmvcopula <- function(D, P, copula = cmvgauss(diag(ncol(D))), log = FALSE) {
+  if (inherits(copula, "bicopula")) {
+    stop("dmvcopula() needs a multivariate copula such as cmvgauss(); for a bivariate copula, use dcopula().")
+  }
 
   # ensure numeric stability of uniforms
   eps <- .Machine$double.eps

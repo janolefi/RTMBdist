@@ -77,7 +77,9 @@ differentiation (AD) to work.
 
 A copula object (class \code{bicopula}) is a list with the copula's pieces, each a function
 of \code{(u, v)}: the log density \code{logc}, the distribution function \code{C} and the
-h-functions \code{h1} and \code{h2}. A piece that is not available is \code{NULL}, and
+h-functions \code{h1} and \code{h2}. All pieces take their arguments in the order
+\code{(u, v)}, so \code{h1(u, v)} returns \eqn{h_1(v \mid u)} and \code{h2(u, v)} returns
+\eqn{h_2(u \mid v)}. A piece that is not available is \code{NULL}, and
 \code{dcopula()} stops if a case needs it. Printing a copula object shows its parameters
 and which margins it can combine. Available constructors:
 \itemize{

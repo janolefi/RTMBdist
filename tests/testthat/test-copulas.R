@@ -224,3 +224,14 @@ test_that("the deprecated ddcopula keeps finite gradients when a p.m.f. underflo
   }, c(log(2), 0))
   expect_true(all(is.finite(F$jacobian(c(log(2), 0)))))
 })
+
+test_that("dmvcopula explains that a bivariate copula belongs in dcopula", {
+  P <- matrix(c(0.2, 0.5, 0.7), 1); D <- matrix(0, 1, 3)
+  expect_error(dmvcopula(D, P, cclayton(2)), "use dcopula\\(\\)")
+})
+
+test_that("dcopula refuses a discrete argument longer than 2", {
+  d1 <- dnorm(u, log = TRUE); d2 <- dexp(v, log = TRUE)
+  expect_error(dcopula(d1, d2, u, v, cclayton(2), log = TRUE, discrete = c(TRUE, FALSE, TRUE)),
+               "length 1 or 2")
+})

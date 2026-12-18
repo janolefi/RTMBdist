@@ -169,3 +169,12 @@ test_that("cfold works with a discrete linear margin and with bare functions", {
 test_that("cjw prints with positional parameters", {
   expect_output(print(cjw(dvm, 0, 2)), "Johnson-Wehrly copula, g = dvm, 0, 2, q = 1")
 })
+
+test_that("cjw labels an inline binding density as user-defined", {
+  g <- function(x, mu = 0, kappa = 1, log = FALSE) {
+    dvm(x, mu, kappa, log = log)
+  }
+  out <- capture.output(print(cjw(function(x, ...) g(x, ...), 0, 2)))
+  expect_equal(out[1], "Johnson-Wehrly copula, g = user-defined, 0, 2, q = 1")
+  expect_output(print(cjw(g, 0, 2)), "g = g, 0, 2")
+})

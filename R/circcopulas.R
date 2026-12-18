@@ -86,7 +86,10 @@
 #' step <- qweibull(v, 2, 1)
 cjw <- function(g, ..., q = 1) {
 
-  gname <- if (is.character(g)) g else deparse(substitute(g)) # for printing
+  # label for printing: the name g was given by (e.g. "dvm"), or "user-defined" for a function written inline
+  gexpr <- substitute(g)
+  inline <- is.call(gexpr) && identical(gexpr[[1]], as.name("function"))
+  gname <- if (is.character(g)) g else if (inline) "user-defined" else deparse1(gexpr)
   g <- match.fun(g)
   if (length(q) != 1 || !(q %in% c(-1, 1))) stop("q must be 1 or -1.")
   pars <- list(...)
