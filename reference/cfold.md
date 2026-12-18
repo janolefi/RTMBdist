@@ -1,7 +1,8 @@
 # Folded circular-linear copula constructor
 
-Turns a copula for two linear variables into a circular-linear copula
-that is symmetric in the sign of the angle, intended to be used with
+Turns a copula object for two linear variables into a circular-linear
+copula object that is symmetric in the sign of the angle, intended to be
+used with
 [`dcopula`](https://janolefi.github.io/RTMBdist/reference/dcopula.md) to
 join a turning angle and a step length.
 
@@ -15,13 +16,16 @@ cfold(copula)
 
 - copula:
 
-  function of two arguments `(u, v)` returning a log copula density for
-  two linear variables, e.g. `cgaussian(0.5)`.
+  copula object for two linear variables, e.g. `cgaussian(0.5)`, or a
+  function of `(u, v)` returning a log copula density.
 
 ## Value
 
-Function of two arguments `(u, v)` returning the log copula density,
-with `u` for the circular and `v` for the linear margin.
+A copula object of class `bicopula` (see
+[`dcopula`](https://janolefi.github.io/RTMBdist/reference/dcopula.md)),
+with `u` for the circular and `v` for the linear margin. It has every
+piece the copula passed as `copula` has, so a folded Clayton, Gumbel or
+Frank copula can also join an angle with a count.
 
 ## Details
 
@@ -52,6 +56,14 @@ with `rho > 0`, makes long steps straight and lets short steps turn in
 either direction, the pattern most common in movement data. Unlike
 [`cjw`](https://janolefi.github.io/RTMBdist/reference/cjw.md), the
 resulting copula is symmetric, \\c(u, v) = c(1 - u, v)\\.
+
+With \\w = 1 - \|2u - 1\|\\, the distribution function and h-functions
+of the folded copula are \$\$C(u, v) = C_0(2u, v)/2 \\ (u \le 1/2),
+\qquad C(u, v) = v - C_0(2 - 2u, v)/2 \\ (u \> 1/2),\$\$ \\h_1(v \mid u)
+= h\_{0,1}(v \mid w)\\, and \\h_2(u \mid v) = h\_{0,2}(2u \mid v)/2\\
+for \\u \le 1/2\\ and \\1 - h\_{0,2}(2 - 2u \mid v)/2\\ for \\u \>
+1/2\\, so the linear margin can also be discrete, e.g. the number of
+dives during a step.
 
 In
 [`dcopula`](https://janolefi.github.io/RTMBdist/reference/dcopula.md),
@@ -93,6 +105,9 @@ dcopula(d1, d2, p1, p2, copula = cfold(cclayton(2)), log = TRUE)
 
 # the copula is symmetric in the sign of the angle
 cop <- cfold(cclayton(2))
-cop(c(0.2, 0.8), 0.9)
+cop$logc(c(0.2, 0.8), 0.9)
 #> [1] -0.5099969 -0.5099969
+cop
+#> folded Clayton copula, theta = 2
+#> Margins: any combination of continuous and discrete
 ```

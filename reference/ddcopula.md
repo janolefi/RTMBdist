@@ -1,7 +1,9 @@
-# Joint probability under a discrete bivariate copula
+# Joint probability under a discrete bivariate copula (deprecated)
 
-Computes the joint probability mass function of two **discrete** margins
-combined with a copula CDF.
+Deprecated: use
+[`dcopula`](https://janolefi.github.io/RTMBdist/reference/dcopula.md)
+with `discrete = TRUE`, which can also combine a discrete with a
+continuous margin.
 
 ## Usage
 
@@ -13,54 +15,44 @@ ddcopula(d1, d2, p1, p2, Copula, log = FALSE)
 
 - d1, d2:
 
-  Marginal p.m.f. values at the observed points, **not** on log-scale.
+  Marginal probability mass functions at the observations, **not** on
+  the log scale, also when `log = TRUE`.
 
 - p1, p2:
 
-  Marginal CDF values at the observed points.
+  Marginal distribution functions at the observations.
 
 - Copula:
 
-  A function of two arguments returning the copula CDF.
+  A copula object such as `cclayton(2)`, or a function of `(u, v)`
+  returning the copula distribution function.
 
 - log:
 
-  Logical; if `TRUE`, return the log joint density. In this case, `d1`
-  and `d2` must be on the log scale.
+  Logical; if `TRUE`, return the log joint probability.
 
 ## Value
 
-Joint probability (or log-probability) under chosen copula
+Joint probability (or log-probability).
 
 ## Details
 
-The joint probability mass function for two discrete margins is \$\$
-\Pr(Y_1 = y_1, Y_2 = y_2) = C(F_1(y_1), F_2(y_2)) - C(F_1(y_1-1),
-F_2(y_2)) - C(F_1(y_1), F_2(y_2-1)) + C(F_1(y_1-1), F_2(y_2-1)), \$\$
-where \\F_i\\ are the marginal CDFs, and \\C\\ is the copula CDF.
-
-Available copula CDF constructors are:
-
-- [`Cclayton`](https://janolefi.github.io/RTMBdist/reference/cclayton.md)
-  (Clayton copula)
-
-- [`Cgumbel`](https://janolefi.github.io/RTMBdist/reference/cgumbel.md)
-  (Gumbel copula)
-
-- [`Cfrank`](https://janolefi.github.io/RTMBdist/reference/cfrank.md)
-  (Frank copula)
+Unlike
+[`dcopula`](https://janolefi.github.io/RTMBdist/reference/dcopula.md),
+`ddcopula()` takes the raw probability mass functions `d1`, `d2` also
+when `log = TRUE`.
 
 ## See also
 
-[`dcopula()`](https://janolefi.github.io/RTMBdist/reference/dcopula.md),
-[`dmvcopula()`](https://janolefi.github.io/RTMBdist/reference/dmvcopula.md)
+[`dcopula()`](https://janolefi.github.io/RTMBdist/reference/dcopula.md)
 
 ## Examples
 
 ``` r
-x <- c(3,5); y <- c(2,4)
+x <- c(3, 5); y <- c(2, 4)
 d1 <- dpois(x, 4); d2 <- dpois(y, 3)
 p1 <- ppois(x, 4); p2 <- ppois(y, 3)
-ddcopula(d1, d2, p1, p2, Copula = Cclayton(2), log = FALSE)
+# instead of ddcopula(d1, d2, p1, p2, Cclayton(2)), use
+dcopula(d1, d2, p1, p2, cclayton(2), discrete = TRUE)
 #> [1] 0.07616878 0.04042844
 ```

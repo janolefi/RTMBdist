@@ -1,13 +1,13 @@
-# Gumbel copula constructors
+# Gumbel copula
 
-Construct functions that compute either the log density or the CDF of
-the bivariate Gumbel copula, intended for use with
-[`dcopula`](https://janolefi.github.io/RTMBdist/reference/dcopula.md).
+Constructs the bivariate Gumbel copula as a copula object for
+[`dcopula`](https://janolefi.github.io/RTMBdist/reference/dcopula.md),
+which can combine any continuous and discrete margins with it.
 
 ## Usage
 
 ``` r
-cgumbel(theta)
+cgumbel(theta, rotation = 0)
 
 Cgumbel(theta)
 ```
@@ -16,27 +16,48 @@ Cgumbel(theta)
 
 - theta:
 
-  Dependence parameter (\\\theta \>= 1\\).
+  Dependence parameter (\\\theta \geq 1\\).
+
+- rotation:
+
+  Rotation of the copula in degrees: 0, 90, 180 or 270, see
+  [`dcopula`](https://janolefi.github.io/RTMBdist/reference/dcopula.md).
 
 ## Value
 
-A function of two arguments `(u, v)` returning either the log copula
-density (`cgumbel`) or the copula CDF (`Cgumbel`).
+`cgumbel()` returns a copula object of class `bicopula`: a list with the
+log density `logc`, the distribution function `C` and the h-functions
+`h1` and `h2`, each a function of `(u, v)`. `Cgumbel()` returns the
+distribution function.
 
 ## Details
 
-The Gumbel copula density
+With \\\tilde u = -\log u\\, \\\tilde v = -\log v\\, \\S = \tilde
+u^\theta + \tilde v^\theta\\ and \\A = S^{1/\theta}\\, the Gumbel copula
+has distribution function \$\$C(u,v) = e^{-A}, \quad \theta \geq 1,\$\$
+density \$\$c(u,v) = \frac{e^{-A}}{uv} \\ (\tilde u \tilde v)^{\theta -
+1} S^{1/\theta - 2} (A + \theta - 1)\$\$ and h-functions \$\$h_1(v \mid
+u) = \frac{\partial C}{\partial u} = \frac{e^{-A}}{u} \\ \tilde
+u^{\theta - 1} S^{1/\theta - 1},\$\$ with \\h_2(u \mid v)\\ the same
+with \\u\\ and \\v\\ swapped. \\\theta = 1\\ is independence. Its
+dependence is positive and strongest in the upper tail; a rotation by 90
+or 270 degrees gives negative dependence, a rotation by 180 degrees
+dependence in the lower tail (see
+[`dcopula`](https://janolefi.github.io/RTMBdist/reference/dcopula.md)).
+\\\log S\\ is computed with
+[`logspace_add()`](https://rdrr.io/pkg/RTMB/man/Distributions.html), so
+the pieces stay finite for strong dependence.
 
-\$\$ c(u,v;\theta) = \frac{e^{-A}}{uv} \\ (\tilde u \tilde v)^{\theta -
-1} S^{1/\theta - 2} (A + \theta - 1), \$\$ where \\\tilde u = -\log u\\,
-\\\tilde v = -\log v\\, \\S = \tilde u^\theta + \tilde v^\theta\\ and
-\\A = S^{1/\theta}\\, so that \\e^{-A}\\ is the copula CDF.
+`Cgumbel()` is deprecated: use `cgumbel(theta)$C`, or
+[`dcopula`](https://janolefi.github.io/RTMBdist/reference/dcopula.md)
+with `discrete = TRUE` for two discrete margins.
 
 ## See also
 
 [`cgaussian()`](https://janolefi.github.io/RTMBdist/reference/cgaussian.md),
 [`cclayton()`](https://janolefi.github.io/RTMBdist/reference/cclayton.md),
-[`cfrank()`](https://janolefi.github.io/RTMBdist/reference/cfrank.md)
+[`cfrank()`](https://janolefi.github.io/RTMBdist/reference/cfrank.md),
+[`dcopula()`](https://janolefi.github.io/RTMBdist/reference/dcopula.md)
 
 ## Examples
 
@@ -47,7 +68,10 @@ p1 <- pnorm(x, 1); p2 <- pbeta(y, 2, 1)
 dcopula(d1, d2, p1, p2, copula = cgumbel(1.5), log = TRUE)
 #> [1] -1.751222 -1.135706
 
-# CDF version (for discrete copulas)
-Cgumbel(1.5)(0.5, 0.4)
-#> [1] 0.2770518
+# two counts
+y1 <- c(0, 4); y2 <- c(2, 5)
+d1 <- dpois(y1, 3, log = TRUE); d2 <- dpois(y2, 3, log = TRUE)
+p1 <- ppois(y1, 3); p2 <- ppois(y2, 3)
+dcopula(d1, d2, p1, p2, copula = cgumbel(1.5), discrete = TRUE, log = TRUE)
+#> [1] -4.323533 -3.718513
 ```

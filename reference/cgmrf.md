@@ -1,7 +1,7 @@
 # Multivariate Gaussian copula constructor parameterised by inverse correlation matrix
 
-Returns a function computing the log density of the multivariate
-Gaussian copula, parameterised by the inverse correlation matrix.
+Constructs the multivariate Gaussian copula as a copula object,
+parameterised by the inverse correlation matrix.
 
 ## Usage
 
@@ -18,7 +18,10 @@ cgmrf(Q)
 
 ## Value
 
-Function with matrix argument `U` returning log copula density.
+A copula object of class `mvcopula` for
+[`dmvcopula`](https://janolefi.github.io/RTMBdist/reference/dmvcopula.md):
+a list with the log copula density `logc`, a function of a matrix `U`
+with one column per margin.
 
 ## Details
 

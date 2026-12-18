@@ -2,6 +2,69 @@
 
 ## RTMBdist (development version)
 
+- [`dcopula()`](https://janolefi.github.io/RTMBdist/reference/dcopula.md)
+  now joins any combination of continuous and discrete margins, e.g. a
+  step length and a count, or two counts (GitHub issue 8). Which margins
+  are discrete is set with the new argument `discrete`,
+  e.g. `discrete = c(FALSE, TRUE)`, or `discrete = TRUE` for both. In
+  every case the joint density is the product of the marginal densities
+  or probability mass functions and the copula density averaged over the
+  cell of the observation, which for a discrete margin is a difference
+  of h-functions or of distribution functions. This average is bounded
+  below rather than the probability itself, so the gradient does not
+  vanish far in the tails and fits started far from the optimum no
+  longer stall. The help page of
+  [`dcopula()`](https://janolefi.github.io/RTMBdist/reference/dcopula.md)
+  describes all four cases and their formulas.
+
+- To make this possible, the copula constructors
+  [`cgaussian()`](https://janolefi.github.io/RTMBdist/reference/cgaussian.md),
+  [`cclayton()`](https://janolefi.github.io/RTMBdist/reference/cclayton.md),
+  [`cgumbel()`](https://janolefi.github.io/RTMBdist/reference/cgumbel.md)
+  and
+  [`cfrank()`](https://janolefi.github.io/RTMBdist/reference/cfrank.md)
+  now return copula objects, which carry the log density, the
+  distribution function and both h-functions of the copula and print
+  their parameters. All of them have a new argument `rotation` (0, 90,
+  180 or 270 degrees), so the Clayton and Gumbel copulas can also model
+  negative dependence.
+  [`cfold()`](https://janolefi.github.io/RTMBdist/reference/cfold.md)
+  takes and returns copula objects, so a folded copula can join an angle
+  with a count, and
+  [`cjw()`](https://janolefi.github.io/RTMBdist/reference/cjw.md),
+  [`cmvgauss()`](https://janolefi.github.io/RTMBdist/reference/cmvgauss.md)
+  and
+  [`cgmrf()`](https://janolefi.github.io/RTMBdist/reference/cgmrf.md)
+  return copula objects too. The Clayton and Gumbel copulas are now
+  evaluated on the log scale and stay finite for strong dependence; the
+  Clayton copula is also exact near independence. The Gaussian copula
+  cannot be used with two discrete margins yet, because its distribution
+  function is not available.
+
+- Breaking change: the result of a copula constructor is no longer a
+  function. Code that called it directly, e.g. `cclayton(2)(u, v)`, now
+  needs `cclayton(2)$logc(u, v)`. Passing your own function of `(u, v)`
+  that returns a log copula density to
+  [`dcopula()`](https://janolefi.github.io/RTMBdist/reference/dcopula.md)
+  or [`cfold()`](https://janolefi.github.io/RTMBdist/reference/cfold.md)
+  still works, for continuous margins.
+
+- [`ddcopula()`](https://janolefi.github.io/RTMBdist/reference/ddcopula.md)
+  and the copula distribution functions
+  [`Cclayton()`](https://janolefi.github.io/RTMBdist/reference/cclayton.md),
+  [`Cgumbel()`](https://janolefi.github.io/RTMBdist/reference/cgumbel.md)
+  and
+  [`Cfrank()`](https://janolefi.github.io/RTMBdist/reference/cfrank.md)
+  are deprecated and give a warning; use `dcopula(..., discrete = TRUE)`
+  with the copula objects instead. Unlike
+  [`ddcopula()`](https://janolefi.github.io/RTMBdist/reference/ddcopula.md),
+  [`dcopula()`](https://janolefi.github.io/RTMBdist/reference/dcopula.md)
+  takes log probability mass functions when `log = TRUE`, as it does for
+  densities. The documentation of
+  [`ddcopula()`](https://janolefi.github.io/RTMBdist/reference/ddcopula.md)
+  said so too, but its code needed raw probability mass functions; the
+  deprecated function keeps that behaviour.
+
 - The generalised beta distribution of the second kind is now called
   [`dgenbeta2()`](https://janolefi.github.io/RTMBdist/reference/genbeta2.md)
   instead of

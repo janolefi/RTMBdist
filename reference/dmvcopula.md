@@ -25,10 +25,10 @@ dmvcopula(D, P, copula = cmvgauss(diag(ncol(D))), log = FALSE)
 
 - copula:
 
-  A function of a matrix argument `U` returning the log copula density
-  \\\log c(u_1, ... u_d)\\. The columns of `U` correspond to dimensions.
-  You can either construct this yourself or use the copula constructors
-  available (see details)
+  A multivariate copula object from one of the constructors listed under
+  Details, or a function of a matrix argument `U` returning the log
+  copula density \\\log c(u_1, \dots, u_d)\\, with one column of `U` per
+  margin.
 
 - log:
 

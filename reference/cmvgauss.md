@@ -1,7 +1,7 @@
 # Multivariate Gaussian copula constructor
 
-Returns a function computing the log density of the multivariate
-Gaussian copula, intended to be used with
+Constructs the multivariate Gaussian copula as a copula object, intended
+to be used with
 [`dmvcopula`](https://janolefi.github.io/RTMBdist/reference/dmvcopula.md).
 
 ## Usage
@@ -18,7 +18,10 @@ cmvgauss(R)
 
 ## Value
 
-Function with matrix argument `U` returning log copula density.
+A copula object of class `mvcopula` for
+[`dmvcopula`](https://janolefi.github.io/RTMBdist/reference/dmvcopula.md):
+a list with the log copula density `logc`, a function of a matrix `U`
+with one column per margin.
 
 ## See also
 

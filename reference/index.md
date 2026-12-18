@@ -68,20 +68,20 @@
   Cardioid distribution
 - [`cclayton()`](https://janolefi.github.io/RTMBdist/reference/cclayton.md)
   [`Cclayton()`](https://janolefi.github.io/RTMBdist/reference/cclayton.md)
-  : Clayton copula constructors
+  : Clayton copula
 - [`cfold()`](https://janolefi.github.io/RTMBdist/reference/cfold.md) :
   Folded circular-linear copula constructor
 - [`cfrank()`](https://janolefi.github.io/RTMBdist/reference/cfrank.md)
   [`Cfrank()`](https://janolefi.github.io/RTMBdist/reference/cfrank.md)
-  : Frank copula constructor
+  : Frank copula
 - [`cgaussian()`](https://janolefi.github.io/RTMBdist/reference/cgaussian.md)
-  : Gaussian copula constructor
+  : Gaussian copula
 - [`cgmrf()`](https://janolefi.github.io/RTMBdist/reference/cgmrf.md) :
   Multivariate Gaussian copula constructor parameterised by inverse
   correlation matrix
 - [`cgumbel()`](https://janolefi.github.io/RTMBdist/reference/cgumbel.md)
   [`Cgumbel()`](https://janolefi.github.io/RTMBdist/reference/cgumbel.md)
-  : Gumbel copula constructors
+  : Gumbel copula
 - [`cjw()`](https://janolefi.github.io/RTMBdist/reference/cjw.md) :
   Johnson-Wehrly circular-linear copula constructor
 - [`cmvgauss()`](https://janolefi.github.io/RTMBdist/reference/cmvgauss.md)
@@ -94,7 +94,7 @@
 - [`dcopula()`](https://janolefi.github.io/RTMBdist/reference/dcopula.md)
   : Joint density under a bivariate copula
 - [`ddcopula()`](https://janolefi.github.io/RTMBdist/reference/ddcopula.md)
-  : Joint probability under a discrete bivariate copula
+  : Joint probability under a discrete bivariate copula (deprecated)
 - [`ddirichlet()`](https://janolefi.github.io/RTMBdist/reference/dirichlet.md)
   [`rdirichlet()`](https://janolefi.github.io/RTMBdist/reference/dirichlet.md)
   : Dirichlet distribution

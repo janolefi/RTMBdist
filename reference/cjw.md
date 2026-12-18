@@ -1,7 +1,7 @@
 # Johnson-Wehrly circular-linear copula constructor
 
-Returns a function computing the log density of the circular-linear
-copula of Johnson and Wehrly (1978), intended to be used with
+Constructs the circular-linear copula of Johnson and Wehrly (1978) as a
+copula object, intended to be used with
 [`dcopula`](https://janolefi.github.io/RTMBdist/reference/dcopula.md) to
 join a circular and a linear margin, such as the turning angles and step
 lengths of an animal track.
@@ -34,8 +34,12 @@ cjw(g, ..., q = 1)
 
 ## Value
 
-Function of two arguments `(u, v)` returning the log copula density,
-with `u` for the circular and `v` for the linear margin.
+A copula object of class `bicopula` (see
+[`dcopula`](https://janolefi.github.io/RTMBdist/reference/dcopula.md))
+with the log copula density `logc`, a function of `(u, v)` with `u` for
+the circular and `v` for the linear margin. Its distribution function
+and h-functions are not available, so it can only join two continuous
+margins.
 
 ## Details
 

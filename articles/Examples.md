@@ -748,7 +748,7 @@ for(j in 1:N) { # turning angles in state j, for steps below and above the state
   hist(elk$angle[sel][long], breaks = seq(-pi, pi, length.out = 13), prob = TRUE, border = "white",
        col = adjustcolor(cols[2], 0.4), add = TRUE)
   for(g in 1:2) { # density of the angle given the step is short / long
-    c_avg <- rowMeans(sapply(halves[[g]], function(v) exp(cop(u, rep(v, length(u))))))
+    c_avg <- rowMeans(sapply(halves[[g]], function(v) exp(cop$logc(u, rep(v, length(u))))))
     lines(angle_grid, c_avg * dvm(angle_grid, par$angle_mean[j], mod_elk$kappa[j]), col = cols[g], lwd = 2)
   }
   legend("top", c("short steps", "long steps"), col = cols, lwd = 2, bty = "n")
@@ -765,7 +765,7 @@ for(j in 1:N) { # step lengths in state j, for angles far from / close to the st
        xlim = range(step_grid), xlab = "step length (km)", main = paste("state", j))
   hist(elk$step[sel][close], breaks = br, prob = TRUE, border = "white", col = adjustcolor(cols[2], 0.4), add = TRUE)
   for(g in 1:2) {
-    c_avg <- rowMeans(sapply(halves[[g]], function(w) exp(cop(rep(w, length(v)), v))))
+    c_avg <- rowMeans(sapply(halves[[g]], function(w) exp(cop$logc(rep(w, length(v)), v))))
     lines(step_grid, c_avg * dgamma2(step_grid, mod_elk$mu[j], mod_elk$sigma[j]), col = cols[g], lwd = 2)
   }
   legend("topright", c("far from mean angle", "close to mean angle"), col = cols, lwd = 2, bty = "n")
@@ -870,7 +870,7 @@ system.time(
   opt_svt <- nlminb(obj_svt$par, obj_svt$fn, obj_svt$gr)
 )
 #>    user  system elapsed 
-#>   6.114   0.000   6.115
+#>  16.144   0.003   5.451
 sdr_svt <- sdreport(obj_svt)
 summary(sdr_svt, "report")
 #>          Estimate Std. Error

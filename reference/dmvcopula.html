@@ -65,9 +65,9 @@ If <code>log = FALSE</code>, supply the raw densities</p></dd>
 
 
 <dt id="arg-copula">copula<a class="anchor" aria-label="anchor" href="#arg-copula"></a></dt>
-<dd><p>A function of a matrix argument <code>U</code> returning
-the log copula density \(\log c(u_1, ... u_d)\). The columns of <code>U</code> correspond to dimensions.
-You can either construct this yourself or use the copula constructors available (see details)</p></dd>
+<dd><p>A multivariate copula object from one of the constructors listed under
+Details, or a function of a matrix argument <code>U</code> returning the log copula density
+\(\log c(u_1, \dots, u_d)\), with one column of <code>U</code> per margin.</p></dd>
 
 
 <dt id="arg-log">log<a class="anchor" aria-label="anchor" href="#arg-log"></a></dt>

@@ -393,11 +393,15 @@ distributions listed
 
 Bivariate copulas can be implemented in a modular way using the
 [`dcopula`](https://janolefi.github.io/RTMBdist/reference/dcopula.md)
-function together with one of the copula constructors below. Available
-copula constructors are:
+function together with one of the copula constructors below. Each margin
+can be continuous or discrete, set with the argument `discrete`, so the
+same copula can join two step lengths, a step length and a count, or two
+counts. Every constructor has an argument `rotation` (0, 90, 180 or 270
+degrees), e.g. for negative dependence with the Clayton or Gumbel
+copula. Available copula constructors are:
 
 - [`cgaussian(rho)`](https://janolefi.github.io/RTMBdist/reference/cgaussian.md)
-  (Gaussian copula)
+  (Gaussian copula; not yet for two discrete margins)
 - [`cclayton(theta)`](https://janolefi.github.io/RTMBdist/reference/cclayton.md)
   (Clayton copula)
 - [`cgumbel(theta)`](https://janolefi.github.io/RTMBdist/reference/cgumbel.md)
@@ -414,22 +418,11 @@ margin has to be the first one in `dcopula`.
   e.g. [`dvm`](https://janolefi.github.io/RTMBdist/reference/vm.md),
   [`dwrpcauchy`](https://janolefi.github.io/RTMBdist/reference/wrpcauchy.md)
   or
-  [`dwrpnorm`](https://janolefi.github.io/RTMBdist/reference/wrpnorm.md))
+  [`dwrpnorm`](https://janolefi.github.io/RTMBdist/reference/wrpnorm.md);
+  continuous margins only)
 - [`cfold(copula)`](https://janolefi.github.io/RTMBdist/reference/cfold.md)
   (folds one of the copulas above into a circular-linear copula that is
-  symmetric in the sign of the angle)
-
-For bivariate copulas with *discrete* margins, use the
-[`ddcopula`](https://janolefi.github.io/RTMBdist/reference/ddcopula.md)
-function instead. In this case, instead of copula *densities*, copula
-*CDFs* are needed. The available constructors for this are:
-
-- [`Cclayton`](https://janolefi.github.io/RTMBdist/reference/Cclayton.md)
-  (Clayton copula CDF)
-- [`Cgumbel`](https://janolefi.github.io/RTMBdist/reference/Cgumbel.md)
-  (Gumbel copula CDF)
-- [`Cfrank`](https://janolefi.github.io/RTMBdist/reference/Cfrank.md)
-  (Frank copula CDF)
+  symmetric in the sign of the angle; the linear margin can be discrete)
 
 Multivariate copulas are also possible using the
 [`dmvcopula`](https://janolefi.github.io/RTMBdist/reference/dmvcopula.md)
