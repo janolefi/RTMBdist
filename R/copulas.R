@@ -1,165 +1,250 @@
 #' Joint density under a bivariate copula
 #'
-#' Computes the joint density (or log-density) of a bivariate distribution
-#' constructed from two arbitrary margins combined with a specified copula.
+#' Computes the joint density, probability mass function or mixed density of two margins
+#' joined by a copula. Each margin can be continuous or discrete, e.g. a step length and a
+#' count, or two counts.
 #'
-#' @param d1,d2 Marginal density values. If \code{log = TRUE}, supply the log-density.
-#' If \code{log = FALSE}, supply the raw density.
-#' @param p1,p2 Marginal CDF values. Need not be supplied on log scale.
-#' @param copula A function of two arguments (\code{u}, \code{v}) returning
-#'   the log copula density \eqn{\log c(u,v)}.
-#'   You can either construct this yourself or use the copula constructors available (see details)
-#' @param log Logical; if \code{TRUE}, return the log joint density. In this case,
-#'   \code{d1} and \code{d2} must be on the log scale.
+#' @param d1,d2 Marginal densities (continuous margins) or probability mass functions
+#'   (discrete margins) at the observations. If \code{log = TRUE}, supply them on the log scale,
+#'   for either type of margin.
+#' @param p1,p2 Marginal distribution functions \eqn{F_1(x)}, \eqn{F_2(y)} at the observations,
+#'   not on the log scale.
+#' @param copula A copula object from one of the constructors listed under Details, e.g.
+#'   \code{cclayton(2)}. Alternatively, a function of \code{(u, v)} returning the log copula
+#'   density; such a function can only be used with two continuous margins.
+#' @param log Logical; if \code{TRUE}, \code{d1} and \code{d2} are on the log scale and the
+#'   log joint density is returned.
+#' @param discrete Logical of length 1 or 2: which margins are discrete. A single value
+#'   applies to both margins, so \code{discrete = TRUE} means two discrete margins and
+#'   \code{discrete = c(FALSE, TRUE)} a continuous first and a discrete second margin.
 #'
-#' @returns Joint density (or log-density) under the bivariate copula.
+#' @returns Joint density, probability or mixed density (or their logarithm), one value per
+#'   observation.
 #'
 #' @details
-#' The joint density is
-#' \deqn{f(x,y) = c(F_1(x), F_2(y)) \, f_1(x) f_2(y),}
-#' where \eqn{F_i} are the marginal CDFs, \eqn{f_i} are the marginal densities,
-#' and \eqn{c} is the copula density.
+#' Write \eqn{u = F_1(x)} and \eqn{v = F_2(y)} for the marginal distribution functions at the
+#' observations, and \eqn{u^- = F_1(x^-)}, \eqn{v^- = F_2(y^-)} for their left limits:
+#' for a count, \eqn{F(y^-) = F(y - 1) = F(y) - f(y)}; for a continuous margin,
+#' \eqn{F(y^-) = F(y)}. With the copula's distribution function \eqn{C(u, v)}, its density
+#' \eqn{c(u, v)} and its h-functions
+#' \deqn{h_1(v \mid u) = \frac{\partial C(u, v)}{\partial u} = P(V \le v \mid U = u), \qquad
+#' h_2(u \mid v) = \frac{\partial C(u, v)}{\partial v} = P(U \le u \mid V = v),}
+#' the joint density is in every case
+#' \deqn{f(x, y) = f_1(x) \, f_2(y) \, \bar c(x, y),}
+#' where \eqn{f_1}, \eqn{f_2} are the marginal densities or probability mass functions and
+#' \eqn{\bar c} is the copula density averaged over the cell of the observation:
+#' \itemize{
+#'   \item both continuous: \eqn{\bar c = c(u, v)}, the copula density itself;
+#'   \item first continuous, second discrete:
+#'   \deqn{\bar c = \frac{h_1(v \mid u) - h_1(v^- \mid u)}{v - v^-},}
+#'   so that \eqn{f(x, y) = f_1(x) P(Y = y \mid X = x)};
+#'   \item first discrete, second continuous:
+#'   \deqn{\bar c = \frac{h_2(u \mid v) - h_2(u^- \mid v)}{u - u^-};}
+#'   \item both discrete:
+#'   \deqn{\bar c = \frac{C(u, v) - C(u^-, v) - C(u, v^-) + C(u^-, v^-)}{(u - u^-)(v - v^-)},}
+#'   so that \eqn{f(x, y) = P(X = x, Y = y)}.
+#' }
+#' In the discrete cases, \eqn{v - v^- = f_2(y)} and \eqn{u - u^- = f_1(x)}, so \code{d1}
+#' and \code{d2} also give the lower ends of the cells.
 #'
-#' The marginal densities \code{d1}, \code{d2} and CDFs \code{p1}, \code{p2}
-#' must be differentiable for automatic differentiation (AD) to work.
+#' For numerical stability, all arguments of the copula are kept within
+#' \eqn{[\epsilon, 1 - \epsilon]} with \eqn{\epsilon} the machine precision. Far in the tails,
+#' rounding can make the difference of h-functions or distribution functions zero; \eqn{\bar c}
+#' is therefore bounded below by \eqn{\epsilon}. Bounding \eqn{\bar c} rather than the
+#' probability keeps the gradient through the margins, so an optimiser started far from the
+#' optimum does not stall.
 #'
-#' Available copula constructors are:
-#' - \code{\link{cgaussian}} (Gaussian copula)
-#' - \code{\link{cclayton}} (Clayton copula)
-#' - \code{\link{cgumbel}} (Gumbel copula)
-#' - \code{\link{cfrank}} (Frank copula)
+#' The marginal densities and distribution functions must be differentiable for automatic
+#' differentiation (AD) to work.
 #'
-#' Circular-linear copulas, e.g. for turning angles and step lengths, with the
-#' circular margin as the first one:
-#' - \code{\link{cjw}} (Johnson-Wehrly copula with a circular binding density such as \code{\link{dvm}} or \code{\link{dwrpcauchy}})
-#' - \code{\link{cfold}} (folds any of the copulas above into one that is symmetric in the sign of the angle)
+#' @section Copula objects:
+#' A copula object (class \code{bicopula}) is a list with the copula's pieces, each a function
+#' of \code{(u, v)}: the log density \code{logc}, the distribution function \code{C} and the
+#' h-functions \code{h1} and \code{h2}. A piece that is not available is \code{NULL}, and
+#' \code{dcopula()} stops if a case needs it. Printing a copula object shows its parameters
+#' and which margins it can combine. Available constructors:
+#' \itemize{
+#'   \item \code{\link{cgaussian}(rho)}: Gaussian copula (no distribution function yet, so not
+#'   for two discrete margins)
+#'   \item \code{\link{cclayton}(theta)}: Clayton copula
+#'   \item \code{\link{cgumbel}(theta)}: Gumbel copula
+#'   \item \code{\link{cfrank}(theta)}: Frank copula
+#' }
+#' For a circular and a linear margin, such as turning angles and step lengths, with the
+#' circular margin first:
+#' \itemize{
+#'   \item \code{\link{cjw}(g, ...)}: Johnson-Wehrly copula with a circular binding density such
+#'   as \code{\link{dvm}} or \code{\link{dwrpcauchy}} (continuous margins only)
+#'   \item \code{\link{cfold}(copula)}: folds one of the copulas above into one that is
+#'   symmetric in the sign of the angle
+#' }
 #'
-#' @seealso [ddcopula()], [dmvcopula()]
+#' @section Rotations:
+#' Every constructor has an argument \code{rotation}, which rotates the copula counter-clockwise
+#' by 0, 90, 180 or 270 degrees. Rotations by 90 and 270 degrees turn positive into negative
+#' dependence, which the Clayton and Gumbel copulas cannot model otherwise; a rotation by 180
+#' degrees gives the survival copula, which moves the stronger tail dependence to the other
+#' tail. For a base copula \eqn{C}, the rotated copulas are
+#' \itemize{
+#'   \item 90 degrees: \eqn{C_{90}(u, v) = v - C(1 - u, v)}
+#'   \item 180 degrees: \eqn{C_{180}(u, v) = u + v - 1 + C(1 - u, 1 - v)}
+#'   \item 270 degrees: \eqn{C_{270}(u, v) = u - C(u, 1 - v)}
+#' }
+#' with densities and h-functions
+#' \itemize{
+#'   \item 90 degrees: \eqn{c_{90}(u, v) = c(1 - u, v)},
+#'   \eqn{h_{1,90}(v \mid u) = h_1(v \mid 1 - u)}, \eqn{h_{2,90}(u \mid v) = 1 - h_2(1 - u \mid v)}
+#'   \item 180 degrees: \eqn{c_{180}(u, v) = c(1 - u, 1 - v)},
+#'   \eqn{h_{1,180}(v \mid u) = 1 - h_1(1 - v \mid 1 - u)},
+#'   \eqn{h_{2,180}(u \mid v) = 1 - h_2(1 - u \mid 1 - v)}
+#'   \item 270 degrees: \eqn{c_{270}(u, v) = c(u, 1 - v)},
+#'   \eqn{h_{1,270}(v \mid u) = 1 - h_1(1 - v \mid u)}, \eqn{h_{2,270}(u \mid v) = h_2(u \mid 1 - v)}
+#' }
+#'
+#' @seealso [dmvcopula()] for more than two margins.
 #'
 #' @export
 #'
 #' @examples
-#' # Normal + Exponential margins with Gaussian copula
+#' # Normal + exponential margins with a Gaussian copula
 #' x <- c(0.5, 1); y <- c(1, 2)
 #' d1 <- dnorm(x, 1, log = TRUE); d2 <- dexp(y, 2, log = TRUE)
 #' p1 <- pnorm(x, 1); p2 <- pexp(y, 2)
 #' dcopula(d1, d2, p1, p2, copula = cgaussian(0.5), log = TRUE)
 #'
-#' # Normal + Beta margins with Clayton copula
-#' x <- c(0.5, 1); y <- c(0.2, 0.8)
-#' d1 <- dnorm(x, 1, log = TRUE); d2 <- dbeta(y, 2, 1, log = TRUE)
-#' p1 <- pnorm(x, 1); p2 <- pbeta(y, 2, 1)
-#' dcopula(d1, d2, p1, p2, copula = cclayton(2), log = TRUE)
+#' # Normal margin + Poisson count with a Clayton copula
+#' y <- c(0, 3)
+#' d2 <- dpois(y, 2, log = TRUE); p2 <- ppois(y, 2)
+#' dcopula(d1, d2, p1, p2, copula = cclayton(2), discrete = c(FALSE, TRUE), log = TRUE)
 #'
-#' # Normal + Beta margins with Gumbel copula
-#' x <- c(0.5, 1); y <- c(0.2, 0.4)
-#' d1 <- dnorm(x, 1, log = TRUE); d2 <- dbeta(y, 2, 1, log = TRUE)
-#' p1 <- pnorm(x, 1); p2 <- pbeta(y, 2, 1)
-#' dcopula(d1, d2, p1, p2, copula = cgumbel(1.5), log = TRUE)
+#' # the same with the count first
+#' dcopula(d2, d1, p2, p1, copula = cclayton(2), discrete = c(TRUE, FALSE), log = TRUE)
 #'
-#' # Normal + Exponential margins with Frank copula
-#' x <- c(0.5, 1); y <- c(1, 2)
-#' d1 <- dnorm(x, 1, log = TRUE); d2 <- dexp(y, 2, log = TRUE)
-#' p1 <- pnorm(x, 1); p2 <- pexp(y, 2)
-#' dcopula(d1, d2, p1, p2, copula = cfrank(2), log = TRUE)
-dcopula <- function(d1, d2, p1, p2, copula = cgaussian(0), log = FALSE) {
+#' # two Poisson counts with a Frank copula
+#' y1 <- c(1, 4); y2 <- c(0, 3)
+#' d1 <- dpois(y1, 3, log = TRUE); d2 <- dpois(y2, 2, log = TRUE)
+#' p1 <- ppois(y1, 3); p2 <- ppois(y2, 2)
+#' dcopula(d1, d2, p1, p2, copula = cfrank(4), discrete = TRUE, log = TRUE)
+#'
+#' # negative dependence with a rotated Gumbel copula
+#' cop <- cgumbel(1.5, rotation = 90)
+#' cop
+#' dcopula(d1, d2, p1, p2, copula = cop, discrete = TRUE, log = TRUE)
+dcopula <- function(d1, d2, p1, p2, copula = cgaussian(0), log = FALSE, discrete = FALSE) {
+  discrete <- rep_len(discrete, 2) # one value applies to both margins
+  copula <- as_bicopula(copula)    # a bare function is taken as the log copula density
 
-  # ensure numeric stability of uniforms
-  eps <- .Machine$double.eps
-  p1 <- pmin.ad(pmax.ad(p1, eps), 1 - eps)
-  p2 <- pmin.ad(pmax.ad(p2, eps), 1 - eps)
-
-  # evaluate log copula density
-  logC <- copula(p1, p2)
-
-  # combine with marginal densities
-  if (log) {
-    logC + d1 + d2
-  } else {
-    exp(logC) * d1 * d2
+  # stop early if the copula lacks the piece this combination of margins needs
+  if (!any(discrete) && is.null(copula$logc)) {
+    stop("The ", copula$family, " copula has no density, so it cannot be used with two continuous margins.")
   }
+  if (xor(discrete[1], discrete[2]) && (is.null(copula$h1) || is.null(copula$h2))) {
+    stop("The ", copula$family, " copula has no h-function, so it cannot be used with one discrete margin.")
+  }
+  if (all(discrete) && is.null(copula$C)) {
+    stop("The ", copula$family, " copula has no distribution function C, so it cannot be used with two discrete margins.")
+  }
+
+  # keep the copula arguments inside the unit interval
+  eps <- .Machine$double.eps
+  clip <- function(p) pmin.ad(pmax.ad(p, eps), 1 - eps)
+  u <- clip(p1)
+  v <- clip(p2)
+
+  if (!any(discrete)) {
+    logcbar <- copula$logc(u, v) # both continuous: the copula density itself
+  } else {
+    # raw p.m.f.s give the lower end of each discrete cell, F(x-) = F(x) - f(x);
+    # below, 1e-300 avoids 0 / 0 when a p.m.f. underflows to zero
+    f1 <- if (log) exp(d1) else d1
+    f2 <- if (log) exp(d2) else d2
+    if (all(discrete)) {
+      # copula mass of the rectangle (u-, u] x (v-, v], per unit area
+      um <- clip(p1 - f1)
+      vm <- clip(p2 - f2)
+      C <- copula$C
+      cbar <- (C(u, v) - C(um, v) - C(u, vm) + C(um, vm)) / (f1 * f2 + 1e-300)
+    } else if (discrete[2]) {
+      # P(v- < V <= v | U = u), per unit height of the band
+      cbar <- (copula$h1(u, v) - copula$h1(u, clip(p2 - f2))) / (f2 + 1e-300)
+    } else {
+      # P(u- < U <= u | V = v), per unit width of the band
+      cbar <- (copula$h2(u, v) - copula$h2(clip(p1 - f1), v)) / (f1 + 1e-300)
+    }
+    # bounding cbar, not the probability, keeps the gradient through the margins in the far tails
+    logcbar <- log(pmax.ad(cbar, eps))
+  }
+
+  if (log) d1 + d2 + logcbar else d1 * d2 * exp(logcbar)
 }
 
-#' Joint probability under a discrete bivariate copula
+#' Joint probability under a discrete bivariate copula (deprecated)
 #'
-#' Computes the joint probability mass function of two \strong{discrete} margins
-#' combined with a copula CDF.
+#' Deprecated: use \code{\link{dcopula}} with \code{discrete = TRUE}, which can also combine a
+#' discrete with a continuous margin.
 #'
-#' @param d1,d2 Marginal p.m.f. values at the observed points, \strong{not} on log-scale.
-#' @param p1,p2 Marginal CDF values at the observed points.
-#' @param Copula A function of two arguments returning the copula CDF.
-#' @param log Logical; if \code{TRUE}, return the log joint density. In this case,
-#'   \code{d1} and \code{d2} must be on the log scale.
+#' Unlike \code{\link{dcopula}}, \code{ddcopula()} takes the raw probability mass functions
+#' \code{d1}, \code{d2} also when \code{log = TRUE}.
 #'
-#' @details
-#' The joint probability mass function for two discrete margins is
-#' \deqn{
-#' \Pr(Y_1 = y_1, Y_2 = y_2) =
-#' C(F_1(y_1), F_2(y_2))
-#' - C(F_1(y_1-1), F_2(y_2))
-#' - C(F_1(y_1), F_2(y_2-1))
-#' + C(F_1(y_1-1), F_2(y_2-1)),
-#' }
-#' where \eqn{F_i} are the marginal CDFs, and \eqn{C} is the copula CDF.
+#' @param d1,d2 Marginal probability mass functions at the observations, \strong{not} on the
+#'   log scale, also when \code{log = TRUE}.
+#' @param p1,p2 Marginal distribution functions at the observations.
+#' @param Copula A copula object such as \code{cclayton(2)}, or a function of \code{(u, v)}
+#'   returning the copula distribution function.
+#' @param log Logical; if \code{TRUE}, return the log joint probability.
 #'
-#' Available copula CDF constructors are:
-#' - \code{\link{Cclayton}} (Clayton copula)
-#' - \code{\link{Cgumbel}} (Gumbel copula)
-#' - \code{\link{Cfrank}} (Frank copula)
+#' @return Joint probability (or log-probability).
 #'
-#' @return Joint probability (or log-probability) under chosen copula
-#'
-#' @seealso [dcopula()], [dmvcopula()]
+#' @seealso [dcopula()]
 #'
 #' @export
 #'
 #' @examples
-#' x <- c(3,5); y <- c(2,4)
+#' x <- c(3, 5); y <- c(2, 4)
 #' d1 <- dpois(x, 4); d2 <- dpois(y, 3)
 #' p1 <- ppois(x, 4); p2 <- ppois(y, 3)
-#' ddcopula(d1, d2, p1, p2, Copula = Cclayton(2), log = FALSE)
+#' # instead of ddcopula(d1, d2, p1, p2, Cclayton(2)), use
+#' dcopula(d1, d2, p1, p2, cclayton(2), discrete = TRUE)
 ddcopula <- function(d1, d2, p1, p2, Copula, log = FALSE) {
-
-  # ensure numeric stability of uniforms
-  eps <- .Machine$double.eps
-  p1 <- pmin.ad(pmax.ad(p1, eps), 1 - eps)
-  p2 <- pmin.ad(pmax.ad(p2, eps), 1 - eps)
-  p1m1 <- p1 - d1 # F(x_1 - 1)
-  p2m1 <- p2 - d2 # F(x_2 - 1)
-  p1m1 <- pmin.ad(pmax.ad(p1m1, eps), 1 - eps)
-  p2m1 <- pmin.ad(pmax.ad(p2m1, eps), 1 - eps)
-
-  # finite-difference formula
-  prob <- Copula(p1, p2) -
-    Copula(p1m1, p2) -
-    Copula(p1, p2m1) +
-    Copula(p1m1, p2m1)
-
-  # ensure numeric stability of result
-  prob <- pmin.ad(pmax.ad(prob, eps), 1-eps)
-
-  if(log) {
-    return(log(prob))
+  .Deprecated(msg = "'ddcopula()' is deprecated. Use dcopula(..., discrete = TRUE), which takes log p.m.f.s when log = TRUE.")
+  # a bare function is taken as the copula distribution function
+  if (!inherits(Copula, "bicopula")) Copula <- new_bicopula("user-defined", list(), C = Copula)
+  # ddcopula() always took raw p.m.f.s, dcopula() takes log p.m.f.s when log = TRUE
+  if (log) {
+    # p.m.f.s below 1e-300 are raised to it, so log() has no infinite derivative at a subnormal value
+    dcopula(log(pmax.ad(d1, 1e-300)), log(pmax.ad(d2, 1e-300)), p1, p2, Copula, discrete = TRUE, log = TRUE)
+  } else {
+    dcopula(d1, d2, p1, p2, Copula, discrete = TRUE)
   }
-  return(prob)
 }
 
-#' Gaussian copula constructor
+#' Gaussian copula
 #'
-#' Returns a function computing the log density of the bivariate Gaussian copula,
-#' intended to be used with \code{\link{dcopula}}.
+#' Constructs the bivariate Gaussian copula as a copula object for \code{\link{dcopula}}.
 #'
-#' @param rho Correlation parameter (\eqn{-1 < rho < 1}).
-#' @return Function of two arguments (u,v) returning log copula density.
-#'
-#' The Gaussian copula density is
+#' With \eqn{z_1 = \Phi^{-1}(u)} and \eqn{z_2 = \Phi^{-1}(v)}, the Gaussian copula has density
 #' \deqn{
-#' c(u,v;\rho) = \frac{1}{\sqrt{1-\rho^2}}
+#' c(u,v) = \frac{1}{\sqrt{1-\rho^2}}
 #' \exp\left\{-\frac{1}{2(1-\rho^2)} (z_1^2 - 2 \rho z_1 z_2 + z_2^2) + \frac{1}{2}(z_1^2 + z_2^2) \right\},
+#' \quad -1 < \rho < 1,
 #' }
-#' where \eqn{z_1 = \Phi^{-1}(u)}, \eqn{z_2 = \Phi^{-1}(v)}, and \eqn{-1 < \rho < 1}.
+#' and h-functions
+#' \deqn{h_1(v \mid u) = \frac{\partial C}{\partial u} = \Phi\left(\frac{z_2 - \rho z_1}{\sqrt{1 - \rho^2}}\right),}
+#' with \eqn{h_2(u \mid v)} the same with \eqn{u} and \eqn{v} swapped.
+#' Its distribution function, the bivariate normal distribution function, is not available yet,
+#' so the Gaussian copula cannot be used with two discrete margins. It can be used with two
+#' continuous margins or with one continuous and one discrete margin.
+#' Negative dependence needs no rotation (use \eqn{\rho < 0}), but \code{rotation} is accepted
+#' as for the other families.
 #'
-#' @seealso [cclayton()], [cgumbel()], [cfrank()]
+#' @param rho Correlation parameter (\eqn{-1 < \rho < 1}).
+#' @param rotation Rotation of the copula in degrees: 0, 90, 180 or 270, see \code{\link{dcopula}}.
+#'
+#' @return A copula object of class \code{bicopula}: a list with the log density \code{logc}
+#' and the h-functions \code{h1} and \code{h2}, each a function of \code{(u, v)}, and
+#' \code{C = NULL}.
+#'
+#' @seealso [cclayton()], [cgumbel()], [cfrank()], [dcopula()]
 #'
 #' @importFrom RTMB qnorm
 #'
@@ -170,88 +255,135 @@ ddcopula <- function(d1, d2, p1, p2, Copula, log = FALSE) {
 #' d1 <- dnorm(x, 1, log = TRUE); d2 <- dexp(y, 2, log = TRUE)
 #' p1 <- pnorm(x, 1); p2 <- pexp(y, 2)
 #' dcopula(d1, d2, p1, p2, copula = cgaussian(0.5), log = TRUE)
-cgaussian <- function(rho = 0) {
-  function(u, v) {
-    # u, v assumed clipped in dcopula()
-    z1 <- qnorm(u)
-    z2 <- qnorm(v)
-
-    # compute log copula density using Cholesky-style formula
-    logdet <- -0.5 * log1p(-rho^2)  # log(1 - rho^2) stable
-    exponent <- -0.5 / (1 - rho^2) * (z1^2 - 2 * rho * z1 * z2 + z2^2) +
-      0.5 * (z1^2 + z2^2)
-
-    logdet + exponent
-  }
+#'
+#' # a count as the second margin
+#' y <- c(0, 3)
+#' d2 <- dpois(y, 2, log = TRUE); p2 <- ppois(y, 2)
+#' dcopula(d1, d2, p1, p2, copula = cgaussian(0.5), discrete = c(FALSE, TRUE), log = TRUE)
+cgaussian <- function(rho = 0, rotation = 0) {
+  s <- sqrt(1 - rho * rho) # conditional standard deviation of z2 given z1
+  cop <- new_bicopula("Gaussian", list(rho = rho),
+    logc = function(u, v) {
+      z1 <- qnorm(u)
+      z2 <- qnorm(v)
+      # bivariate normal log density minus the two standard normal log densities
+      -0.5 * log1p(-rho * rho) -
+        0.5 / (1 - rho * rho) * (z1 * z1 - 2 * rho * z1 * z2 + z2 * z2) + 0.5 * (z1 * z1 + z2 * z2)
+    },
+    h1 = function(u, v) pnorm((qnorm(v) - rho * qnorm(u)) / s), # z2 given z1 is N(rho z1, 1 - rho^2)
+    h2 = function(u, v) pnorm((qnorm(u) - rho * qnorm(v)) / s))
+  rotate_bicopula(cop, rotation)
 }
 
-#' Clayton copula constructors
+#' Clayton copula
 #'
-#' Construct a function that computes the log density or CDF of the bivariate Clayton copula,
-#' intended to be used with \code{\link{dcopula}}.
+#' Constructs the bivariate Clayton copula as a copula object for \code{\link{dcopula}},
+#' which can combine any continuous and discrete margins with it.
 #'
-#' The Clayton copula density is
-#' \deqn{
-#' c(u,v;\theta) = (1+\theta) (uv)^{-(1+\theta)}
-#' \left( u^{-\theta} + v^{-\theta} - 1 \right)^{-(2\theta+1)/\theta}, \quad \theta > 0.
-#' }
+#' The Clayton copula has distribution function
+#' \deqn{C(u,v) = \left(u^{-\theta} + v^{-\theta} - 1\right)^{-1/\theta}, \quad \theta > 0,}
+#' density
+#' \deqn{c(u,v) = (1+\theta) (uv)^{-(1+\theta)}
+#' \left( u^{-\theta} + v^{-\theta} - 1 \right)^{-(2\theta+1)/\theta}}
+#' and h-functions
+#' \deqn{h_1(v \mid u) = \frac{\partial C}{\partial u} = u^{-(1+\theta)}
+#' \left( u^{-\theta} + v^{-\theta} - 1 \right)^{-(1+\theta)/\theta},}
+#' with \eqn{h_2(u \mid v)} the same with \eqn{u} and \eqn{v} swapped.
+#' Its dependence is positive and strongest in the lower tail; a rotation by 90 or 270 degrees
+#' gives negative dependence, a rotation by 180 degrees dependence in the upper tail
+#' (see \code{\link{dcopula}}). All pieces are evaluated on the log scale, so they neither
+#' overflow for strong dependence nor lose accuracy near independence (\eqn{\theta \to 0}).
 #'
-#' @seealso [cgaussian()], [cgumbel()], [cfrank()]
+#' \code{Cclayton()} is deprecated: use \code{cclayton(theta)$C}, or \code{\link{dcopula}}
+#' with \code{discrete = TRUE} for two discrete margins.
+#'
+#' @seealso [cgaussian()], [cgumbel()], [cfrank()], [dcopula()]
 #'
 #' @param theta Positive dependence parameter (\eqn{\theta > 0}).
+#' @param rotation Rotation of the copula in degrees: 0, 90, 180 or 270, see \code{\link{dcopula}}.
 #'
-#' @return A function of two arguments (u,v) returning log copula \strong{density} (\code{cclayton}) or copula \strong{CDF} (\code{Cclayton}).
+#' @return \code{cclayton()} returns a copula object of class \code{bicopula}: a list with the
+#' log density \code{logc}, the distribution function \code{C} and the h-functions \code{h1}
+#' and \code{h2}, each a function of \code{(u, v)}. \code{Cclayton()} returns the distribution
+#' function.
 #'
 #' @export
 #'
 #' @examples
+#' cop <- cclayton(2)
+#' cop
+#'
 #' x <- c(0.5, 1); y <- c(0.2, 0.8)
 #' d1 <- dnorm(x, 1, log = TRUE); d2 <- dbeta(y, 2, 1, log = TRUE)
 #' p1 <- pnorm(x, 1); p2 <- pbeta(y, 2, 1)
-#' dcopula(d1, d2, p1, p2, copula = cclayton(2), log = TRUE)
+#' dcopula(d1, d2, p1, p2, copula = cop, log = TRUE)
 #'
-#' # CDF version (for discrete copulas)
-#' Cclayton(1.5)(0.5, 0.4)
+#' # negative dependence
+#' dcopula(d1, d2, p1, p2, copula = cclayton(2, rotation = 90), log = TRUE)
+#'
+#' # the pieces
+#' cop$C(0.5, 0.4)
+#' cop$h1(0.5, 0.4)
 #' @name cclayton
 NULL
 #' @rdname cclayton
 #' @export
-cclayton <- function(theta) {
-  function(u, v) {
-    log(theta + 1) -
-      (theta + 1) * (log(u) + log(v)) -
-      ((2 * theta + 1) / theta) * log(u^(-theta) + v^(-theta) - 1)
+cclayton <- function(theta, rotation = 0) {
+  # L = log(u^-theta + v^-theta - 1), written as m + log(1 + e^(n - m) (1 - e^-n))
+  # with a = -theta log u, b = -theta log v, m = max(a, b), n = min(a, b): no overflow, exact as theta -> 0
+  L <- function(u, v) {
+    a <- -theta * log(u)
+    b <- -theta * log(v)
+    m <- pmax.ad(a, b)
+    n <- pmin.ad(a, b)
+    m + log1p(exp(n - m) * (-expm1(-n)))
   }
+  cop <- new_bicopula("Clayton", list(theta = theta),
+    logc = function(u, v) log1p(theta) - (theta + 1) * (log(u) + log(v)) - (2 + 1 / theta) * L(u, v),
+    C    = function(u, v) exp(-L(u, v) / theta),
+    h1   = function(u, v) exp((1 + 1 / theta) * (-theta * log(u) - L(u, v))), # u^-(1+theta) C^(1+theta)
+    h2   = function(u, v) exp((1 + 1 / theta) * (-theta * log(v) - L(u, v))))
+  rotate_bicopula(cop, rotation)
 }
 
 #' @rdname cclayton
 #' @export
 Cclayton <- function(theta) {
-  function(u, v) {
-    (u^(-theta) + v^(-theta) - 1)^(-1/theta)
-  }
+  .Deprecated(msg = "'Cclayton()' is deprecated. Use cclayton(theta)$C, or dcopula(..., discrete = TRUE).")
+  cclayton(theta)$C
 }
 
-#' Gumbel copula constructors
+#' Gumbel copula
 #'
-#' Construct functions that compute either the log density or the CDF
-#' of the bivariate Gumbel copula, intended for use with \code{\link{dcopula}}.
+#' Constructs the bivariate Gumbel copula as a copula object for \code{\link{dcopula}},
+#' which can combine any continuous and discrete margins with it.
 #'
-#' The Gumbel copula density
+#' With \eqn{\tilde u = -\log u}, \eqn{\tilde v = -\log v},
+#' \eqn{S = \tilde u^\theta + \tilde v^\theta} and \eqn{A = S^{1/\theta}}, the Gumbel copula has
+#' distribution function
+#' \deqn{C(u,v) = e^{-A}, \quad \theta \geq 1,}
+#' density
+#' \deqn{c(u,v) = \frac{e^{-A}}{uv} \, (\tilde u \tilde v)^{\theta - 1} S^{1/\theta - 2} (A + \theta - 1)}
+#' and h-functions
+#' \deqn{h_1(v \mid u) = \frac{\partial C}{\partial u} = \frac{e^{-A}}{u} \, \tilde u^{\theta - 1} S^{1/\theta - 1},}
+#' with \eqn{h_2(u \mid v)} the same with \eqn{u} and \eqn{v} swapped.
+#' \eqn{\theta = 1} is independence. Its dependence is positive and strongest in the upper tail;
+#' a rotation by 90 or 270 degrees gives negative dependence, a rotation by 180 degrees
+#' dependence in the lower tail (see \code{\link{dcopula}}). \eqn{\log S} is computed with
+#' \code{logspace_add()}, so the pieces stay finite for strong dependence.
 #'
-#' \deqn{
-#' c(u,v;\theta) = \frac{e^{-A}}{uv} \, (\tilde u \tilde v)^{\theta - 1} S^{1/\theta - 2} (A + \theta - 1),
-#' }
-#' where \eqn{\tilde u = -\log u}, \eqn{\tilde v = -\log v},
-#' \eqn{S = \tilde u^\theta + \tilde v^\theta} and \eqn{A = S^{1/\theta}}, so that
-#' \eqn{e^{-A}} is the copula CDF.
+#' \code{Cgumbel()} is deprecated: use \code{cgumbel(theta)$C}, or \code{\link{dcopula}}
+#' with \code{discrete = TRUE} for two discrete margins.
 #'
-#' @seealso [cgaussian()], [cclayton()], [cfrank()]
+#' @seealso [cgaussian()], [cclayton()], [cfrank()], [dcopula()]
 #'
-#' @param theta Dependence parameter (\eqn{\theta >= 1}).
+#' @param theta Dependence parameter (\eqn{\theta \geq 1}).
+#' @param rotation Rotation of the copula in degrees: 0, 90, 180 or 270, see \code{\link{dcopula}}.
 #'
-#' @return A function of two arguments \code{(u, v)} returning either
-#' the log copula density (\code{cgumbel}) or the copula CDF (\code{Cgumbel}).
+#' @return \code{cgumbel()} returns a copula object of class \code{bicopula}: a list with the
+#' log density \code{logc}, the distribution function \code{C} and the h-functions \code{h1}
+#' and \code{h2}, each a function of \code{(u, v)}. \code{Cgumbel()} returns the distribution
+#' function.
 #'
 #' @export
 #'
@@ -261,49 +393,78 @@ Cclayton <- function(theta) {
 #' p1 <- pnorm(x, 1); p2 <- pbeta(y, 2, 1)
 #' dcopula(d1, d2, p1, p2, copula = cgumbel(1.5), log = TRUE)
 #'
-#' # CDF version (for discrete copulas)
-#' Cgumbel(1.5)(0.5, 0.4)
+#' # two counts
+#' y1 <- c(0, 4); y2 <- c(2, 5)
+#' d1 <- dpois(y1, 3, log = TRUE); d2 <- dpois(y2, 3, log = TRUE)
+#' p1 <- ppois(y1, 3); p2 <- ppois(y2, 3)
+#' dcopula(d1, d2, p1, p2, copula = cgumbel(1.5), discrete = TRUE, log = TRUE)
 #' @name cgumbel
 NULL
 
 #' @rdname cgumbel
 #' @export
-cgumbel <- function(theta) {
-  function(u, v) {
-    lu <- -log(u); lv <- -log(v)
-    S <- lu^theta + lv^theta
-    A <- S^(1/theta)
-
-    -A - log(u) - log(v) + (theta - 1) * (log(lu) + log(lv)) +
-      (-2 + 1/theta) * log(S) + log(A + theta - 1)
-  }
+cgumbel <- function(theta, rotation = 0) {
+  # log S = log(lu^theta + lv^theta) with lu = -log u, lv = -log v, without overflow
+  logS <- function(lu, lv) logspace_add(theta * log(lu), theta * log(lv))
+  cop <- new_bicopula("Gumbel", list(theta = theta),
+    logc = function(u, v) {
+      lu <- -log(u); lv <- -log(v)
+      lS <- logS(lu, lv)
+      A <- exp(lS / theta) # A = S^(1/theta), and C = exp(-A)
+      -A - log(u) - log(v) + (theta - 1) * (log(lu) + log(lv)) +
+        (-2 + 1 / theta) * lS + log(A + theta - 1)
+    },
+    C = function(u, v) exp(-exp(logS(-log(u), -log(v)) / theta)),
+    h1 = function(u, v) {
+      lu <- -log(u); lS <- logS(lu, -log(v))
+      exp(-exp(lS / theta) - log(u) + (theta - 1) * log(lu) + (1 / theta - 1) * lS)
+    },
+    h2 = function(u, v) {
+      lv <- -log(v); lS <- logS(-log(u), lv)
+      exp(-exp(lS / theta) - log(v) + (theta - 1) * log(lv) + (1 / theta - 1) * lS)
+    })
+  rotate_bicopula(cop, rotation)
 }
 
 #' @rdname cgumbel
 #' @export
 Cgumbel <- function(theta) {
-  function(u, v) {
-    exp(-((-log(u))^theta + (-log(v))^theta)^(1/theta))
-  }
+  .Deprecated(msg = "'Cgumbel()' is deprecated. Use cgumbel(theta)$C, or dcopula(..., discrete = TRUE).")
+  cgumbel(theta)$C
 }
 
-#' Frank copula constructor
+#' Frank copula
 #'
-#' Returns a function computing the log density of the bivariate Frank copula,
-#' intended to be used with \code{\link{dcopula}}.
+#' Constructs the bivariate Frank copula as a copula object for \code{\link{dcopula}},
+#' which can combine any continuous and discrete margins with it.
 #'
-#' The Frank copula density is
+#' The Frank copula has distribution function
+#' \deqn{C(u,v) = -\frac{1}{\theta} \log\left(1 + \frac{(e^{-\theta u} - 1)(e^{-\theta v} - 1)}{e^{-\theta} - 1}\right),
+#' \quad \theta \neq 0,}
+#' density
 #' \deqn{
-#' c(u,v;\theta) = \frac{\theta (1-e^{-\theta}) e^{-\theta(u+v)}}
-#' {\left[(1 - e^{-\theta}) - (1 - e^{-\theta u})(1 - e^{-\theta v}) \right]^2}, \quad \theta \ne 0.
+#' c(u,v) = \frac{\theta (1-e^{-\theta}) e^{-\theta(u+v)}}
+#' {\left[(1 - e^{-\theta}) - (1 - e^{-\theta u})(1 - e^{-\theta v}) \right]^2}
 #' }
+#' and h-functions
+#' \deqn{h_1(v \mid u) = \frac{\partial C}{\partial u} = \frac{e^{-\theta u} (1 - e^{-\theta v})}
+#' {(1 - e^{-\theta}) - (1 - e^{-\theta u})(1 - e^{-\theta v})},}
+#' with \eqn{h_2(u \mid v)} the same with \eqn{u} and \eqn{v} swapped.
+#' Positive \eqn{\theta} gives positive, negative \eqn{\theta} negative dependence, so no rotation
+#' is needed, but \code{rotation} is accepted as for the other families.
 #'
-#' @seealso [cgaussian()], [cclayton()], [cgumbel()]
+#' \code{Cfrank()} is deprecated: use \code{cfrank(theta)$C}, or \code{\link{dcopula}}
+#' with \code{discrete = TRUE} for two discrete margins.
+#'
+#' @seealso [cgaussian()], [cclayton()], [cgumbel()], [dcopula()]
 #'
 #' @param theta Dependence parameter (\eqn{\theta \neq 0}).
+#' @param rotation Rotation of the copula in degrees: 0, 90, 180 or 270, see \code{\link{dcopula}}.
 #'
-#' @return A function of two arguments \code{(u, v)} returning either
-#' the log copula density (\code{cfrank}) or the copula CDF (\code{Cfrank}).
+#' @return \code{cfrank()} returns a copula object of class \code{bicopula}: a list with the
+#' log density \code{logc}, the distribution function \code{C} and the h-functions \code{h1}
+#' and \code{h2}, each a function of \code{(u, v)}. \code{Cfrank()} returns the distribution
+#' function.
 #'
 #' @export
 #'
@@ -317,33 +478,34 @@ NULL
 
 #' @rdname cfrank
 #' @export
-cfrank <- function(theta) {
-  function(u, v) {
-    # u, v assumed clipped in (0,1)
-    eu <- exp(-theta * u)
-    ev <- exp(-theta * v)
-    et  <- exp(-theta)
-
-    log_num <- log(theta * (1 - et)) - theta * (u + v)
-    # expanded form of (1 - et) - (1 - eu) * (1 - ev), which cancels for large theta
-    den <- eu + ev - eu * ev - et
-    den <- den * den
-    log_den <- log(den)
-
-    log_num - log_den
-  }
+cfrank <- function(theta, rotation = 0) {
+  T <- -expm1(-theta) # 1 - e^-theta
+  # den = (1 - e^-theta) - (1 - e^(-theta u)) (1 - e^(-theta v)), written as a sum of two terms
+  # of the same sign, so it cancels neither for strong dependence nor for theta near 0
+  den <- function(u, v) exp(-theta * u) * -expm1(-theta * (1 - u)) - exp(-theta * v) * expm1(-theta * u)
+  cop <- new_bicopula("Frank", list(theta = theta),
+    logc = function(u, v) {
+      d <- den(u, v)
+      log(theta * T) - theta * (u + v) - log(d * d)
+    },
+    C = function(u, v) {
+      # C = -log(1 + x) / theta with x = -(e^(-theta u) - 1)(e^(-theta v) - 1) / T, and 1 + x = den / T
+      x <- -expm1(-theta * u) * expm1(-theta * v) / T
+      d <- den(u, v) / T
+      # log1p(x) is accurate unless x is near -1 (strong dependence), where log(den / T) is;
+      # one of the two brackets is always zero, so this picks the accurate one without branching
+      -(log1p(pmax.ad(x, -0.5)) + (log(pmin.ad(d, 0.5)) - log(0.5))) / theta
+    },
+    h1 = function(u, v) exp(-theta * u) * -expm1(-theta * v) / den(u, v),
+    h2 = function(u, v) exp(-theta * v) * -expm1(-theta * u) / den(u, v))
+  rotate_bicopula(cop, rotation)
 }
 
 #' @rdname cfrank
 #' @export
 Cfrank <- function(theta) {
-  function(u, v) {
-    eu <- exp(-theta * u)
-    ev <- exp(-theta * v)
-    et <- exp(-theta)
-
-    -1/theta * log(1 + (eu - 1) * (ev - 1) / (et - 1))
-  }
+  .Deprecated(msg = "'Cfrank()' is deprecated. Use cfrank(theta)$C, or dcopula(..., discrete = TRUE).")
+  cfrank(theta)$C
 }
 
 
@@ -356,9 +518,9 @@ Cfrank <- function(theta) {
 #' If \code{log = TRUE}, supply the log-densities.
 #' If \code{log = FALSE}, supply the raw densities
 #' @param P Matrix of marginal CDF values of the same dimension as \code{D}. Need not be supplied on log scale.
-#' @param copula A function of a matrix argument \code{U} returning
-#'   the log copula density \eqn{\log c(u_1, ... u_d)}. The columns of \code{U} correspond to dimensions.
-#'   You can either construct this yourself or use the copula constructors available (see details)
+#' @param copula A multivariate copula object from one of the constructors listed under
+#'   Details, or a function of a matrix argument \code{U} returning the log copula density
+#'   \eqn{\log c(u_1, \dots, u_d)}, with one column of \code{U} per margin.
 #' @param log Logical; if \code{TRUE}, return the log joint density. In this case,
 #'   \code{D} must be on the log scale.
 #'
@@ -408,8 +570,9 @@ dmvcopula <- function(D, P, copula = cmvgauss(diag(ncol(D))), log = FALSE) {
   eps <- .Machine$double.eps
   P <- apply(P, 2, function(p) pmin.ad(pmax.ad(p, eps), 1 - eps))
 
-  # evaluate log copula density
-  log_c <- copula(P)
+  # evaluate log copula density; a bare function is taken as the log copula density
+  logc <- if (is.function(copula)) copula else copula$logc
+  log_c <- logc(P)
 
   # combine with marginal densities
   if (log) {
@@ -422,14 +585,15 @@ dmvcopula <- function(D, P, copula = cmvgauss(diag(ncol(D))), log = FALSE) {
 
 #' Multivariate Gaussian copula constructor
 #'
-#' Returns a function computing the log density of the multivariate Gaussian copula,
+#' Constructs the multivariate Gaussian copula as a copula object,
 #' intended to be used with \code{\link{dmvcopula}}.
 #'
 #' @seealso [cgmrf()]
 #'
 #' @param R Positive definite correlation matrix (unit diagonal)
 #'
-#' @return Function with matrix argument \code{U} returning log copula density.
+#' @return A copula object of class \code{mvcopula} for \code{\link{dmvcopula}}: a list with the
+#'   log copula density \code{logc}, a function of a matrix \code{U} with one column per margin.
 #'
 #' @export
 #'
@@ -475,19 +639,19 @@ cmvgauss <- function(R) {
   logdetR <- determinant(R, logarithm = TRUE)$modulus
   P <- invR - diag(d)
 
-  function(U) {
+  new_mvcopula("multivariate Gaussian", d, logc = function(U) {
     if (ncol(U) != d) stop("Input dimension does not match correlation matrix R.")
 
     Z <- apply(U, 2, qnorm)
     quadform <- rowSums((Z %*% P) * Z)
     -0.5 * logdetR - 0.5 * quadform
-  }
+  })
 }
 
 
 #' Multivariate Gaussian copula constructor parameterised by inverse correlation matrix
 #'
-#' Returns a function computing the log density of the multivariate Gaussian copula,
+#' Constructs the multivariate Gaussian copula as a copula object,
 #' parameterised by the inverse correlation matrix.
 #'
 #' \strong{Caution:} Parameterising the inverse correlation directly is difficult, as inverting it needs to yield a positive definite matrix with \strong{unit diagonal}.
@@ -498,7 +662,8 @@ cmvgauss <- function(R) {
 #'
 #' @param Q Inverse of a positive definite correlation matrix with unit diagonal. Can either be sparse or dense matrix.
 #'
-#' @return Function with matrix argument \code{U} returning log copula density.
+#' @return A copula object of class \code{mvcopula} for \code{\link{dmvcopula}}: a list with the
+#'   log copula density \code{logc}, a function of a matrix \code{U} with one column per margin.
 #'
 #' @export
 #' @import RTMB
@@ -556,5 +721,5 @@ cgmrf <- function(Q) {
       return(logdens)
     }
   }
-  return(f)
+  new_mvcopula("multivariate Gaussian", d, logc = f)
 }

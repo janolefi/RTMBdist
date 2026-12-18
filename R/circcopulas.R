@@ -1,7 +1,7 @@
 #' Johnson-Wehrly circular-linear copula constructor
 #'
-#' Returns a function computing the log density of the circular-linear copula
-#' of Johnson and Wehrly (1978), intended to be used with \code{\link{dcopula}}
+#' Constructs the circular-linear copula of Johnson and Wehrly (1978) as a
+#' copula object, intended to be used with \code{\link{dcopula}}
 #' to join a circular and a linear margin, such as the turning angles and step
 #' lengths of an animal track.
 #'
@@ -47,8 +47,10 @@
 #'   for \code{\link{dvm}} or \code{mu} and \code{rho} for \code{\link{dwrpcauchy}}.
 #' @param q direction of the dependence, either \code{1} or \code{-1}.
 #'
-#' @return Function of two arguments \code{(u, v)} returning the log copula
-#'   density, with \code{u} for the circular and \code{v} for the linear margin.
+#' @return A copula object of class \code{bicopula} (see \code{\link{dcopula}}) with the log
+#'   copula density \code{logc}, a function of \code{(u, v)} with \code{u} for the circular and
+#'   \code{v} for the linear margin. Its distribution function and h-functions are not
+#'   available, so it can only join two continuous margins.
 #'
 #' @references
 #' Johnson, R. A. and Wehrly, T. E. (1978) Some angular-linear distributions and
@@ -84,19 +86,22 @@
 #' step <- qweibull(v, 2, 1)
 cjw <- function(g, ..., q = 1) {
 
+  gname <- if (is.character(g)) g else deparse(substitute(g)) # for printing
   g <- match.fun(g)
   if (length(q) != 1 || !(q %in% c(-1, 1))) stop("q must be 1 or -1.")
   pars <- list(...)
 
-  function(u, v) {
-    log(2 * pi) + do.call(g, c(list(2 * pi * (u - q * v)), pars, list(log = TRUE)))
-  }
+  # only the density is available, so cjw() joins two continuous margins
+  new_bicopula("Johnson-Wehrly", c(list(g = gname), pars, list(q = q)),
+    logc = function(u, v) {
+      log(2 * pi) + do.call(g, c(list(2 * pi * (u - q * v)), pars, list(log = TRUE)))
+    })
 }
 
 #' Folded circular-linear copula constructor
 #'
-#' Turns a copula for two linear variables into a circular-linear copula that
-#' is symmetric in the sign of the angle, intended to be used with
+#' Turns a copula object for two linear variables into a circular-linear copula
+#' object that is symmetric in the sign of the angle, intended to be used with
 #' \code{\link{dcopula}} to join a turning angle and a step length.
 #'
 #' @details
@@ -123,14 +128,23 @@ cjw <- function(g, ..., q = 1) {
 #' the pattern most common in movement data. Unlike \code{\link{cjw}}, the
 #' resulting copula is symmetric, \eqn{c(u, v) = c(1 - u, v)}.
 #'
+#' With \eqn{w = 1 - |2u - 1|}, the distribution function and h-functions of the folded
+#' copula are
+#' \deqn{C(u, v) = C_0(2u, v)/2 \ (u \le 1/2), \qquad C(u, v) = v - C_0(2 - 2u, v)/2 \ (u > 1/2),}
+#' \eqn{h_1(v \mid u) = h_{0,1}(v \mid w)}, and \eqn{h_2(u \mid v) = h_{0,2}(2u \mid v)/2} for
+#' \eqn{u \le 1/2} and \eqn{1 - h_{0,2}(2 - 2u \mid v)/2} for \eqn{u > 1/2}, so the linear
+#' margin can also be discrete, e.g. the number of dives during a step.
+#'
 #' In \code{\link{dcopula}}, the circular margin must be the \emph{first} one,
 #' i.e. \code{d1} and \code{p1} belong to the angle.
 #'
-#' @param copula function of two arguments \code{(u, v)} returning a log
-#'   copula density for two linear variables, e.g. \code{cgaussian(0.5)}.
+#' @param copula copula object for two linear variables, e.g. \code{cgaussian(0.5)}, or a
+#'   function of \code{(u, v)} returning a log copula density.
 #'
-#' @return Function of two arguments \code{(u, v)} returning the log copula
-#'   density, with \code{u} for the circular and \code{v} for the linear margin.
+#' @return A copula object of class \code{bicopula} (see \code{\link{dcopula}}), with
+#'   \code{u} for the circular and \code{v} for the linear margin. It has every piece the
+#'   copula passed as \code{copula} has, so a folded Clayton, Gumbel or Frank copula can also
+#'   join an angle with a count.
 #'
 #' @references
 #' Hodel, F. H. and Fieberg, J. R. (2022) Circular-linear copulae for animal
@@ -158,14 +172,28 @@ cjw <- function(g, ..., q = 1) {
 #'
 #' # the copula is symmetric in the sign of the angle
 #' cop <- cfold(cclayton(2))
-#' cop(c(0.2, 0.8), 0.9)
+#' cop$logc(c(0.2, 0.8), 0.9)
+#' cop
 cfold <- function(copula) {
-  function(u, v) {
-    # angles at the mean direction fold onto 1, where linear copulas are
-    # unbounded, so the folded value is kept inside the unit interval
-    eps <- .Machine$double.eps
-    w <- 1 - abs(2 * u - 1)
-    w <- pmin.ad(pmax.ad(w, eps), 1 - eps)
-    copula(w, v)
-  }
+  copula <- as_bicopula(copula) # a bare function is taken as the log copula density
+  logc <- copula$logc; C <- copula$C; h1 <- copula$h1; h2 <- copula$h2
+
+  # angles at the mean direction fold onto 1, where linear copulas are
+  # unbounded, so the folded value is kept inside the unit interval
+  eps <- .Machine$double.eps
+  fold <- function(u) pmin.ad(pmax.ad(1 - abs(2 * u - 1), eps), 1 - eps)
+  # 1 in the left rectangle u < 1/2, -1 in the right one (during taping sign(0) is 1)
+  side <- function(u) sign(1 - 2 * u)
+  # a folded piece exists only if the base piece does
+  piece <- function(base, f) if (is.null(base)) NULL else f
+
+  out <- new_bicopula(paste("folded", copula$family), copula$parameters,
+    logc = piece(logc, function(u, v) logc(fold(u), v)),
+    # C0(2u, v) / 2 on the left, v - C0(2 - 2u, v) / 2 on the right, without branching on u
+    C    = piece(C,    function(u, v) v / 2 - side(u) * (v - C(fold(u), v)) / 2),
+    h1   = piece(h1,   function(u, v) h1(fold(u), v)),
+    # h0,2(2u | v) / 2 on the left, 1 - h0,2(2 - 2u | v) / 2 on the right
+    h2   = piece(h2,   function(u, v) 1 / 2 - side(u) * (1 - h2(fold(u), v)) / 2))
+  out$rotation <- copula$rotation # rotation of the base copula, for printing
+  out
 }

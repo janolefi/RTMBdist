@@ -3,38 +3,61 @@
 \name{cclayton}
 \alias{cclayton}
 \alias{Cclayton}
-\title{Clayton copula constructors}
+\title{Clayton copula}
 \usage{
-cclayton(theta)
+cclayton(theta, rotation = 0)
 
 Cclayton(theta)
 }
 \arguments{
 \item{theta}{Positive dependence parameter (\eqn{\theta > 0}).}
+
+\item{rotation}{Rotation of the copula in degrees: 0, 90, 180 or 270, see \code{\link{dcopula}}.}
 }
 \value{
-A function of two arguments (u,v) returning log copula \strong{density} (\code{cclayton}) or copula \strong{CDF} (\code{Cclayton}).
+\code{cclayton()} returns a copula object of class \code{bicopula}: a list with the
+log density \code{logc}, the distribution function \code{C} and the h-functions \code{h1}
+and \code{h2}, each a function of \code{(u, v)}. \code{Cclayton()} returns the distribution
+function.
 }
 \description{
-Construct a function that computes the log density or CDF of the bivariate Clayton copula,
-intended to be used with \code{\link{dcopula}}.
+Constructs the bivariate Clayton copula as a copula object for \code{\link{dcopula}},
+which can combine any continuous and discrete margins with it.
 }
 \details{
-The Clayton copula density is
-\deqn{
-c(u,v;\theta) = (1+\theta) (uv)^{-(1+\theta)}
-\left( u^{-\theta} + v^{-\theta} - 1 \right)^{-(2\theta+1)/\theta}, \quad \theta > 0.
-}
+The Clayton copula has distribution function
+\deqn{C(u,v) = \left(u^{-\theta} + v^{-\theta} - 1\right)^{-1/\theta}, \quad \theta > 0,}
+density
+\deqn{c(u,v) = (1+\theta) (uv)^{-(1+\theta)}
+\left( u^{-\theta} + v^{-\theta} - 1 \right)^{-(2\theta+1)/\theta}}
+and h-functions
+\deqn{h_1(v \mid u) = \frac{\partial C}{\partial u} = u^{-(1+\theta)}
+\left( u^{-\theta} + v^{-\theta} - 1 \right)^{-(1+\theta)/\theta},}
+with \eqn{h_2(u \mid v)} the same with \eqn{u} and \eqn{v} swapped.
+Its dependence is positive and strongest in the lower tail; a rotation by 90 or 270 degrees
+gives negative dependence, a rotation by 180 degrees dependence in the upper tail
+(see \code{\link{dcopula}}). All pieces are evaluated on the log scale, so they neither
+overflow for strong dependence nor lose accuracy near independence (\eqn{\theta \to 0}).
+
+\code{Cclayton()} is deprecated: use \code{cclayton(theta)$C}, or \code{\link{dcopula}}
+with \code{discrete = TRUE} for two discrete margins.
 }
 \examples{
+cop <- cclayton(2)
+cop
+
 x <- c(0.5, 1); y <- c(0.2, 0.8)
 d1 <- dnorm(x, 1, log = TRUE); d2 <- dbeta(y, 2, 1, log = TRUE)
 p1 <- pnorm(x, 1); p2 <- pbeta(y, 2, 1)
-dcopula(d1, d2, p1, p2, copula = cclayton(2), log = TRUE)
+dcopula(d1, d2, p1, p2, copula = cop, log = TRUE)
 
-# CDF version (for discrete copulas)
-Cclayton(1.5)(0.5, 0.4)
+# negative dependence
+dcopula(d1, d2, p1, p2, copula = cclayton(2, rotation = 90), log = TRUE)
+
+# the pieces
+cop$C(0.5, 0.4)
+cop$h1(0.5, 0.4)
 }
 \seealso{
-\code{\link[=cgaussian]{cgaussian()}}, \code{\link[=cgumbel]{cgumbel()}}, \code{\link[=cfrank]{cfrank()}}
+\code{\link[=cgaussian]{cgaussian()}}, \code{\link[=cgumbel]{cgumbel()}}, \code{\link[=cfrank]{cfrank()}}, \code{\link[=dcopula]{dcopula()}}
 }

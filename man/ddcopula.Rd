@@ -2,51 +2,39 @@
 % Please edit documentation in R/copulas.R
 \name{ddcopula}
 \alias{ddcopula}
-\title{Joint probability under a discrete bivariate copula}
+\title{Joint probability under a discrete bivariate copula (deprecated)}
 \usage{
 ddcopula(d1, d2, p1, p2, Copula, log = FALSE)
 }
 \arguments{
-\item{d1, d2}{Marginal p.m.f. values at the observed points, \strong{not} on log-scale.}
+\item{d1, d2}{Marginal probability mass functions at the observations, \strong{not} on the
+log scale, also when \code{log = TRUE}.}
 
-\item{p1, p2}{Marginal CDF values at the observed points.}
+\item{p1, p2}{Marginal distribution functions at the observations.}
 
-\item{Copula}{A function of two arguments returning the copula CDF.}
+\item{Copula}{A copula object such as \code{cclayton(2)}, or a function of \code{(u, v)}
+returning the copula distribution function.}
 
-\item{log}{Logical; if \code{TRUE}, return the log joint density. In this case,
-\code{d1} and \code{d2} must be on the log scale.}
+\item{log}{Logical; if \code{TRUE}, return the log joint probability.}
 }
 \value{
-Joint probability (or log-probability) under chosen copula
+Joint probability (or log-probability).
 }
 \description{
-Computes the joint probability mass function of two \strong{discrete} margins
-combined with a copula CDF.
+Deprecated: use \code{\link{dcopula}} with \code{discrete = TRUE}, which can also combine a
+discrete with a continuous margin.
 }
 \details{
-The joint probability mass function for two discrete margins is
-\deqn{
-\Pr(Y_1 = y_1, Y_2 = y_2) =
-C(F_1(y_1), F_2(y_2))
-- C(F_1(y_1-1), F_2(y_2))
-- C(F_1(y_1), F_2(y_2-1))
-+ C(F_1(y_1-1), F_2(y_2-1)),
-}
-where \eqn{F_i} are the marginal CDFs, and \eqn{C} is the copula CDF.
-
-Available copula CDF constructors are:
-\itemize{
-\item \code{\link{Cclayton}} (Clayton copula)
-\item \code{\link{Cgumbel}} (Gumbel copula)
-\item \code{\link{Cfrank}} (Frank copula)
-}
+Unlike \code{\link{dcopula}}, \code{ddcopula()} takes the raw probability mass functions
+\code{d1}, \code{d2} also when \code{log = TRUE}.
 }
 \examples{
-x <- c(3,5); y <- c(2,4)
+x <- c(3, 5); y <- c(2, 4)
 d1 <- dpois(x, 4); d2 <- dpois(y, 3)
 p1 <- ppois(x, 4); p2 <- ppois(y, 3)
-ddcopula(d1, d2, p1, p2, Copula = Cclayton(2), log = FALSE)
+# instead of ddcopula(d1, d2, p1, p2, Cclayton(2)), use
+dcopula(d1, d2, p1, p2, cclayton(2), discrete = TRUE)
 }
 \seealso{
-\code{\link[=dcopula]{dcopula()}}, \code{\link[=dmvcopula]{dmvcopula()}}
+\code{\link[=dcopula]{dcopula()}}
 }

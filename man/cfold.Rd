@@ -7,16 +7,18 @@
 cfold(copula)
 }
 \arguments{
-\item{copula}{function of two arguments \code{(u, v)} returning a log
-copula density for two linear variables, e.g. \code{cgaussian(0.5)}.}
+\item{copula}{copula object for two linear variables, e.g. \code{cgaussian(0.5)}, or a
+function of \code{(u, v)} returning a log copula density.}
 }
 \value{
-Function of two arguments \code{(u, v)} returning the log copula
-density, with \code{u} for the circular and \code{v} for the linear margin.
+A copula object of class \code{bicopula} (see \code{\link{dcopula}}), with
+\code{u} for the circular and \code{v} for the linear margin. It has every piece the
+copula passed as \code{copula} has, so a folded Clayton, Gumbel or Frank copula can also
+join an angle with a count.
 }
 \description{
-Turns a copula for two linear variables into a circular-linear copula that
-is symmetric in the sign of the angle, intended to be used with
+Turns a copula object for two linear variables into a circular-linear copula
+object that is symmetric in the sign of the angle, intended to be used with
 \code{\link{dcopula}} to join a turning angle and a step length.
 }
 \details{
@@ -43,6 +45,13 @@ makes long steps straight and lets short steps turn in either direction,
 the pattern most common in movement data. Unlike \code{\link{cjw}}, the
 resulting copula is symmetric, \eqn{c(u, v) = c(1 - u, v)}.
 
+With \eqn{w = 1 - |2u - 1|}, the distribution function and h-functions of the folded
+copula are
+\deqn{C(u, v) = C_0(2u, v)/2 \ (u \le 1/2), \qquad C(u, v) = v - C_0(2 - 2u, v)/2 \ (u > 1/2),}
+\eqn{h_1(v \mid u) = h_{0,1}(v \mid w)}, and \eqn{h_2(u \mid v) = h_{0,2}(2u \mid v)/2} for
+\eqn{u \le 1/2} and \eqn{1 - h_{0,2}(2 - 2u \mid v)/2} for \eqn{u > 1/2}, so the linear
+margin can also be discrete, e.g. the number of dives during a step.
+
 In \code{\link{dcopula}}, the circular margin must be the \emph{first} one,
 i.e. \code{d1} and \code{p1} belong to the angle.
 }
@@ -59,7 +68,8 @@ dcopula(d1, d2, p1, p2, copula = cfold(cclayton(2)), log = TRUE)
 
 # the copula is symmetric in the sign of the angle
 cop <- cfold(cclayton(2))
-cop(c(0.2, 0.8), 0.9)
+cop$logc(c(0.2, 0.8), 0.9)
+cop
 }
 \references{
 Hodel, F. H. and Fieberg, J. R. (2022) Circular-linear copulae for animal

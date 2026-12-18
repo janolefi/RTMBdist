@@ -16,12 +16,14 @@ for \code{\link{dvm}} or \code{mu} and \code{rho} for \code{\link{dwrpcauchy}}.}
 \item{q}{direction of the dependence, either \code{1} or \code{-1}.}
 }
 \value{
-Function of two arguments \code{(u, v)} returning the log copula
-density, with \code{u} for the circular and \code{v} for the linear margin.
+A copula object of class \code{bicopula} (see \code{\link{dcopula}}) with the log
+copula density \code{logc}, a function of \code{(u, v)} with \code{u} for the circular and
+\code{v} for the linear margin. Its distribution function and h-functions are not
+available, so it can only join two continuous margins.
 }
 \description{
-Returns a function computing the log density of the circular-linear copula
-of Johnson and Wehrly (1978), intended to be used with \code{\link{dcopula}}
+Constructs the circular-linear copula of Johnson and Wehrly (1978) as a
+copula object, intended to be used with \code{\link{dcopula}}
 to join a circular and a linear margin, such as the turning angles and step
 lengths of an animal track.
 }

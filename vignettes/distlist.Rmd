@@ -221,23 +221,17 @@ Note that some famous non-standard distributions (Tweedie, SHASHo, COM-Pois, Cau
 
 ## Copulas
 
-Bivariate copulas can be implemented in a modular way using the [`dcopula`](../reference/dcopula.html) function together with one of the copula constructors below. Available copula constructors are:
+Bivariate copulas can be implemented in a modular way using the [`dcopula`](../reference/dcopula.html) function together with one of the copula constructors below. Each margin can be continuous or discrete, set with the argument `discrete`, so the same copula can join two step lengths, a step length and a count, or two counts. Every constructor has an argument `rotation` (0, 90, 180 or 270 degrees), e.g. for negative dependence with the Clayton or Gumbel copula. Available copula constructors are:
 
-* [`cgaussian(rho)`](../reference/cgaussian.html) (Gaussian copula)
+* [`cgaussian(rho)`](../reference/cgaussian.html) (Gaussian copula; not yet for two discrete margins)
 * [`cclayton(theta)`](../reference/cclayton.html) (Clayton copula)
 * [`cgumbel(theta)`](../reference/cgumbel.html) (Gumbel copula)
 * [`cfrank(theta)`](../reference/cfrank.html) (Frank copula)
 
 For a circular and a linear margin, such as turning angles and step lengths, there are two circular-linear copula constructors. The circular margin has to be the first one in `dcopula`.
 
-* [`cjw(g, ...)`](../reference/cjw.html) (Johnson-Wehrly copula with circular binding density `g`, e.g. [`dvm`](../reference/vm.html), [`dwrpcauchy`](../reference/wrpcauchy.html) or [`dwrpnorm`](../reference/wrpnorm.html))
-* [`cfold(copula)`](../reference/cfold.html) (folds one of the copulas above into a circular-linear copula that is symmetric in the sign of the angle)
-
-For bivariate copulas with *discrete* margins, use the [`ddcopula`](../reference/ddcopula.html) function instead. In this case, instead of copula *densities*, copula *CDFs* are needed. The available constructors for this are:
-
-* [`Cclayton`](../reference/Cclayton.html) (Clayton copula CDF)
-* [`Cgumbel`](../reference/Cgumbel.html) (Gumbel copula CDF)
-* [`Cfrank`](../reference/Cfrank.html) (Frank copula CDF)
+* [`cjw(g, ...)`](../reference/cjw.html) (Johnson-Wehrly copula with circular binding density `g`, e.g. [`dvm`](../reference/vm.html), [`dwrpcauchy`](../reference/wrpcauchy.html) or [`dwrpnorm`](../reference/wrpnorm.html); continuous margins only)
+* [`cfold(copula)`](../reference/cfold.html) (folds one of the copulas above into a circular-linear copula that is symmetric in the sign of the angle; the linear margin can be discrete)
 
 Multivariate copulas are also possible using the [`dmvcopula`](../reference/dmvcopula.html) function together with one of the multivariate copula constructors below. Currently, only the multivariate Gaussian copula is implemented in two ways:
 

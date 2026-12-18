@@ -13,9 +13,9 @@ If \code{log = FALSE}, supply the raw densities}
 
 \item{P}{Matrix of marginal CDF values of the same dimension as \code{D}. Need not be supplied on log scale.}
 
-\item{copula}{A function of a matrix argument \code{U} returning
-the log copula density \eqn{\log c(u_1, ... u_d)}. The columns of \code{U} correspond to dimensions.
-You can either construct this yourself or use the copula constructors available (see details)}
+\item{copula}{A multivariate copula object from one of the constructors listed under
+Details, or a function of a matrix argument \code{U} returning the log copula density
+\eqn{\log c(u_1, \dots, u_d)}, with one column of \code{U} per margin.}
 
 \item{log}{Logical; if \code{TRUE}, return the log joint density. In this case,
 \code{D} must be on the log scale.}

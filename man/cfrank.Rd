@@ -3,29 +3,45 @@
 \name{cfrank}
 \alias{cfrank}
 \alias{Cfrank}
-\title{Frank copula constructor}
+\title{Frank copula}
 \usage{
-cfrank(theta)
+cfrank(theta, rotation = 0)
 
 Cfrank(theta)
 }
 \arguments{
 \item{theta}{Dependence parameter (\eqn{\theta \neq 0}).}
+
+\item{rotation}{Rotation of the copula in degrees: 0, 90, 180 or 270, see \code{\link{dcopula}}.}
 }
 \value{
-A function of two arguments \code{(u, v)} returning either
-the log copula density (\code{cfrank}) or the copula CDF (\code{Cfrank}).
+\code{cfrank()} returns a copula object of class \code{bicopula}: a list with the
+log density \code{logc}, the distribution function \code{C} and the h-functions \code{h1}
+and \code{h2}, each a function of \code{(u, v)}. \code{Cfrank()} returns the distribution
+function.
 }
 \description{
-Returns a function computing the log density of the bivariate Frank copula,
-intended to be used with \code{\link{dcopula}}.
+Constructs the bivariate Frank copula as a copula object for \code{\link{dcopula}},
+which can combine any continuous and discrete margins with it.
 }
 \details{
-The Frank copula density is
+The Frank copula has distribution function
+\deqn{C(u,v) = -\frac{1}{\theta} \log\left(1 + \frac{(e^{-\theta u} - 1)(e^{-\theta v} - 1)}{e^{-\theta} - 1}\right),
+\quad \theta \neq 0,}
+density
 \deqn{
-c(u,v;\theta) = \frac{\theta (1-e^{-\theta}) e^{-\theta(u+v)}}
-{\left[(1 - e^{-\theta}) - (1 - e^{-\theta u})(1 - e^{-\theta v}) \right]^2}, \quad \theta \ne 0.
+c(u,v) = \frac{\theta (1-e^{-\theta}) e^{-\theta(u+v)}}
+{\left[(1 - e^{-\theta}) - (1 - e^{-\theta u})(1 - e^{-\theta v}) \right]^2}
 }
+and h-functions
+\deqn{h_1(v \mid u) = \frac{\partial C}{\partial u} = \frac{e^{-\theta u} (1 - e^{-\theta v})}
+{(1 - e^{-\theta}) - (1 - e^{-\theta u})(1 - e^{-\theta v})},}
+with \eqn{h_2(u \mid v)} the same with \eqn{u} and \eqn{v} swapped.
+Positive \eqn{\theta} gives positive, negative \eqn{\theta} negative dependence, so no rotation
+is needed, but \code{rotation} is accepted as for the other families.
+
+\code{Cfrank()} is deprecated: use \code{cfrank(theta)$C}, or \code{\link{dcopula}}
+with \code{discrete = TRUE} for two discrete margins.
 }
 \examples{
 x <- c(0.5, 1); y <- c(1, 2)
@@ -34,5 +50,5 @@ p1 <- pnorm(x, 1); p2 <- pexp(y, 2)
 dcopula(d1, d2, p1, p2, copula = cfrank(2), log = TRUE)
 }
 \seealso{
-\code{\link[=cgaussian]{cgaussian()}}, \code{\link[=cclayton]{cclayton()}}, \code{\link[=cgumbel]{cgumbel()}}
+\code{\link[=cgaussian]{cgaussian()}}, \code{\link[=cclayton]{cclayton()}}, \code{\link[=cgumbel]{cgumbel()}}, \code{\link[=dcopula]{dcopula()}}
 }

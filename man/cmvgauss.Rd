@@ -10,10 +10,11 @@ cmvgauss(R)
 \item{R}{Positive definite correlation matrix (unit diagonal)}
 }
 \value{
-Function with matrix argument \code{U} returning log copula density.
+A copula object of class \code{mvcopula} for \code{\link{dmvcopula}}: a list with the
+log copula density \code{logc}, a function of a matrix \code{U} with one column per margin.
 }
 \description{
-Returns a function computing the log density of the multivariate Gaussian copula,
+Constructs the multivariate Gaussian copula as a copula object,
 intended to be used with \code{\link{dmvcopula}}.
 }
 \examples{

@@ -3,32 +3,44 @@
 \name{cgumbel}
 \alias{cgumbel}
 \alias{Cgumbel}
-\title{Gumbel copula constructors}
+\title{Gumbel copula}
 \usage{
-cgumbel(theta)
+cgumbel(theta, rotation = 0)
 
 Cgumbel(theta)
 }
 \arguments{
-\item{theta}{Dependence parameter (\eqn{\theta >= 1}).}
+\item{theta}{Dependence parameter (\eqn{\theta \geq 1}).}
+
+\item{rotation}{Rotation of the copula in degrees: 0, 90, 180 or 270, see \code{\link{dcopula}}.}
 }
 \value{
-A function of two arguments \code{(u, v)} returning either
-the log copula density (\code{cgumbel}) or the copula CDF (\code{Cgumbel}).
+\code{cgumbel()} returns a copula object of class \code{bicopula}: a list with the
+log density \code{logc}, the distribution function \code{C} and the h-functions \code{h1}
+and \code{h2}, each a function of \code{(u, v)}. \code{Cgumbel()} returns the distribution
+function.
 }
 \description{
-Construct functions that compute either the log density or the CDF
-of the bivariate Gumbel copula, intended for use with \code{\link{dcopula}}.
+Constructs the bivariate Gumbel copula as a copula object for \code{\link{dcopula}},
+which can combine any continuous and discrete margins with it.
 }
 \details{
-The Gumbel copula density
+With \eqn{\tilde u = -\log u}, \eqn{\tilde v = -\log v},
+\eqn{S = \tilde u^\theta + \tilde v^\theta} and \eqn{A = S^{1/\theta}}, the Gumbel copula has
+distribution function
+\deqn{C(u,v) = e^{-A}, \quad \theta \geq 1,}
+density
+\deqn{c(u,v) = \frac{e^{-A}}{uv} \, (\tilde u \tilde v)^{\theta - 1} S^{1/\theta - 2} (A + \theta - 1)}
+and h-functions
+\deqn{h_1(v \mid u) = \frac{\partial C}{\partial u} = \frac{e^{-A}}{u} \, \tilde u^{\theta - 1} S^{1/\theta - 1},}
+with \eqn{h_2(u \mid v)} the same with \eqn{u} and \eqn{v} swapped.
+\eqn{\theta = 1} is independence. Its dependence is positive and strongest in the upper tail;
+a rotation by 90 or 270 degrees gives negative dependence, a rotation by 180 degrees
+dependence in the lower tail (see \code{\link{dcopula}}). \eqn{\log S} is computed with
+\code{logspace_add()}, so the pieces stay finite for strong dependence.
 
-\deqn{
-c(u,v;\theta) = \frac{e^{-A}}{uv} \, (\tilde u \tilde v)^{\theta - 1} S^{1/\theta - 2} (A + \theta - 1),
-}
-where \eqn{\tilde u = -\log u}, \eqn{\tilde v = -\log v},
-\eqn{S = \tilde u^\theta + \tilde v^\theta} and \eqn{A = S^{1/\theta}}, so that
-\eqn{e^{-A}} is the copula CDF.
+\code{Cgumbel()} is deprecated: use \code{cgumbel(theta)$C}, or \code{\link{dcopula}}
+with \code{discrete = TRUE} for two discrete margins.
 }
 \examples{
 x <- c(0.5, 1); y <- c(0.2, 0.4)
@@ -36,9 +48,12 @@ d1 <- dnorm(x, 1, log = TRUE); d2 <- dbeta(y, 2, 1, log = TRUE)
 p1 <- pnorm(x, 1); p2 <- pbeta(y, 2, 1)
 dcopula(d1, d2, p1, p2, copula = cgumbel(1.5), log = TRUE)
 
-# CDF version (for discrete copulas)
-Cgumbel(1.5)(0.5, 0.4)
+# two counts
+y1 <- c(0, 4); y2 <- c(2, 5)
+d1 <- dpois(y1, 3, log = TRUE); d2 <- dpois(y2, 3, log = TRUE)
+p1 <- ppois(y1, 3); p2 <- ppois(y2, 3)
+dcopula(d1, d2, p1, p2, copula = cgumbel(1.5), discrete = TRUE, log = TRUE)
 }
 \seealso{
-\code{\link[=cgaussian]{cgaussian()}}, \code{\link[=cclayton]{cclayton()}}, \code{\link[=cfrank]{cfrank()}}
+\code{\link[=cgaussian]{cgaussian()}}, \code{\link[=cclayton]{cclayton()}}, \code{\link[=cfrank]{cfrank()}}, \code{\link[=dcopula]{dcopula()}}
 }

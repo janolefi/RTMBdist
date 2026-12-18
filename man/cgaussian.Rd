@@ -2,33 +2,50 @@
 % Please edit documentation in R/copulas.R
 \name{cgaussian}
 \alias{cgaussian}
-\title{Gaussian copula constructor}
+\title{Gaussian copula}
 \usage{
-cgaussian(rho = 0)
+cgaussian(rho = 0, rotation = 0)
 }
 \arguments{
-\item{rho}{Correlation parameter (\eqn{-1 < rho < 1}).}
+\item{rho}{Correlation parameter (\eqn{-1 < \rho < 1}).}
+
+\item{rotation}{Rotation of the copula in degrees: 0, 90, 180 or 270, see \code{\link{dcopula}}.}
 }
 \value{
-Function of two arguments (u,v) returning log copula density.
-
-The Gaussian copula density is
-\deqn{
-c(u,v;\rho) = \frac{1}{\sqrt{1-\rho^2}}
-\exp\left\{-\frac{1}{2(1-\rho^2)} (z_1^2 - 2 \rho z_1 z_2 + z_2^2) + \frac{1}{2}(z_1^2 + z_2^2) \right\},
-}
-where \eqn{z_1 = \Phi^{-1}(u)}, \eqn{z_2 = \Phi^{-1}(v)}, and \eqn{-1 < \rho < 1}.
+A copula object of class \code{bicopula}: a list with the log density \code{logc}
+and the h-functions \code{h1} and \code{h2}, each a function of \code{(u, v)}, and
+\code{C = NULL}.
 }
 \description{
-Returns a function computing the log density of the bivariate Gaussian copula,
-intended to be used with \code{\link{dcopula}}.
+Constructs the bivariate Gaussian copula as a copula object for \code{\link{dcopula}}.
+}
+\details{
+With \eqn{z_1 = \Phi^{-1}(u)} and \eqn{z_2 = \Phi^{-1}(v)}, the Gaussian copula has density
+\deqn{
+c(u,v) = \frac{1}{\sqrt{1-\rho^2}}
+\exp\left\{-\frac{1}{2(1-\rho^2)} (z_1^2 - 2 \rho z_1 z_2 + z_2^2) + \frac{1}{2}(z_1^2 + z_2^2) \right\},
+\quad -1 < \rho < 1,
+}
+and h-functions
+\deqn{h_1(v \mid u) = \frac{\partial C}{\partial u} = \Phi\left(\frac{z_2 - \rho z_1}{\sqrt{1 - \rho^2}}\right),}
+with \eqn{h_2(u \mid v)} the same with \eqn{u} and \eqn{v} swapped.
+Its distribution function, the bivariate normal distribution function, is not available yet,
+so the Gaussian copula cannot be used with two discrete margins. It can be used with two
+continuous margins or with one continuous and one discrete margin.
+Negative dependence needs no rotation (use \eqn{\rho < 0}), but \code{rotation} is accepted
+as for the other families.
 }
 \examples{
 x <- c(0.5, 1); y <- c(1, 2)
 d1 <- dnorm(x, 1, log = TRUE); d2 <- dexp(y, 2, log = TRUE)
 p1 <- pnorm(x, 1); p2 <- pexp(y, 2)
 dcopula(d1, d2, p1, p2, copula = cgaussian(0.5), log = TRUE)
+
+# a count as the second margin
+y <- c(0, 3)
+d2 <- dpois(y, 2, log = TRUE); p2 <- ppois(y, 2)
+dcopula(d1, d2, p1, p2, copula = cgaussian(0.5), discrete = c(FALSE, TRUE), log = TRUE)
 }
 \seealso{
-\code{\link[=cclayton]{cclayton()}}, \code{\link[=cgumbel]{cgumbel()}}, \code{\link[=cfrank]{cfrank()}}
+\code{\link[=cclayton]{cclayton()}}, \code{\link[=cgumbel]{cgumbel()}}, \code{\link[=cfrank]{cfrank()}}, \code{\link[=dcopula]{dcopula()}}
 }
