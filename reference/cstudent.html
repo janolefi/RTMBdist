@@ -65,9 +65,9 @@
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A copula object of class <code>bicopula</code>: a list with the log density <code>logc</code>
-and the h-functions <code>h1</code> and <code>h2</code>, each a function of <code>(u, v)</code>, and
-<code>C = NULL</code>.</p>
+    <p>A copula object of class <code>bicopula</code>: a list with the log density <code>logc</code>,
+the distribution function <code>C</code> and the h-functions <code>h1</code> and <code>h2</code>, each a
+function of <code>(u, v)</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -90,9 +90,11 @@ which is larger for smaller \(\nu\); Kendall's tau is \(2 \arcsin(\rho) / \pi\),
 Gaussian copula, which is the limit for \(\nu \to \infty\). Both \(\rho\) and \(\nu\)
 can be estimated: the quantiles \(x\) and \(y\) are computed by <code><a href="t2.html">qt.ad</a></code>, which
 has exact derivatives in \(\nu\).</p>
-<p>Its distribution function, the bivariate t distribution function, is not available yet,
-so the t copula cannot be used with two discrete margins. It can be used with two
-continuous margins or with one continuous and one discrete margin.
+<p>Its distribution function is the bivariate t distribution function,
+\(C(u, v) = T_2(x, y; \rho, \nu)\), computed by <code><a href="pbvt.html">pbvt</a></code>, so the t copula can
+combine any continuous and discrete margins. With two discrete margins, each observation
+needs four values of \(T_2\), each an adaptive integral, so fits are much slower than with
+one discrete margin (a gradient costs about 1 ms per observation).
 Negative dependence needs no rotation (use \(\rho &lt; 0\)), but <code>rotation</code> is accepted
 as for the other families.</p>
     </div>
@@ -105,7 +107,7 @@ doi:10.1201/b17116.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="cgaussian.html">cgaussian()</a></code>, <code><a href="dcopula.html">dcopula()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="pbvt.html">pbvt()</a></code>, <code><a href="cgaussian.html">cgaussian()</a></code>, <code><a href="dcopula.html">dcopula()</a></code></p></div>
     </div>
 
     <div class="section level2">

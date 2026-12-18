@@ -368,6 +368,10 @@ distributions listed
   Bivariate normal distribution function with correlation `rho`
   (standard margins)
 
+- [`pbvt(x, y, rho, df)`](https://janolefi.github.io/RTMBdist/reference/pbvt.md):
+  Bivariate t distribution function with correlation `rho` and `df`
+  degrees of freedom (standard margins)
+
 - [`dirichlet(alpha)`](https://janolefi.github.io/RTMBdist/reference/dirichlet.md):
   Dirichlet distribution parameterised by concentration parameter vector
   `alpha`
@@ -407,7 +411,7 @@ copula. Available copula constructors are:
 - [`cgaussian(rho)`](https://janolefi.github.io/RTMBdist/reference/cgaussian.md)
   (Gaussian copula)
 - [`cstudent(rho, df)`](https://janolefi.github.io/RTMBdist/reference/cstudent.md)
-  (t copula; not yet for two discrete margins)
+  (t copula; slow with two discrete margins)
 - [`cclayton(theta)`](https://janolefi.github.io/RTMBdist/reference/cclayton.md)
   (Clayton copula)
 - [`cgumbel(theta)`](https://janolefi.github.io/RTMBdist/reference/cgumbel.md)

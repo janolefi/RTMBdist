@@ -107,8 +107,7 @@ constructors:
   Gaussian copula
 
 - [`cstudent`](https://janolefi.github.io/RTMBdist/reference/cstudent.md)`(rho, df)`:
-  t copula (no distribution function yet, so not for two discrete
-  margins)
+  t copula (slow with two discrete margins)
 
 - [`cclayton`](https://janolefi.github.io/RTMBdist/reference/cclayton.md)`(theta)`:
   Clayton copula

@@ -26,9 +26,9 @@ cstudent(rho = 0, df, rotation = 0)
 
 ## Value
 
-A copula object of class `bicopula`: a list with the log density `logc`
-and the h-functions `h1` and `h2`, each a function of `(u, v)`, and
-`C = NULL`.
+A copula object of class `bicopula`: a list with the log density `logc`,
+the distribution function `C` and the h-functions `h1` and `h2`, each a
+function of `(u, v)`.
 
 ## Details
 
@@ -57,11 +57,15 @@ Both \\\rho\\ and \\\nu\\ can be estimated: the quantiles \\x\\ and
 [`qt.ad`](https://janolefi.github.io/RTMBdist/reference/t2.md), which
 has exact derivatives in \\\nu\\.
 
-Its distribution function, the bivariate t distribution function, is not
-available yet, so the t copula cannot be used with two discrete margins.
-It can be used with two continuous margins or with one continuous and
-one discrete margin. Negative dependence needs no rotation (use \\\rho
-\< 0\\), but `rotation` is accepted as for the other families.
+Its distribution function is the bivariate t distribution function,
+\\C(u, v) = T_2(x, y; \rho, \nu)\\, computed by
+[`pbvt`](https://janolefi.github.io/RTMBdist/reference/pbvt.md), so the
+t copula can combine any continuous and discrete margins. With two
+discrete margins, each observation needs four values of \\T_2\\, each an
+adaptive integral, so fits are much slower than with one discrete margin
+(a gradient costs about 1 ms per observation). Negative dependence needs
+no rotation (use \\\rho \< 0\\), but `rotation` is accepted as for the
+other families.
 
 ## References
 
@@ -74,6 +78,7 @@ Boca Raton, doi:10.1201/b17116.
 
 ## See also
 
+[`pbvt()`](https://janolefi.github.io/RTMBdist/reference/pbvt.md),
 [`cgaussian()`](https://janolefi.github.io/RTMBdist/reference/cgaussian.md),
 [`dcopula()`](https://janolefi.github.io/RTMBdist/reference/dcopula.md)
 

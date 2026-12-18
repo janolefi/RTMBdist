@@ -106,9 +106,20 @@
   [`dcopula()`](https://janolefi.github.io/RTMBdist/reference/dcopula.md),
   with symmetric tail dependence. Both the correlation and the degrees
   of freedom can be estimated, as its quantiles are computed by the new
-  [`qt.ad()`](https://janolefi.github.io/RTMBdist/reference/t2.md). Like
-  the Gaussian copula, it can join two continuous margins or one
-  continuous and one discrete margin, but not yet two discrete margins.
+  [`qt.ad()`](https://janolefi.github.io/RTMBdist/reference/t2.md). It
+  can join any combination of continuous and discrete margins; with two
+  discrete margins its distribution function is needed, which is much
+  slower (about 1 ms per observation for a gradient).
+
+- New `pbvt(x, y, rho, df)`, the distribution function of the standard
+  bivariate t distribution, also for non-integer degrees of freedom and
+  differentiable in all four arguments. It integrates
+  [`pbvnorm()`](https://janolefi.github.io/RTMBdist/reference/pbvnorm.md)
+  over the chi-distributed scale with RTMB’s differentiable
+  [`integrate()`](https://rdrr.io/r/stats/integrate.html), vectorised by
+  RTMB’s [`Vectorize()`](https://rdrr.io/r/base/Vectorize.html), and
+  agrees with the exact algorithm for integer degrees of freedom to
+  about 1e-14.
 
 - [`ddcopula()`](https://janolefi.github.io/RTMBdist/reference/ddcopula.md)
   and the copula distribution functions
