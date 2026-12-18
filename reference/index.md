@@ -103,6 +103,8 @@
   [`qcombinom()`](https://janolefi.github.io/RTMBdist/reference/combinom.md)
   [`rcombinom()`](https://janolefi.github.io/RTMBdist/reference/combinom.md)
   : Conway-Maxwell-binomial distribution
+- [`cstudent()`](https://janolefi.github.io/RTMBdist/reference/cstudent.md)
+  : Student t copula
 - [`ctawn()`](https://janolefi.github.io/RTMBdist/reference/ctawn.md) :
   Tawn copula
 - [`dcopula()`](https://janolefi.github.io/RTMBdist/reference/dcopula.md)

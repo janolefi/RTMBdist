@@ -402,6 +402,8 @@ copula. Available copula constructors are:
 
 - [`cgaussian(rho)`](https://janolefi.github.io/RTMBdist/reference/cgaussian.md)
   (Gaussian copula; not yet for two discrete margins)
+- [`cstudent(rho, df)`](https://janolefi.github.io/RTMBdist/reference/cstudent.md)
+  (t copula; not yet for two discrete margins)
 - [`cclayton(theta)`](https://janolefi.github.io/RTMBdist/reference/cclayton.md)
   (Clayton copula)
 - [`cgumbel(theta)`](https://janolefi.github.io/RTMBdist/reference/cgumbel.md)

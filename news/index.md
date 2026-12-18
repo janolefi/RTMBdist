@@ -96,6 +96,14 @@
   [`stats::qt()`](https://rdrr.io/r/stats/TDist.html) itself is
   untouched.
 
+- New t copula `cstudent(rho, df)` for
+  [`dcopula()`](https://janolefi.github.io/RTMBdist/reference/dcopula.md),
+  with symmetric tail dependence. Both the correlation and the degrees
+  of freedom can be estimated, as its quantiles are computed by the new
+  [`qt.ad()`](https://janolefi.github.io/RTMBdist/reference/t2.md). Like
+  the Gaussian copula, it can join two continuous margins or one
+  continuous and one discrete margin, but not yet two discrete margins.
+
 - [`ddcopula()`](https://janolefi.github.io/RTMBdist/reference/ddcopula.md)
   and the copula distribution functions
   [`Cclayton()`](https://janolefi.github.io/RTMBdist/reference/cclayton.md),
