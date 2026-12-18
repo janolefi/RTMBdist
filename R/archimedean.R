@@ -358,10 +358,11 @@ cbb8 <- function(theta, delta, rotation = 0) {
       2 * log(delta) + log(theta) + (theta - 2) * lq(lt) +
         log(theta - 1 + exp(theta * lq(lt))) - 2 * l1w(lt)
     },
-    # psi(s) = (1 - (1 - eta e^-s)^(1 / theta)) / delta, with 1 - eta e^-s = (1 - e^-s) + (1 - eta) e^-s,
-    # a sum of two positive terms (eta itself can be too close to 1 to be stored accurately)
+    # psi(s) = (1 - (1 - eta e^-s)^(1 / theta)) / delta, with 1 - eta e^-s = 1 - e^-(s - log eta);
+    # log eta = log1mexp(-log (1 - delta)^theta) is accurate both for eta near 0 (small delta)
+    # and for eta near 1 (delta near 1), where eta itself could not be stored accurately
     lpsi = function(ls) {
-      l_q <- logspace_add(log1mexp_exp(ls), l_w1 - exp(ls)) / theta # log(1 - eta e^-s)^(1 / theta)
+      l_q <- log1mexp(exp(ls) - log1mexp(-l_w1)) / theta # log(1 - eta e^-s)^(1 / theta)
       log1mexp(-l_q) - log(delta)
     })
   rotate_bicopula(cop, rotation)

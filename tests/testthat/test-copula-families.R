@@ -186,3 +186,21 @@ test_that("BB7 and Tawn stay finite for strong upper tail dependence", {
   }
   expect_equal(ctawn(30)$logc(u, v), cgumbel(30)$logc(u, v), tolerance = 1e-10)
 })
+
+test_that("BB8 is accurate for small delta", {
+  # accurate references: 1 - (1 - delta t)^theta and eta = 1 - (1 - delta)^theta via expm1 / log1p
+  A <- function(t, th, de) -expm1(th * log1p(-de * t))
+  ref <- function(u, v, th, de) {
+    eta <- A(1, th, de)
+    X <- A(u, th, de) * A(v, th, de) / eta
+    list(C = -expm1(log1p(-X) / th) / de,
+         # c = theta delta / eta (1 - delta u)^(theta - 1) (1 - delta v)^(theta - 1) (1 - X)^(1/theta - 2) (1 - X / theta)
+         logc = log(th * de / eta) + (th - 1) * (log1p(-de * u) + log1p(-de * v)) +
+           (1 / th - 2) * log1p(-X) + log1p(-X / th))
+  }
+  for (p in list(c(3, 1e-8), c(8, 1e-4), c(1.5, 1e-3))) {
+    r <- ref(uu, vv, p[1], p[2])
+    expect_equal(cbb8(p[1], p[2])$C(uu, vv), r$C, tolerance = 1e-12)
+    expect_lt(max(abs(cbb8(p[1], p[2])$logc(uu, vv) - r$logc)), 1e-12) # log c is near 0: absolute error
+  }
+})
