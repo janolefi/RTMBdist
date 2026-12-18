@@ -73,7 +73,7 @@ cop
 }
 \references{
 Hodel, F. H. and Fieberg, J. R. (2022) Circular-linear copulae for animal
-movement data. Methods in Ecology and Evolution, 13,
+movement data. Methods in Ecology and Evolution, 13, 1001-1013,
 doi:10.1111/2041-210X.13821.
 
 Durante, F., Saminger-Platz, S. and Sarkoci, P. (2009) Rectangular patchwork

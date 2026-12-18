@@ -58,6 +58,14 @@ dcopula(d1, d2, p1, p2, copula = cclayton(2, rotation = 90), log = TRUE)
 cop$C(0.5, 0.4)
 cop$h1(0.5, 0.4)
 }
+\references{
+Clayton, D. G. (1978) A model for association in bivariate life tables and its application
+in epidemiological studies of familial tendency in chronic disease incidence. Biometrika,
+65, 141-151, doi:10.1093/biomet/65.1.141.
+
+Nelsen, R. B. (2006) An Introduction to Copulas. 2nd edition. Springer, New York,
+doi:10.1007/0-387-28678-0.
+}
 \seealso{
 \code{\link[=cgaussian]{cgaussian()}}, \code{\link[=cgumbel]{cgumbel()}}, \code{\link[=cfrank]{cfrank()}}, \code{\link[=dcopula]{dcopula()}}
 }

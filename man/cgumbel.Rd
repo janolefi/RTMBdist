@@ -54,6 +54,16 @@ d1 <- dpois(y1, 3, log = TRUE); d2 <- dpois(y2, 3, log = TRUE)
 p1 <- ppois(y1, 3); p2 <- ppois(y2, 3)
 dcopula(d1, d2, p1, p2, copula = cgumbel(1.5), discrete = TRUE, log = TRUE)
 }
+\references{
+Gumbel, E. J. (1960) Bivariate exponential distributions. Journal of the American
+Statistical Association, 55, 698-707, doi:10.1080/01621459.1960.10483368.
+
+Hougaard, P. (1986) A class of multivariate failure time distributions. Biometrika, 73,
+671-678, doi:10.1093/biomet/73.3.671.
+
+Nelsen, R. B. (2006) An Introduction to Copulas. 2nd edition. Springer, New York,
+doi:10.1007/0-387-28678-0.
+}
 \seealso{
 \code{\link[=cgaussian]{cgaussian()}}, \code{\link[=cclayton]{cclayton()}}, \code{\link[=cfrank]{cfrank()}}, \code{\link[=dcopula]{dcopula()}}
 }

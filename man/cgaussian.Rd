@@ -46,6 +46,13 @@ y <- c(0, 3)
 d2 <- dpois(y, 2, log = TRUE); p2 <- ppois(y, 2)
 dcopula(d1, d2, p1, p2, copula = cgaussian(0.5), discrete = c(FALSE, TRUE), log = TRUE)
 }
+\references{
+Song, P. X.-K. (2000) Multivariate dispersion models generated from Gaussian copula.
+Scandinavian Journal of Statistics, 27, 305-320, doi:10.1111/1467-9469.00191.
+
+Joe, H. (2014) Dependence Modeling with Copulas. Chapman and Hall/CRC, Boca Raton,
+doi:10.1201/b17116.
+}
 \seealso{
 \code{\link[=cclayton]{cclayton()}}, \code{\link[=cgumbel]{cgumbel()}}, \code{\link[=cfrank]{cfrank()}}, \code{\link[=dcopula]{dcopula()}}
 }

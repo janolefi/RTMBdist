@@ -38,6 +38,10 @@ cor_func <- unstructured(d)
 npar <- length(cor_func$parms())
 R <- cor_func$corr(rep(0.1, npar))
 }
+\references{
+Song, P. X.-K. (2000) Multivariate dispersion models generated from Gaussian copula.
+Scandinavian Journal of Statistics, 27, 305-320, doi:10.1111/1467-9469.00191.
+}
 \seealso{
 \code{\link[=cgmrf]{cgmrf()}}
 }

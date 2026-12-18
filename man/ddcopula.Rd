@@ -35,6 +35,10 @@ p1 <- ppois(x, 4); p2 <- ppois(y, 3)
 # instead of ddcopula(d1, d2, p1, p2, Cclayton(2)), use
 dcopula(d1, d2, p1, p2, cclayton(2), discrete = TRUE)
 }
+\references{
+Genest, C. and \enc{Nešlehová}{Neslehova}, J. (2007) A primer on copulas for count data.
+ASTIN Bulletin, 37, 475-515, doi:10.2143/AST.37.2.2024077.
+}
 \seealso{
 \code{\link[=dcopula]{dcopula()}}
 }

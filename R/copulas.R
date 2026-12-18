@@ -46,6 +46,9 @@
 #' }
 #' In the discrete cases, \eqn{v - v^- = f_2(y)} and \eqn{u - u^- = f_1(x)}, so \code{d1}
 #' and \code{d2} also give the lower ends of the cells.
+#' See Nelsen (2006) and Joe (2014) for copulas in general, Genest and \enc{Nešlehová}{Neslehova}
+#' (2007) for discrete margins, Song et al. (2009) and \enc{Stöber}{Stoeber} et al. (2015) for
+#' mixed margins, and Aas et al. (2009) for h-functions.
 #'
 #' For numerical stability, all arguments of the copula are kept within
 #' \eqn{[\epsilon, 1 - \epsilon]} with \eqn{\epsilon} the machine precision. Far in the tails,
@@ -84,7 +87,8 @@
 #' by 0, 90, 180 or 270 degrees. Rotations by 90 and 270 degrees turn positive into negative
 #' dependence, which the Clayton and Gumbel copulas cannot model otherwise; a rotation by 180
 #' degrees gives the survival copula, which moves the stronger tail dependence to the other
-#' tail. For a base copula \eqn{C}, the rotated copulas are
+#' tail. Following the convention of Czado (2019), for a base copula \eqn{C} the rotated
+#' copulas are
 #' \itemize{
 #'   \item 90 degrees: \eqn{C_{90}(u, v) = v - C(1 - u, v)}
 #'   \item 180 degrees: \eqn{C_{180}(u, v) = u + v - 1 + C(1 - u, 1 - v)}
@@ -102,6 +106,30 @@
 #' }
 #'
 #' @seealso [dmvcopula()] for more than two margins.
+#'
+#' @references
+#' Nelsen, R. B. (2006) An Introduction to Copulas. 2nd edition. Springer, New York,
+#' doi:10.1007/0-387-28678-0.
+#'
+#' Joe, H. (2014) Dependence Modeling with Copulas. Chapman and Hall/CRC, Boca Raton,
+#' doi:10.1201/b17116.
+#'
+#' Genest, C. and \enc{Nešlehová}{Neslehova}, J. (2007) A primer on copulas for count data.
+#' ASTIN Bulletin, 37, 475-515, doi:10.2143/AST.37.2.2024077.
+#'
+#' Song, P. X.-K., Li, M. and Yuan, Y. (2009) Joint regression analysis of correlated data
+#' using Gaussian copulas. Biometrics, 65, 60-68, doi:10.1111/j.1541-0420.2008.01058.x.
+#'
+#' \enc{Stöber}{Stoeber}, J., Hong, H. G., Czado, C. and Ghosh, P. (2015) Comorbidity of chronic
+#' diseases in the elderly: Patterns identified by a copula design for mixed responses.
+#' Computational Statistics and Data Analysis, 88, 28-39, doi:10.1016/j.csda.2015.02.001.
+#'
+#' Aas, K., Czado, C., Frigessi, A. and Bakken, H. (2009) Pair-copula constructions of
+#' multiple dependence. Insurance: Mathematics and Economics, 44, 182-198,
+#' doi:10.1016/j.insmatheco.2007.02.001.
+#'
+#' Czado, C. (2019) Analyzing Dependent Data with Vine Copulas. Lecture Notes in Statistics.
+#' Springer, Cham, doi:10.1007/978-3-030-13785-4.
 #'
 #' @export
 #'
@@ -197,6 +225,10 @@ dcopula <- function(d1, d2, p1, p2, copula = cgaussian(0), log = FALSE, discrete
 #'
 #' @seealso [dcopula()]
 #'
+#' @references
+#' Genest, C. and \enc{Nešlehová}{Neslehova}, J. (2007) A primer on copulas for count data.
+#' ASTIN Bulletin, 37, 475-515, doi:10.2143/AST.37.2.2024077.
+#'
 #' @export
 #'
 #' @examples
@@ -247,6 +279,13 @@ ddcopula <- function(d1, d2, p1, p2, Copula, log = FALSE) {
 #' @seealso [cclayton()], [cgumbel()], [cfrank()], [dcopula()]
 #'
 #' @importFrom RTMB qnorm
+#'
+#' @references
+#' Song, P. X.-K. (2000) Multivariate dispersion models generated from Gaussian copula.
+#' Scandinavian Journal of Statistics, 27, 305-320, doi:10.1111/1467-9469.00191.
+#'
+#' Joe, H. (2014) Dependence Modeling with Copulas. Chapman and Hall/CRC, Boca Raton,
+#' doi:10.1201/b17116.
 #'
 #' @export
 #'
@@ -306,6 +345,14 @@ cgaussian <- function(rho = 0, rotation = 0) {
 #' log density \code{logc}, the distribution function \code{C} and the h-functions \code{h1}
 #' and \code{h2}, each a function of \code{(u, v)}. \code{Cclayton()} returns the distribution
 #' function.
+#'
+#' @references
+#' Clayton, D. G. (1978) A model for association in bivariate life tables and its application
+#' in epidemiological studies of familial tendency in chronic disease incidence. Biometrika,
+#' 65, 141-151, doi:10.1093/biomet/65.1.141.
+#'
+#' Nelsen, R. B. (2006) An Introduction to Copulas. 2nd edition. Springer, New York,
+#' doi:10.1007/0-387-28678-0.
 #'
 #' @export
 #'
@@ -384,6 +431,16 @@ Cclayton <- function(theta) {
 #' log density \code{logc}, the distribution function \code{C} and the h-functions \code{h1}
 #' and \code{h2}, each a function of \code{(u, v)}. \code{Cgumbel()} returns the distribution
 #' function.
+#'
+#' @references
+#' Gumbel, E. J. (1960) Bivariate exponential distributions. Journal of the American
+#' Statistical Association, 55, 698-707, doi:10.1080/01621459.1960.10483368.
+#'
+#' Hougaard, P. (1986) A class of multivariate failure time distributions. Biometrika, 73,
+#' 671-678, doi:10.1093/biomet/73.3.671.
+#'
+#' Nelsen, R. B. (2006) An Introduction to Copulas. 2nd edition. Springer, New York,
+#' doi:10.1007/0-387-28678-0.
 #'
 #' @export
 #'
@@ -466,6 +523,16 @@ Cgumbel <- function(theta) {
 #' and \code{h2}, each a function of \code{(u, v)}. \code{Cfrank()} returns the distribution
 #' function.
 #'
+#' @references
+#' Frank, M. J. (1979) On the simultaneous associativity of F(x, y) and x + y - F(x, y).
+#' Aequationes Mathematicae, 19, 194-226, doi:10.1007/BF02189866.
+#'
+#' Genest, C. (1987) Frank's family of bivariate distributions. Biometrika, 74, 549-555,
+#' doi:10.1093/biomet/74.3.549.
+#'
+#' Nelsen, R. B. (2006) An Introduction to Copulas. 2nd edition. Springer, New York,
+#' doi:10.1007/0-387-28678-0.
+#'
 #' @export
 #'
 #' @examples
@@ -541,6 +608,10 @@ Cfrank <- function(theta) {
 #'
 #' @seealso [dcopula()], [ddcopula()]
 #'
+#' @references
+#' Song, P. X.-K. (2000) Multivariate dispersion models generated from Gaussian copula.
+#' Scandinavian Journal of Statistics, 27, 305-320, doi:10.1111/1467-9469.00191.
+#'
 #' @export
 #'
 #' @examples
@@ -594,6 +665,10 @@ dmvcopula <- function(D, P, copula = cmvgauss(diag(ncol(D))), log = FALSE) {
 #'
 #' @return A copula object of class \code{mvcopula} for \code{\link{dmvcopula}}: a list with the
 #'   log copula density \code{logc}, a function of a matrix \code{U} with one column per margin.
+#'
+#' @references
+#' Song, P. X.-K. (2000) Multivariate dispersion models generated from Gaussian copula.
+#' Scandinavian Journal of Statistics, 27, 305-320, doi:10.1111/1467-9469.00191.
 #'
 #' @export
 #'
@@ -664,6 +739,13 @@ cmvgauss <- function(R) {
 #'
 #' @return A copula object of class \code{mvcopula} for \code{\link{dmvcopula}}: a list with the
 #'   log copula density \code{logc}, a function of a matrix \code{U} with one column per margin.
+#'
+#' @references
+#' Song, P. X.-K. (2000) Multivariate dispersion models generated from Gaussian copula.
+#' Scandinavian Journal of Statistics, 27, 305-320, doi:10.1111/1467-9469.00191.
+#'
+#' Rue, H. and Held, L. (2005) Gaussian Markov Random Fields: Theory and Applications.
+#' Chapman and Hall/CRC, Boca Raton, doi:10.1201/9780203492024.
 #'
 #' @export
 #' @import RTMB

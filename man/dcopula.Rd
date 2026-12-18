@@ -59,6 +59,9 @@ so that \eqn{f(x, y) = P(X = x, Y = y)}.
 }
 In the discrete cases, \eqn{v - v^- = f_2(y)} and \eqn{u - u^- = f_1(x)}, so \code{d1}
 and \code{d2} also give the lower ends of the cells.
+See Nelsen (2006) and Joe (2014) for copulas in general, Genest and \enc{Nešlehová}{Neslehova}
+(2007) for discrete margins, Song et al. (2009) and \enc{Stöber}{Stoeber} et al. (2015) for
+mixed margins, and Aas et al. (2009) for h-functions.
 
 For numerical stability, all arguments of the copula are kept within
 \eqn{[\epsilon, 1 - \epsilon]} with \eqn{\epsilon} the machine precision. Far in the tails,
@@ -100,7 +103,8 @@ Every constructor has an argument \code{rotation}, which rotates the copula coun
 by 0, 90, 180 or 270 degrees. Rotations by 90 and 270 degrees turn positive into negative
 dependence, which the Clayton and Gumbel copulas cannot model otherwise; a rotation by 180
 degrees gives the survival copula, which moves the stronger tail dependence to the other
-tail. For a base copula \eqn{C}, the rotated copulas are
+tail. Following the convention of Czado (2019), for a base copula \eqn{C} the rotated
+copulas are
 \itemize{
 \item 90 degrees: \eqn{C_{90}(u, v) = v - C(1 - u, v)}
 \item 180 degrees: \eqn{C_{180}(u, v) = u + v - 1 + C(1 - u, 1 - v)}
@@ -143,6 +147,30 @@ dcopula(d1, d2, p1, p2, copula = cfrank(4), discrete = TRUE, log = TRUE)
 cop <- cgumbel(1.5, rotation = 90)
 cop
 dcopula(d1, d2, p1, p2, copula = cop, discrete = TRUE, log = TRUE)
+}
+\references{
+Nelsen, R. B. (2006) An Introduction to Copulas. 2nd edition. Springer, New York,
+doi:10.1007/0-387-28678-0.
+
+Joe, H. (2014) Dependence Modeling with Copulas. Chapman and Hall/CRC, Boca Raton,
+doi:10.1201/b17116.
+
+Genest, C. and \enc{Nešlehová}{Neslehova}, J. (2007) A primer on copulas for count data.
+ASTIN Bulletin, 37, 475-515, doi:10.2143/AST.37.2.2024077.
+
+Song, P. X.-K., Li, M. and Yuan, Y. (2009) Joint regression analysis of correlated data
+using Gaussian copulas. Biometrics, 65, 60-68, doi:10.1111/j.1541-0420.2008.01058.x.
+
+\enc{Stöber}{Stoeber}, J., Hong, H. G., Czado, C. and Ghosh, P. (2015) Comorbidity of chronic
+diseases in the elderly: Patterns identified by a copula design for mixed responses.
+Computational Statistics and Data Analysis, 88, 28-39, doi:10.1016/j.csda.2015.02.001.
+
+Aas, K., Czado, C., Frigessi, A. and Bakken, H. (2009) Pair-copula constructions of
+multiple dependence. Insurance: Mathematics and Economics, 44, 182-198,
+doi:10.1016/j.insmatheco.2007.02.001.
+
+Czado, C. (2019) Analyzing Dependent Data with Vine Copulas. Lecture Notes in Statistics.
+Springer, Cham, doi:10.1007/978-3-030-13785-4.
 }
 \seealso{
 \code{\link[=dmvcopula]{dmvcopula()}} for more than two margins.
