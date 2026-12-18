@@ -96,10 +96,12 @@ for automatic differentiation (AD) to work.
 
 A copula object (class `bicopula`) is a list with the copula's pieces,
 each a function of `(u, v)`: the log density `logc`, the distribution
-function `C` and the h-functions `h1` and `h2`. A piece that is not
-available is `NULL`, and `dcopula()` stops if a case needs it. Printing
-a copula object shows its parameters and which margins it can combine.
-Available constructors:
+function `C` and the h-functions `h1` and `h2`. All pieces take their
+arguments in the order `(u, v)`, so `h1(u, v)` returns \\h_1(v \mid u)\\
+and `h2(u, v)` returns \\h_2(u \mid v)\\. A piece that is not available
+is `NULL`, and `dcopula()` stops if a case needs it. Printing a copula
+object shows its parameters and which margins it can combine. Available
+constructors:
 
 - [`cgaussian`](https://janolefi.github.io/RTMBdist/reference/cgaussian.md)`(rho)`:
   Gaussian copula (no distribution function yet, so not for two discrete
