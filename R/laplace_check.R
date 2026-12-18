@@ -110,7 +110,7 @@ laplace_check <- function(obj, nSamples = 1000) {
 
   lZ_is <- logsumexp(logw) - log(nSamples)       # unbiased log marginal likelihood
   w     <- exp(logw - max(logw))
-  ess   <- sum(w)^2 / sum(w^2)                     # Kish effective sample size
+  ess   <- sum(w)^2 / sum(w^2)                   # Kish effective sample size
 
   structure(
     list(
