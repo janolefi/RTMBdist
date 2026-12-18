@@ -367,66 +367,80 @@ export(rztpois)
 export(spgweibull)
 export(zero_inflate)
 import(RTMB)
-importFrom(Matrix,Cholesky)
-importFrom(Matrix,Matrix)
-importFrom(Matrix,solve)
-importFrom(RTMB,ADoverload)
-importFrom(RTMB,besselI)
-importFrom(RTMB,dbeta)
-importFrom(RTMB,dbinom)
-importFrom(RTMB,dgamma)
-importFrom(RTMB,dlnorm)
-importFrom(RTMB,dlogis)
-importFrom(RTMB,dnbinom)
-importFrom(RTMB,dnorm)
-importFrom(RTMB,dpois)
-importFrom(RTMB,dt)
-importFrom(RTMB,dweibull)
-importFrom(RTMB,logspace_add)
-importFrom(RTMB,logspace_sub)
-importFrom(RTMB,pbeta)
-importFrom(RTMB,pbinom)
-importFrom(RTMB,pgamma)
-importFrom(RTMB,plogis)
-importFrom(RTMB,pnorm)
-importFrom(RTMB,ppois)
-importFrom(RTMB,pweibull)
-importFrom(RTMB,qbeta)
-importFrom(RTMB,qgamma)
-importFrom(RTMB,qnorm)
-importFrom(RTMB,sdreport)
-importFrom(circular,pvonmises)
-importFrom(circular,rvonmises)
-importFrom(methods,setGeneric)
-importFrom(methods,setMethod)
-importFrom(methods,signature)
+importFrom(Matrix,
+  Cholesky,
+  Matrix,
+  solve
+)
+importFrom(RTMB,
+  ADoverload,
+  besselI,
+  dbeta,
+  dbinom,
+  dgamma,
+  dlnorm,
+  dlogis,
+  dnbinom,
+  dnorm,
+  dpois,
+  dt,
+  dweibull,
+  logspace_add,
+  logspace_sub,
+  pbeta,
+  pbinom,
+  pgamma,
+  plogis,
+  pnorm,
+  ppois,
+  pweibull,
+  qbeta,
+  qgamma,
+  qnorm,
+  sdreport
+)
+importFrom(circular,
+  pvonmises,
+  rvonmises
+)
+importFrom(methods,
+  setGeneric,
+  setMethod,
+  signature
+)
 importFrom(movMF,rmovMF)
-importFrom(sn,psn)
-importFrom(sn,pst)
-importFrom(sn,qsn)
-importFrom(sn,qst)
-importFrom(statmod,qinvgauss)
-importFrom(statmod,rinvgauss)
-importFrom(stats,dgeom)
-importFrom(stats,optimHess)
-importFrom(stats,pgeom)
-importFrom(stats,pt)
-importFrom(stats,qbinom)
-importFrom(stats,qnbinom)
-importFrom(stats,qpois)
-importFrom(stats,qt)
-importFrom(stats,rbeta)
-importFrom(stats,rbinom)
-importFrom(stats,rchisq)
-importFrom(stats,rexp)
-importFrom(stats,rgamma)
-importFrom(stats,rlnorm)
-importFrom(stats,rlogis)
-importFrom(stats,rmultinom)
-importFrom(stats,rnbinom)
-importFrom(stats,rnorm)
-importFrom(stats,rpois)
-importFrom(stats,rt)
-importFrom(stats,runif)
-importFrom(stats,rweibull)
-importFrom(stats,sd)
+importFrom(sn,
+  psn,
+  pst,
+  qsn,
+  qst
+)
+importFrom(statmod,
+  qinvgauss,
+  rinvgauss
+)
+importFrom(stats,
+  dgeom,
+  optimHess,
+  pgeom,
+  pt,
+  qbinom,
+  qnbinom,
+  qpois,
+  qt,
+  rbeta,
+  rbinom,
+  rchisq,
+  rexp,
+  rgamma,
+  rlnorm,
+  rlogis,
+  rmultinom,
+  rnbinom,
+  rnorm,
+  rpois,
+  rt,
+  runif,
+  rweibull,
+  sd
+)

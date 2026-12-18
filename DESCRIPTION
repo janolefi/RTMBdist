@@ -1,7 +1,7 @@
 Package: RTMBdist
 Type: Package
 Title: Distributions Compatible with Automatic Differentiation by 'RTMB'
-Version: 1.2.1
+Version: 1.3
 Authors@R: c(
     person(given = "Jan-Ole", family = "Fischer", 
           email = "jan-ole.fischer@mailbox.org",
@@ -23,7 +23,6 @@ Depends:
     R (>= 3.5.0),
     RTMB (>= 2.0)
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.3
 Suggests: 
     knitr,
     rmarkdown,
@@ -39,3 +38,4 @@ Suggests:
 Config/testthat/edition: 3
 URL: https://janolefi.github.io/RTMBdist/
 VignetteBuilder: knitr
+Config/roxygen2/version: 8.1.1
