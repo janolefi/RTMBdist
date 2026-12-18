@@ -87,8 +87,8 @@ pbvnorm <- function(x, y, rho = 0) {
   # Both are computed and blended with a switch recorded on the tape, so rho may cross 0.925.
 
   # Phi(+-40) is 0 or 1 in double precision, so this changes nothing but handles infinite arguments
-  x <- pmax.ad(pmin.ad(x, 40), -40)
-  y <- pmax.ad(pmin.ad(y, 40), -40)
+  x <- clamp(x, -40, 40)
+  y <- clamp(y, -40, 40)
   gx <- gauss_legendre_20$x # nodes on (-1, 1)
   gw <- gauss_legendre_20$w # weights
   xy <- x * y
@@ -228,11 +228,11 @@ pbvt <- function(x, y, rho = 0, df) {
   one_value <- function(x, y, rho, df) {
     integrand <- function(t, k) {
       # log(s) is clamped to +-300, so that s and 40 / s stay finite
-      s <- exp(pmax.ad(pmin.ad(t / k, 300), -300))
+      s <- exp(clamp(t / k, -300, 300))
       # x and y are clamped to +-40 / s before scaling (pbvnorm() clamps to +-40 anyway), so an
       # infinite x or y never multiplies the derivative of s
-      xs <- pmax.ad(pmin.ad(x, 40 / s), -40 / s) * s
-      ys <- pmax.ad(pmin.ad(y, 40 / s), -40 / s) * s
+      xs <- clamp(x, -40 / s, 40 / s) * s
+      ys <- clamp(y, -40 / s, 40 / s) * s
       pbvnorm(xs, ys, rho) * exp(log_density_scale(t, df, k))
     }
     k_left <- pmin.ad(df, sqrt(df))

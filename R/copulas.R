@@ -184,7 +184,7 @@ dcopula <- function(d1, d2, p1, p2, copula = cgaussian(0), log = FALSE, discrete
 
   # keep the copula arguments inside the unit interval
   eps <- .Machine$double.eps
-  clip <- function(p) pmin.ad(pmax.ad(p, eps), 1 - eps)
+  clip <- function(p) clamp(p, eps, 1 - eps)
   u <- clip(p1)
   v <- clip(p2)
 
@@ -884,7 +884,7 @@ dmvcopula <- function(D, P, copula = cmvgauss(diag(ncol(D))), log = FALSE) {
 
   # ensure numeric stability of uniforms
   eps <- .Machine$double.eps
-  P <- apply(P, 2, function(p) pmin.ad(pmax.ad(p, eps), 1 - eps))
+  P <- apply(P, 2, function(p) clamp(p, eps, 1 - eps))
 
   # evaluate log copula density; a bare function is taken as the log copula density
   logc <- if (is.function(copula)) copula else copula$logc

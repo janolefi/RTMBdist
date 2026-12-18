@@ -80,7 +80,7 @@ dgenbeta <- function(x, mu, sigma, nu = 1, tau = 1, log = FALSE) {
 
   # x is kept strictly inside (0, 1), where the logs are finite, and the density is
   # set to zero outside by the indicator
-  xc <- pmin.ad(pmax.ad(x, .Machine$double.xmin), 1 - .Machine$double.neg.eps)
+  xc <- clamp(x, .Machine$double.xmin, 1 - .Machine$double.neg.eps)
   inside <- greater(x, 0) * smaller(x, 1)
 
   lx <- tau * log(xc)      # log(x^tau)
@@ -105,7 +105,7 @@ pgenbeta <- function(q, mu, sigma, nu = 1, tau = 1, lower.tail = TRUE, log.p = F
   shape1 <- mu * (1 / (sigma * sigma) - 1)
   shape2 <- (1 - mu) * (1 / (sigma * sigma) - 1)
 
-  lx <- tau * log(pmin.ad(pmax.ad(q, 0), 1))
+  lx <- tau * log(clamp(q, 0, 1))
   logit_z <- lx - log(-expm1(lx)) - log(nu) # logit of the beta variable Z
 
   # the upper tail as P(1 - Z < 1 - z) rather than 1 - p, which keeps it accurate

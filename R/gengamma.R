@@ -117,7 +117,7 @@ pgengamma <- function(q, mu = 1, sigma = 0.5, nu = 1, lower.tail = TRUE, log.p =
   }
 
   # p <- p * greater(p, 0)
-  p <- pmin.ad(pmax.ad(p,0),1)
+  p <- clamp(p, 0, 1)
 
   if(!lower.tail) p <- 1 - p
   if(log.p) p <- log(p)

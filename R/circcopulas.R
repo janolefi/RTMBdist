@@ -184,7 +184,7 @@ cfold <- function(copula) {
   # angles at the mean direction fold onto 1, where linear copulas are
   # unbounded, so the folded value is kept inside the unit interval
   eps <- .Machine$double.eps
-  fold <- function(u) pmin.ad(pmax.ad(1 - abs(2 * u - 1), eps), 1 - eps)
+  fold <- function(u) clamp(1 - abs(2 * u - 1), eps, 1 - eps)
   # 1 in the left rectangle u < 1/2, -1 in the right one (during taping sign(0) is 1)
   side <- function(u) sign(1 - 2 * u)
   # a folded piece exists only if the base piece does

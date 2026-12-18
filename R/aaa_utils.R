@@ -159,6 +159,9 @@ pmax.ad <- function(x, y) {
   pmax(x, y)
 }
 
+# x limited to [lower, upper], also for AD variables (at a tie the derivative is passed to x)
+clamp <- function(x, lower, upper) pmin.ad(pmax.ad(x, lower), upper)
+
 ## AD-indicator constructors
 # 1 if x == 0, 0 otherwise
 iszero <- function(x) {
