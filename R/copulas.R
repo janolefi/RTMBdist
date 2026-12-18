@@ -70,8 +70,7 @@
 #' and which margins it can combine. Available constructors:
 #' \itemize{
 #'   \item \code{\link{cgaussian}(rho)}: Gaussian copula
-#'   \item \code{\link{cstudent}(rho, df)}: t copula (no distribution function yet, so not
-#'   for two discrete margins)
+#'   \item \code{\link{cstudent}(rho, df)}: t copula (slow with two discrete margins)
 #'   \item \code{\link{cclayton}(theta)}: Clayton copula
 #'   \item \code{\link{cgumbel}(theta)}: Gumbel copula
 #'   \item \code{\link{cfrank}(theta)}: Frank copula
@@ -382,9 +381,11 @@ cgaussian <- function(rho = 0, rotation = 0) {
 #' can be estimated: the quantiles \eqn{x} and \eqn{y} are computed by \code{\link{qt.ad}}, which
 #' has exact derivatives in \eqn{\nu}.
 #'
-#' Its distribution function, the bivariate t distribution function, is not available yet,
-#' so the t copula cannot be used with two discrete margins. It can be used with two
-#' continuous margins or with one continuous and one discrete margin.
+#' Its distribution function is the bivariate t distribution function,
+#' \eqn{C(u, v) = T_2(x, y; \rho, \nu)}, computed by \code{\link{pbvt}}, so the t copula can
+#' combine any continuous and discrete margins. With two discrete margins, each observation
+#' needs four values of \eqn{T_2}, each an adaptive integral, so fits are much slower than with
+#' one discrete margin (a gradient costs about 1 ms per observation).
 #' Negative dependence needs no rotation (use \eqn{\rho < 0}), but \code{rotation} is accepted
 #' as for the other families.
 #'
@@ -392,11 +393,11 @@ cgaussian <- function(rho = 0, rotation = 0) {
 #' @param df Degrees of freedom (\eqn{\nu > 0}).
 #' @param rotation Rotation of the copula in degrees: 0, 90, 180 or 270, see \code{\link{dcopula}}.
 #'
-#' @return A copula object of class \code{bicopula}: a list with the log density \code{logc}
-#' and the h-functions \code{h1} and \code{h2}, each a function of \code{(u, v)}, and
-#' \code{C = NULL}.
+#' @return A copula object of class \code{bicopula}: a list with the log density \code{logc},
+#' the distribution function \code{C} and the h-functions \code{h1} and \code{h2}, each a
+#' function of \code{(u, v)}.
 #'
-#' @seealso [cgaussian()], [dcopula()]
+#' @seealso [pbvt()], [cgaussian()], [dcopula()]
 #'
 #' @references
 #' Demarta, S. and McNeil, A. J. (2005) The t copula and related copulas.
@@ -436,6 +437,7 @@ cstudent <- function(rho = 0, df, rotation = 0) {
         (df + 2) / 2 * log1p((x * x - 2 * rho * x * y + y * y) / (df * r2)) +
         (df + 1) / 2 * (log1p(x * x / df) + log1p(y * y / df))
     },
+    C = function(u, v) pbvt(qt(u, df), qt(v, df), rho, df), # the bivariate t distribution function
     h1 = h1,
     h2 = function(u, v) h1(v, u)) # the copula is exchangeable, so h2 is h1 with u and v swapped
   rotate_bicopula(cop, rotation)

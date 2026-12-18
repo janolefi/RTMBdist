@@ -228,7 +228,6 @@ test_that("the t copula h-functions integrate its density, in every rotation", {
       expect_equal(cop$h1(uu[i], vv[i]), int, tolerance = 1e-7)
     }
     expect_equal(cop$h2(uu, vv), cop$h1(vv, uu))
-    expect_null(cop$C)
     # h1 is the derivative of C in u, so the density is the derivative of h1 in v
     e <- 1e-5
     for (r in c(0, 90, 180, 270)) {
@@ -248,7 +247,7 @@ test_that("the t copula approaches the Gaussian copula for large df, and has the
   expect_equal(2 * cstudent(rho, df)$h1(1e-14, 1e-14), lambda, tolerance = 1e-6)
 })
 
-test_that("the t copula works with one discrete margin, but not with two", {
+test_that("the t copula works with one discrete margin", {
   y <- 0:60
   cop <- cstudent(0.6, 3)
   for (x in c(-1.5, 0.2, 1.9)) {
@@ -256,7 +255,6 @@ test_that("the t copula works with one discrete margin, but not with two", {
     p <- dcopula(dx, dpois(y, 4), px, ppois(y, 4), cop, discrete = c(FALSE, TRUE))
     expect_equal(sum(p), dnorm(x), tolerance = 1e-10)
   }
-  expect_error(dcopula(0.1, 0.2, 0.3, 0.4, cop, discrete = TRUE), "distribution function")
 })
 
 test_that("the t copula has correct AD gradients in rho, df and the margins, also at the edges", {
@@ -276,5 +274,5 @@ test_that("the t copula has correct AD gradients in rho, df and the margins, als
 
 test_that("the t copula prints its parameters", {
   expect_output(print(cstudent(0.5, 4)), "t copula, rho = 0.5, df = 4")
-  expect_output(print(cstudent(0.5, 4)), "Margins: continuous, or one discrete")
+  expect_output(print(cstudent(0.5, 4)), "any combination of continuous and discrete")
 })

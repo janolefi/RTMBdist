@@ -14,7 +14,9 @@
 
 - New `pbvnorm(x, y, rho)`, the distribution function of the standard bivariate normal distribution, following Genz (2004), accurate to about 1e-15 and differentiable in all three arguments, also when `rho` is estimated. It gives the Gaussian copula `cgaussian()` its distribution function, so the Gaussian copula can now also join two discrete margins, e.g. two counts.
 
-- New t copula `cstudent(rho, df)` for `dcopula()`, with symmetric tail dependence. Both the correlation and the degrees of freedom can be estimated, as its quantiles are computed by the new `qt.ad()`. Like the Gaussian copula, it can join two continuous margins or one continuous and one discrete margin, but not yet two discrete margins.
+- New t copula `cstudent(rho, df)` for `dcopula()`, with symmetric tail dependence. Both the correlation and the degrees of freedom can be estimated, as its quantiles are computed by the new `qt.ad()`. It can join any combination of continuous and discrete margins; with two discrete margins its distribution function is needed, which is much slower (about 1 ms per observation for a gradient).
+
+- New `pbvt(x, y, rho, df)`, the distribution function of the standard bivariate t distribution, also for non-integer degrees of freedom and differentiable in all four arguments. It integrates `pbvnorm()` over the chi-distributed scale with RTMB's differentiable `integrate()`, vectorised by RTMB's `Vectorize()`, and agrees with the exact algorithm for integer degrees of freedom to about 1e-14.
 
 - `ddcopula()` and the copula distribution functions `Cclayton()`, `Cgumbel()` and `Cfrank()` are deprecated and give a warning; use `dcopula(..., discrete = TRUE)` with the copula objects instead. Unlike `ddcopula()`, `dcopula()` takes log probability mass functions when `log = TRUE`, as it does for densities. The documentation of `ddcopula()` said so too, but its code needed raw probability mass functions; the deprecated function keeps that behaviour.
 

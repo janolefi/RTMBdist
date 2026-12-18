@@ -143,6 +143,99 @@ pbvnorm <- function(x, y, rho = 0) {
   lo * low + (1 - lo) * highp
 }
 
+#' Bivariate t distribution function
+#'
+#' Distribution function of the standard bivariate t distribution with correlation \code{rho}
+#' and \code{df} degrees of freedom, \eqn{T_2(x, y; \rho, \nu) = P(X \le x, Y \le y)}, which
+#' allows for automatic differentiation with \code{RTMB} with respect to all four arguments,
+#' also for non-integer degrees of freedom.
+#'
+#' A bivariate t vector is a bivariate normal vector divided by an independent scale
+#' \eqn{S = \sqrt{W / \nu}} with \eqn{W \sim \chi^2_\nu}. Conditioning on \eqn{S} gives
+#' \deqn{
+#' T_2(x, y; \rho, \nu) = \int_0^\infty \Phi_2(x s, y s; \rho)\, f_S(s)\, ds, \qquad
+#' f_S(s) = \frac{2 (\nu/2)^{\nu/2}}{\Gamma(\nu/2)}\, s^{\nu - 1} e^{-\nu s^2 / 2},
+#' }
+#' where \eqn{\Phi_2} is the bivariate normal distribution function, computed by
+#' \code{\link{pbvnorm}}. For large \eqn{\nu}, \eqn{f_S} is a narrow peak at \eqn{s = 1} of
+#' width about \eqn{1/\sqrt{2\nu}}, so the integral is taken over \eqn{t = \sqrt{\nu} \log s},
+#' whose density has about the same width for every \eqn{\nu}:
+#' \deqn{
+#' \log f(t) = \log 2 - \tfrac{1}{2}\log \nu + B(\nu/2) - \tfrac{\nu}{2}\left(e^{z} - 1 - z\right),
+#' \qquad z = 2t/\sqrt{\nu},
+#' }
+#' with \eqn{B(a) = a \log a - a - \log\Gamma(a)}, which is computed by Stirling's series for
+#' \eqn{a > 15}, where the direct formula would lose digits to cancellation.
+#'
+#' The integral is computed by RTMB's \code{integrate()}, which integrates adaptively and can be
+#' differentiated, to an absolute accuracy of \eqn{10^{-13}}, and RTMB's \code{Vectorize()}
+#' tapes it once and replays it for every element. The result agrees with the exact algorithm of
+#' Genz (2004) for integer degrees of freedom (as in \code{mvtnorm}) to about \eqn{10^{-14}}, and
+#' approaches \code{pbvnorm} as \eqn{\nu \to \infty}.
+#'
+#' Each value needs an adaptive integral, so \code{pbvt} is much slower than \code{pbvnorm}: a
+#' gradient costs about 1 ms per value.
+#'
+#' @param x,y vectors of quantiles (recycled to a common length).
+#' @param rho correlation, \eqn{-1 < \rho < 1}.
+#' @param df degrees of freedom, \eqn{\nu > 0}.
+#'
+#' @return \eqn{P(X \le x, Y \le y)} for a standard bivariate t vector \eqn{(X, Y)} with
+#'   correlation \code{rho} and \code{df} degrees of freedom.
+#'
+#' @seealso [pbvnorm()], [cstudent()], whose distribution function it is.
+#'
+#' @references
+#' Genz, A. (2004) Numerical computation of rectangular bivariate and trivariate normal and t
+#' probabilities. Statistics and Computing, 14, 251-260, doi:10.1023/B:STCO.0000035304.20635.31.
+#'
+#' @export
+#'
+#' @examples
+#' pbvt(0.5, -1, 0.3, df = 4)
+#' pbvt(0, 0, 0.5, df = 2.5) # 1/4 + asin(0.5) / (2 pi) = 1/3, as for the normal
+#'
+#' # derivative with respect to the degrees of freedom
+#' F <- RTMB::MakeTape(function(df) pbvt(0.5, -1, 0.3, df), 4)
+#' F$jacobian(4)
+pbvt <- function(x, y, rho = 0, df) {
+  if (!ad_context()) {
+    if (any(abs(rho) >= 1)) stop("rho must be strictly between -1 and 1.")
+    if (any(df <= 0)) stop("df must be positive.")
+  }
+  # one value: integrate the bivariate normal distribution function over t = sqrt(df) log(s)
+  one_value <- function(x, y, rho, df) {
+    integrand <- function(t) {
+      # the density of t is exactly 0 in double precision beyond log(s) = +-300; clamping there keeps
+      # s and the density finite for the huge t that integrate() uses for the infinite range
+      t <- sqrt(df) * pmax.ad(pmin.ad(t / sqrt(df), 300), -300)
+      s <- exp(t / sqrt(df))
+      pbvnorm(x * s, y * s, rho) * exp(log_density_scale(t, df))
+    }
+    # the absolute error is what matters for a distribution function (rel.tol = 0 switches the
+    # relative one off); stop.on.error = FALSE returns the best value instead of stopping a fit
+    RTMB::integrate(integrand, -Inf, Inf, rel.tol = 0, abs.tol = 1e-13, stop.on.error = FALSE)$value
+  }
+  # RTMB's Vectorize() tapes one_value() once and replays it for every element; integrate() already
+  # tapes the integrand itself, so pbvnorm() needs no tape of its own
+  RTMB::Vectorize(one_value)(x, y, rho, df)
+}
+
+# Log density of t = sqrt(df) log(S), S = sqrt(W / df), W ~ chi^2_df, written without cancellation:
+#   log f(t) = log 2 - log(df) / 2 + B(a) - a (expm1(z) - z),  a = df / 2,  z = 2 t / sqrt(df),
+# where B(a) = a log a - a - lgamma(a) = log(a) / 2 - log(2 pi) / 2 - stirlerr(a)
+log_density_scale <- function(t, df) {
+  a <- df / 2
+  z <- 2 * t / sqrt(df)
+  ia <- 1 / a
+  ia2 <- ia * ia
+  # Stirling series of lgamma(a) - (a - 1/2) log a + a - log(2 pi) / 2, accurate to 1e-16 for a > 15
+  stirlerr <- ia / 12 * (1 - ia2 / 30 * (1 - ia2 * 2 / 7 * (1 - ia2 * 3 / 4 * (1 - ia2 * 77 / 99))))
+  big <- greater(a, 15) # 1 if a > 15, where a log a - a - lgamma(a) would cancel
+  B <- big * (log(a) / 2 - log(2 * pi) / 2 - stirlerr) + (1 - big) * (a * log(a) - a - lgamma(a))
+  log(2) - log(df) / 2 + B - a * (expm1(z) - z)
+}
+
 # Gauss-Legendre nodes and weights on (-1, 1) by the Golub-Welsch method: the nodes are the
 # eigenvalues of a tridiagonal matrix, the weights come from the first row of its eigenvectors
 gauss_legendre <- function(n) {

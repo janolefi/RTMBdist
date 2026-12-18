@@ -84,8 +84,7 @@ h-functions \code{h1} and \code{h2}. All pieces take their arguments in the orde
 and which margins it can combine. Available constructors:
 \itemize{
 \item \code{\link{cgaussian}(rho)}: Gaussian copula
-\item \code{\link{cstudent}(rho, df)}: t copula (no distribution function yet, so not
-for two discrete margins)
+\item \code{\link{cstudent}(rho, df)}: t copula (slow with two discrete margins)
 \item \code{\link{cclayton}(theta)}: Clayton copula
 \item \code{\link{cgumbel}(theta)}: Gumbel copula
 \item \code{\link{cfrank}(theta)}: Frank copula

@@ -61,3 +61,50 @@ test_that("the Gaussian copula has a distribution function and works with two di
   }
   expect_output(print(cgaussian(0.5)), "any combination of continuous and discrete")
 })
+
+# bivariate t ---------------------------------------------------------------------------------
+
+test_that("pbvt agrees with mvtnorm for integer df", {
+  skip_if_not_installed("mvtnorm")
+  q <- c(-6, -1.3, 0, 0.7, 4)
+  g <- expand.grid(x = q, y = q)
+  for (df in c(1, 3, 30)) for (r in c(-0.95, -0.3, 0.5, 0.99)) {
+    ref <- mapply(function(x, y) mvtnorm::pmvt(upper = c(x, y), corr = matrix(c(1, r, r, 1), 2), df = df,
+                                                algorithm = mvtnorm::TVPACK(1e-15))[1], g$x, g$y)
+    expect_lt(max(abs(pbvt(g$x, g$y, r, df) - ref)), 1e-13)
+  }
+})
+
+test_that("pbvt has the right margins and special values, also for non-integer df", {
+  for (df in c(0.7, 2.5, 12.3)) for (r in c(-0.9, 0.4, 0.97)) {
+    expect_equal(pbvt(c(-2, 0.3, 5), Inf, r, df), stats::pt(c(-2, 0.3, 5), df), tolerance = 1e-12)
+    expect_equal(pbvt(0, 0, r, df), 1 / 4 + asin(r) / (2 * pi), tolerance = 1e-12) # as for every elliptical law
+  }
+  expect_equal(pbvt(c(-1, 0.4), c(0.5, 2), 0.6, 1e6), pbvnorm(c(-1, 0.4), c(0.5, 2), 0.6), tolerance = 1e-6)
+  expect_error(pbvt(0, 0, 0.5, -1), "df")
+})
+
+test_that("pbvt has correct AD derivatives in all arguments", {
+  x <- c(0.5, -2, 1.3); y <- c(-1, -2, 3); r <- 0.3; df <- 2.5
+  F <- RTMB::MakeTape(function(p) pbvt(p[1:3], p[4:6], p[7], p[8]), c(x, y, r, df))
+  J <- F$jacobian(c(x, y, r, df))
+  # dT2/dx = t_df(x) T_{df+1}((y - rho x) / sqrt((df + x^2)(1 - rho^2) / (df + 1)))
+  expect_equal(diag(J[, 1:3]), stats::dt(x, df) * stats::pt((y - r * x) / sqrt((df + x * x) * (1 - r * r) / (df + 1)), df + 1), tolerance = 1e-8)
+  # dT2/drho = E[phi2(x S, y S; rho)] = (1 + Q / df)^(-df / 2) / (2 pi sqrt(1 - rho^2)), Q the quadratic form
+  Q <- (x * x - 2 * r * x * y + y * y) / (1 - r * r)
+  expect_equal(J[, 7], (1 + Q / df)^(-df / 2) / (2 * pi * sqrt(1 - r * r)), tolerance = 1e-8)
+  h <- 1e-5
+  expect_equal(J[, 8], (pbvt(x, y, r, df + h) - pbvt(x, y, r, df - h)) / (2 * h), tolerance = 1e-6)
+  # the tape gives the right values at other parameters
+  expect_equal(F(c(y, x, -0.8, 7)), pbvt(y, x, -0.8, 7), tolerance = 1e-12)
+})
+
+test_that("the t copula has a distribution function and works with two discrete margins", {
+  u <- c(0.05, 0.2, 0.5, 0.77, 0.95); v <- c(0.3, 0.9, 0.5, 0.1, 0.6)
+  for (r in c(0, 90, 180, 270)) check_pieces(cstudent(0.6, 2.5, r), u, v)
+  check_pieces(cstudent(-0.8, 0.8), u, v)
+  g <- expand.grid(y1 = 0:25, y2 = 0:30)
+  p <- dcopula(dpois(g$y1, 3), dpois(g$y2, 5), ppois(g$y1, 3), ppois(g$y2, 5), cstudent(0.7, 3), discrete = TRUE)
+  expect_equal(sum(p), 1, tolerance = 1e-8)
+  expect_equal(as.vector(tapply(p, g$y1, sum)), dpois(0:25, 3), tolerance = 1e-7)
+})

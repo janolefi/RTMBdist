@@ -14,9 +14,9 @@ cstudent(rho = 0, df, rotation = 0)
 \item{rotation}{Rotation of the copula in degrees: 0, 90, 180 or 270, see \code{\link{dcopula}}.}
 }
 \value{
-A copula object of class \code{bicopula}: a list with the log density \code{logc}
-and the h-functions \code{h1} and \code{h2}, each a function of \code{(u, v)}, and
-\code{C = NULL}.
+A copula object of class \code{bicopula}: a list with the log density \code{logc},
+the distribution function \code{C} and the h-functions \code{h1} and \code{h2}, each a
+function of \code{(u, v)}.
 }
 \description{
 Constructs the bivariate t copula as a copula object for \code{\link{dcopula}}.
@@ -43,9 +43,11 @@ Gaussian copula, which is the limit for \eqn{\nu \to \infty}. Both \eqn{\rho} an
 can be estimated: the quantiles \eqn{x} and \eqn{y} are computed by \code{\link{qt.ad}}, which
 has exact derivatives in \eqn{\nu}.
 
-Its distribution function, the bivariate t distribution function, is not available yet,
-so the t copula cannot be used with two discrete margins. It can be used with two
-continuous margins or with one continuous and one discrete margin.
+Its distribution function is the bivariate t distribution function,
+\eqn{C(u, v) = T_2(x, y; \rho, \nu)}, computed by \code{\link{pbvt}}, so the t copula can
+combine any continuous and discrete margins. With two discrete margins, each observation
+needs four values of \eqn{T_2}, each an adaptive integral, so fits are much slower than with
+one discrete margin (a gradient costs about 1 ms per observation).
 Negative dependence needs no rotation (use \eqn{\rho < 0}), but \code{rotation} is accepted
 as for the other families.
 }
@@ -68,5 +70,5 @@ Joe, H. (2014) Dependence Modeling with Copulas. Chapman and Hall/CRC, Boca Rato
 doi:10.1201/b17116.
 }
 \seealso{
-\code{\link[=cgaussian]{cgaussian()}}, \code{\link[=dcopula]{dcopula()}}
+\code{\link[=pbvt]{pbvt()}}, \code{\link[=cgaussian]{cgaussian()}}, \code{\link[=dcopula]{dcopula()}}
 }
