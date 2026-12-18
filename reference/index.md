@@ -66,6 +66,14 @@
   [`pcard()`](https://janolefi.github.io/RTMBdist/reference/card.md)
   [`rcard()`](https://janolefi.github.io/RTMBdist/reference/card.md) :
   Cardioid distribution
+- [`cbb1()`](https://janolefi.github.io/RTMBdist/reference/cbb1.md) :
+  BB1 copula constructor
+- [`cbb6()`](https://janolefi.github.io/RTMBdist/reference/cbb6.md) :
+  BB6 copula constructor
+- [`cbb7()`](https://janolefi.github.io/RTMBdist/reference/cbb7.md) :
+  BB7 copula constructor
+- [`cbb8()`](https://janolefi.github.io/RTMBdist/reference/cbb8.md) :
+  BB8 copula constructor
 - [`cclayton()`](https://janolefi.github.io/RTMBdist/reference/cclayton.md)
   [`Cclayton()`](https://janolefi.github.io/RTMBdist/reference/cclayton.md)
   : Clayton copula
@@ -82,6 +90,10 @@
 - [`cgumbel()`](https://janolefi.github.io/RTMBdist/reference/cgumbel.md)
   [`Cgumbel()`](https://janolefi.github.io/RTMBdist/reference/cgumbel.md)
   : Gumbel copula
+- [`cindep()`](https://janolefi.github.io/RTMBdist/reference/cindep.md)
+  : Independence copula
+- [`cjoe()`](https://janolefi.github.io/RTMBdist/reference/cjoe.md) :
+  Joe copula constructor
 - [`cjw()`](https://janolefi.github.io/RTMBdist/reference/cjw.md) :
   Johnson-Wehrly circular-linear copula constructor
 - [`cmvgauss()`](https://janolefi.github.io/RTMBdist/reference/cmvgauss.md)
@@ -91,6 +103,8 @@
   [`qcombinom()`](https://janolefi.github.io/RTMBdist/reference/combinom.md)
   [`rcombinom()`](https://janolefi.github.io/RTMBdist/reference/combinom.md)
   : Conway-Maxwell-binomial distribution
+- [`ctawn()`](https://janolefi.github.io/RTMBdist/reference/ctawn.md) :
+  Tawn copula
 - [`dcopula()`](https://janolefi.github.io/RTMBdist/reference/dcopula.md)
   : Joint density under a bivariate copula
 - [`ddcopula()`](https://janolefi.github.io/RTMBdist/reference/ddcopula.md)

@@ -116,6 +116,22 @@ constructors:
 - [`cfrank`](https://janolefi.github.io/RTMBdist/reference/cfrank.md)`(theta)`:
   Frank copula
 
+- [`cjoe`](https://janolefi.github.io/RTMBdist/reference/cjoe.md)`(theta)`:
+  Joe copula
+
+- [`cbb1`](https://janolefi.github.io/RTMBdist/reference/cbb1.md)`(theta, delta)`,
+  [`cbb6`](https://janolefi.github.io/RTMBdist/reference/cbb6.md)`(theta, delta)`,
+  [`cbb7`](https://janolefi.github.io/RTMBdist/reference/cbb7.md)`(theta, delta)`,
+  [`cbb8`](https://janolefi.github.io/RTMBdist/reference/cbb8.md)`(theta, delta)`:
+  two-parameter Archimedean copulas, combining the Clayton, Gumbel, Joe
+  and Frank copulas
+
+- [`ctawn`](https://janolefi.github.io/RTMBdist/reference/ctawn.md)`(theta, psi1, psi2)`:
+  asymmetric Tawn copula, not exchangeable
+
+- [`cindep()`](https://janolefi.github.io/RTMBdist/reference/cindep.md):
+  independence copula (no rotation)
+
 For a circular and a linear margin, such as turning angles and step
 lengths, with the circular margin first:
 

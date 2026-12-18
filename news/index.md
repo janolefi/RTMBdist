@@ -49,6 +49,24 @@
   or [`cfold()`](https://janolefi.github.io/RTMBdist/reference/cfold.md)
   still works, for continuous margins.
 
+- New copula families for
+  [`dcopula()`](https://janolefi.github.io/RTMBdist/reference/dcopula.md):
+  the Joe copula
+  ([`cjoe()`](https://janolefi.github.io/RTMBdist/reference/cjoe.md)),
+  the two-parameter BB1, BB6, BB7 and BB8 copulas
+  ([`cbb1()`](https://janolefi.github.io/RTMBdist/reference/cbb1.md),
+  [`cbb6()`](https://janolefi.github.io/RTMBdist/reference/cbb6.md),
+  [`cbb7()`](https://janolefi.github.io/RTMBdist/reference/cbb7.md),
+  [`cbb8()`](https://janolefi.github.io/RTMBdist/reference/cbb8.md)),
+  the asymmetric Tawn copula
+  ([`ctawn()`](https://janolefi.github.io/RTMBdist/reference/ctawn.md))
+  and the independence copula
+  ([`cindep()`](https://janolefi.github.io/RTMBdist/reference/cindep.md)),
+  in the parameterisations of `VineCopula`. Like the other families,
+  they join any combination of continuous and discrete margins and can
+  be rotated. They are evaluated on the log scale and stay finite for
+  strong dependence.
+
 - [`ddcopula()`](https://janolefi.github.io/RTMBdist/reference/ddcopula.md)
   and the copula distribution functions
   [`Cclayton()`](https://janolefi.github.io/RTMBdist/reference/cclayton.md),

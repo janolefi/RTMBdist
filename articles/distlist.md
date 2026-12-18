@@ -408,6 +408,17 @@ copula. Available copula constructors are:
   (Gumbel copula)
 - [`cfrank(theta)`](https://janolefi.github.io/RTMBdist/reference/cfrank.md)
   (Frank copula)
+- [`cjoe(theta)`](https://janolefi.github.io/RTMBdist/reference/cjoe.md)
+  (Joe copula)
+- [`cbb1(theta, delta)`](https://janolefi.github.io/RTMBdist/reference/cbb1.md),
+  [`cbb6(theta, delta)`](https://janolefi.github.io/RTMBdist/reference/cbb6.md),
+  [`cbb7(theta, delta)`](https://janolefi.github.io/RTMBdist/reference/cbb7.md),
+  [`cbb8(theta, delta)`](https://janolefi.github.io/RTMBdist/reference/cbb8.md)
+  (two-parameter BB copulas)
+- [`ctawn(theta, psi1, psi2)`](https://janolefi.github.io/RTMBdist/reference/ctawn.md)
+  (asymmetric Tawn copula)
+- [`cindep()`](https://janolefi.github.io/RTMBdist/reference/cindep.md)
+  (independence copula; no rotation)
 
 For a circular and a linear margin, such as turning angles and step
 lengths, there are two circular-linear copula constructors. The circular
