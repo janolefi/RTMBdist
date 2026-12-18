@@ -49,8 +49,13 @@ A)^{\theta - 1}\\, its h-functions and density are \$\$h_1(v \mid u) =
 exchangeable: \\C(u, v) \ne C(v, u)\\. \\\psi_1 = \psi_2 = 1\\ gives the
 Gumbel copula, and \\\theta = 1\\ independence. Its upper tail
 dependence coefficient is \\\psi_1 + \psi_2 - (\psi_1^\theta +
-\psi_2^\theta)^{1/\theta}\\. The pieces are computed on the log scale,
-as for
+\psi_2^\theta)^{1/\theta}\\. The parameterisation is that of the
+`"tawn"` family of rvinecopulib, with parameters `(psi1, psi2, theta)`.
+VineCopula's Tawn type 1 (family 104) is
+`ctawn(par, psi1 = par2, psi2 = 1)`, its Tawn type 2 (family 204)
+`ctawn(par, psi1 = 1, psi2 = par2)`, and their survival versions (114,
+214) are the same with `rotation = 180`. The pieces are computed on the
+log scale, as for
 [`cgumbel`](https://janolefi.github.io/RTMBdist/reference/cgumbel.md).
 
 ## References
