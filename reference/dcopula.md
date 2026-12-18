@@ -76,7 +76,10 @@ the observation:
   y)\\.
 
 In the discrete cases, \\v - v^- = f_2(y)\\ and \\u - u^- = f_1(x)\\, so
-`d1` and `d2` also give the lower ends of the cells.
+`d1` and `d2` also give the lower ends of the cells. See Nelsen (2006)
+and Joe (2014) for copulas in general, Genest and Nešlehová (2007) for
+discrete margins, Song et al. (2009) and Stöber et al. (2015) for mixed
+margins, and Aas et al. (2009) for h-functions.
 
 For numerical stability, all arguments of the copula are kept within
 \\\[\epsilon, 1 - \epsilon\]\\ with \\\epsilon\\ the machine precision.
@@ -131,7 +134,8 @@ counter-clockwise by 0, 90, 180 or 270 degrees. Rotations by 90 and 270
 degrees turn positive into negative dependence, which the Clayton and
 Gumbel copulas cannot model otherwise; a rotation by 180 degrees gives
 the survival copula, which moves the stronger tail dependence to the
-other tail. For a base copula \\C\\, the rotated copulas are
+other tail. Following the convention of Czado (2019), for a base copula
+\\C\\ the rotated copulas are
 
 - 90 degrees: \\C\_{90}(u, v) = v - C(1 - u, v)\\
 
@@ -151,6 +155,33 @@ with densities and h-functions
 - 270 degrees: \\c\_{270}(u, v) = c(u, 1 - v)\\, \\h\_{1,270}(v \mid u)
   = 1 - h_1(1 - v \mid u)\\, \\h\_{2,270}(u \mid v) = h_2(u \mid 1 -
   v)\\
+
+## References
+
+Nelsen, R. B. (2006) An Introduction to Copulas. 2nd edition. Springer,
+New York, doi:10.1007/0-387-28678-0.
+
+Joe, H. (2014) Dependence Modeling with Copulas. Chapman and Hall/CRC,
+Boca Raton, doi:10.1201/b17116.
+
+Genest, C. and Nešlehová, J. (2007) A primer on copulas for count data.
+ASTIN Bulletin, 37, 475-515, doi:10.2143/AST.37.2.2024077.
+
+Song, P. X.-K., Li, M. and Yuan, Y. (2009) Joint regression analysis of
+correlated data using Gaussian copulas. Biometrics, 65, 60-68,
+doi:10.1111/j.1541-0420.2008.01058.x.
+
+Stöber, J., Hong, H. G., Czado, C. and Ghosh, P. (2015) Comorbidity of
+chronic diseases in the elderly: Patterns identified by a copula design
+for mixed responses. Computational Statistics and Data Analysis, 88,
+28-39, doi:10.1016/j.csda.2015.02.001.
+
+Aas, K., Czado, C., Frigessi, A. and Bakken, H. (2009) Pair-copula
+constructions of multiple dependence. Insurance: Mathematics and
+Economics, 44, 182-198, doi:10.1016/j.insmatheco.2007.02.001.
+
+Czado, C. (2019) Analyzing Dependent Data with Vine Copulas. Lecture
+Notes in Statistics. Springer, Cham, doi:10.1007/978-3-030-13785-4.
 
 ## See also
 

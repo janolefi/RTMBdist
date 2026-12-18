@@ -52,6 +52,18 @@ the pieces stay finite for strong dependence.
 [`dcopula`](https://janolefi.github.io/RTMBdist/reference/dcopula.md)
 with `discrete = TRUE` for two discrete margins.
 
+## References
+
+Gumbel, E. J. (1960) Bivariate exponential distributions. Journal of the
+American Statistical Association, 55, 698-707,
+doi:10.1080/01621459.1960.10483368.
+
+Hougaard, P. (1986) A class of multivariate failure time distributions.
+Biometrika, 73, 671-678, doi:10.1093/biomet/73.3.671.
+
+Nelsen, R. B. (2006) An Introduction to Copulas. 2nd edition. Springer,
+New York, doi:10.1007/0-387-28678-0.
+
 ## See also
 
 [`cgaussian()`](https://janolefi.github.io/RTMBdist/reference/cgaussian.md),

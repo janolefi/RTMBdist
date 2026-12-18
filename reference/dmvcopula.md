@@ -58,6 +58,12 @@ Available multivariate copula constructors are:
   (Multivariate Gaussian copula parameterised by precision (inverse
   correlation) matrix)
 
+## References
+
+Song, P. X.-K. (2000) Multivariate dispersion models generated from
+Gaussian copula. Scandinavian Journal of Statistics, 27, 305-320,
+doi:10.1111/1467-9469.00191.
+
 ## See also
 
 [`dcopula()`](https://janolefi.github.io/RTMBdist/reference/dcopula.md),

@@ -112,7 +112,10 @@ $$\bar c = \frac{h_2(u \mid v) - h_2(u^- \mid v)}{u - u^-};$$</p></li>
 $$\bar c = \frac{C(u, v) - C(u^-, v) - C(u, v^-) + C(u^-, v^-)}{(u - u^-)(v - v^-)},$$
 so that \(f(x, y) = P(X = x, Y = y)\).</p></li>
 </ul><p>In the discrete cases, \(v - v^- = f_2(y)\) and \(u - u^- = f_1(x)\), so <code>d1</code>
-and <code>d2</code> also give the lower ends of the cells.</p>
+and <code>d2</code> also give the lower ends of the cells.
+See Nelsen (2006) and Joe (2014) for copulas in general, Genest and Nešlehová
+(2007) for discrete margins, Song et al. (2009) and Stöber et al. (2015) for
+mixed margins, and Aas et al. (2009) for h-functions.</p>
 <p>For numerical stability, all arguments of the copula are kept within
 \([\epsilon, 1 - \epsilon]\) with \(\epsilon\) the machine precision. Far in the tails,
 rounding can make the difference of h-functions or distribution functions zero; \(\bar c\)
@@ -149,7 +152,8 @@ symmetric in the sign of the angle</p></li>
 by 0, 90, 180 or 270 degrees. Rotations by 90 and 270 degrees turn positive into negative
 dependence, which the Clayton and Gumbel copulas cannot model otherwise; a rotation by 180
 degrees gives the survival copula, which moves the stronger tail dependence to the other
-tail. For a base copula \(C\), the rotated copulas are</p><ul><li><p>90 degrees: \(C_{90}(u, v) = v - C(1 - u, v)\)</p></li>
+tail. Following the convention of Czado (2019), for a base copula \(C\) the rotated
+copulas are</p><ul><li><p>90 degrees: \(C_{90}(u, v) = v - C(1 - u, v)\)</p></li>
 <li><p>180 degrees: \(C_{180}(u, v) = u + v - 1 + C(1 - u, 1 - v)\)</p></li>
 <li><p>270 degrees: \(C_{270}(u, v) = u - C(u, 1 - v)\)</p></li>
 </ul><p>with densities and h-functions</p><ul><li><p>90 degrees: \(c_{90}(u, v) = c(1 - u, v)\),
@@ -160,6 +164,25 @@ tail. For a base copula \(C\), the rotated copulas are</p><ul><li><p>90 degrees:
 <li><p>270 degrees: \(c_{270}(u, v) = c(u, 1 - v)\),
 \(h_{1,270}(v \mid u) = 1 - h_1(1 - v \mid u)\), \(h_{2,270}(u \mid v) = h_2(u \mid 1 - v)\)</p></li>
 </ul></div>
+    <div class="section level2">
+    <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
+    <p>Nelsen, R. B. (2006) An Introduction to Copulas. 2nd edition. Springer, New York,
+doi:10.1007/0-387-28678-0.</p>
+<p>Joe, H. (2014) Dependence Modeling with Copulas. Chapman and Hall/CRC, Boca Raton,
+doi:10.1201/b17116.</p>
+<p>Genest, C. and Nešlehová, J. (2007) A primer on copulas for count data.
+ASTIN Bulletin, 37, 475-515, doi:10.2143/AST.37.2.2024077.</p>
+<p>Song, P. X.-K., Li, M. and Yuan, Y. (2009) Joint regression analysis of correlated data
+using Gaussian copulas. Biometrics, 65, 60-68, doi:10.1111/j.1541-0420.2008.01058.x.</p>
+<p>Stöber, J., Hong, H. G., Czado, C. and Ghosh, P. (2015) Comorbidity of chronic
+diseases in the elderly: Patterns identified by a copula design for mixed responses.
+Computational Statistics and Data Analysis, 88, 28-39, doi:10.1016/j.csda.2015.02.001.</p>
+<p>Aas, K., Czado, C., Frigessi, A. and Bakken, H. (2009) Pair-copula constructions of
+multiple dependence. Insurance: Mathematics and Economics, 44, 182-198,
+doi:10.1016/j.insmatheco.2007.02.001.</p>
+<p>Czado, C. (2019) Analyzing Dependent Data with Vine Copulas. Lecture Notes in Statistics.
+Springer, Cham, doi:10.1007/978-3-030-13785-4.</p>
+    </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="dmvcopula.html">dmvcopula()</a></code> for more than two margins.</p></div>

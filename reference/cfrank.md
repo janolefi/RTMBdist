@@ -48,6 +48,18 @@ negative \\\theta\\ negative dependence, so no rotation is needed, but
 [`dcopula`](https://janolefi.github.io/RTMBdist/reference/dcopula.md)
 with `discrete = TRUE` for two discrete margins.
 
+## References
+
+Frank, M. J. (1979) On the simultaneous associativity of F(x, y) and x +
+y - F(x, y). Aequationes Mathematicae, 19, 194-226,
+doi:10.1007/BF02189866.
+
+Genest, C. (1987) Frank's family of bivariate distributions. Biometrika,
+74, 549-555, doi:10.1093/biomet/74.3.549.
+
+Nelsen, R. B. (2006) An Introduction to Copulas. 2nd edition. Springer,
+New York, doi:10.1007/0-387-28678-0.
+
 ## See also
 
 [`cgaussian()`](https://janolefi.github.io/RTMBdist/reference/cgaussian.md),

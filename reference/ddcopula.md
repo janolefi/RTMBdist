@@ -42,6 +42,11 @@ Unlike
 `ddcopula()` takes the raw probability mass functions `d1`, `d2` also
 when `log = TRUE`.
 
+## References
+
+Genest, C. and Nešlehová, J. (2007) A primer on copulas for count data.
+ASTIN Bulletin, 37, 475-515, doi:10.2143/AST.37.2.2024077.
+
 ## See also
 
 [`dcopula()`](https://janolefi.github.io/RTMBdist/reference/dcopula.md)

@@ -32,6 +32,16 @@ correaltion matrix `R` and computing its inverse. This function is
 useful when you need access to the precision (i.e. inverse correlation)
 in your likelihood function.
 
+## References
+
+Song, P. X.-K. (2000) Multivariate dispersion models generated from
+Gaussian copula. Scandinavian Journal of Statistics, 27, 305-320,
+doi:10.1111/1467-9469.00191.
+
+Rue, H. and Held, L. (2005) Gaussian Markov Random Fields: Theory and
+Applications. Chapman and Hall/CRC, Boca Raton,
+doi:10.1201/9780203492024.
+
 ## See also
 
 [`cmvgauss()`](https://janolefi.github.io/RTMBdist/reference/cmvgauss.md)

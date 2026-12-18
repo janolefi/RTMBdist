@@ -51,6 +51,16 @@ strong dependence nor lose accuracy near independence (\\\theta \to
 [`dcopula`](https://janolefi.github.io/RTMBdist/reference/dcopula.md)
 with `discrete = TRUE` for two discrete margins.
 
+## References
+
+Clayton, D. G. (1978) A model for association in bivariate life tables
+and its application in epidemiological studies of familial tendency in
+chronic disease incidence. Biometrika, 65, 141-151,
+doi:10.1093/biomet/65.1.141.
+
+Nelsen, R. B. (2006) An Introduction to Copulas. 2nd edition. Springer,
+New York, doi:10.1007/0-387-28678-0.
+
 ## See also
 
 [`cgaussian()`](https://janolefi.github.io/RTMBdist/reference/cgaussian.md),

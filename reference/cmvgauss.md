@@ -23,6 +23,12 @@ A copula object of class `mvcopula` for
 a list with the log copula density `logc`, a function of a matrix `U`
 with one column per margin.
 
+## References
+
+Song, P. X.-K. (2000) Multivariate dispersion models generated from
+Gaussian copula. Scandinavian Journal of Statistics, 27, 305-320,
+doi:10.1111/1467-9469.00191.
+
 ## See also
 
 [`cgmrf()`](https://janolefi.github.io/RTMBdist/reference/cgmrf.md)

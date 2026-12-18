@@ -42,6 +42,15 @@ continuous and one discrete margin. Negative dependence needs no
 rotation (use \\\rho \< 0\\), but `rotation` is accepted as for the
 other families.
 
+## References
+
+Song, P. X.-K. (2000) Multivariate dispersion models generated from
+Gaussian copula. Scandinavian Journal of Statistics, 27, 305-320,
+doi:10.1111/1467-9469.00191.
+
+Joe, H. (2014) Dependence Modeling with Copulas. Chapman and Hall/CRC,
+Boca Raton, doi:10.1201/b17116.
+
 ## See also
 
 [`cclayton()`](https://janolefi.github.io/RTMBdist/reference/cclayton.md),
