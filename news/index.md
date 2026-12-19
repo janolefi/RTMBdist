@@ -105,6 +105,12 @@
   its distribution function, so the Gaussian copula can now also join
   two discrete margins, e.g. two counts.
 
+- New [`plot()`](https://rdrr.io/r/graphics/plot.default.html) method
+  for copula objects such as `cclayton(2)`: contours of the copula
+  density with standard normal margins (the usual choice,
+  `margins = "norm"`) or on the unit square (`margins = "unif"`),
+  optionally with data as points.
+
 - New t copula `cstudent(rho, df)` for
   [`dcopula()`](https://janolefi.github.io/RTMBdist/reference/dcopula.md),
   with symmetric tail dependence. Both the correlation and the degrees

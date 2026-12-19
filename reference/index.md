@@ -321,6 +321,8 @@
   [`ppig()`](https://janolefi.github.io/RTMBdist/reference/pig.md)
   [`rpig()`](https://janolefi.github.io/RTMBdist/reference/pig.md) :
   Poisson-inverse Gaussian distribution
+- [`plot(`*`<bicopula>`*`)`](https://janolefi.github.io/RTMBdist/reference/plot.bicopula.md)
+  : Plot a bivariate copula
 - [`dpowerexp()`](https://janolefi.github.io/RTMBdist/reference/powerexp.md)
   [`ppowerexp()`](https://janolefi.github.io/RTMBdist/reference/powerexp.md)
   [`qpowerexp()`](https://janolefi.github.io/RTMBdist/reference/powerexp.md)
