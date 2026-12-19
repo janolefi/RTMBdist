@@ -55,7 +55,7 @@ test_that("the Gaussian copula has a distribution function and works with two di
   for (r in c(0, 90, 180, 270)) for (rho in c(-0.4, 0.6, 0.95)) check_pieces(cgaussian(rho, r), u, v)
   g <- expand.grid(y1 = 0:40, y2 = 0:50)
   for (rho in c(-0.5, 0.7, 0.97)) {
-    p <- dcopula(dpois(g$y1, 3), dpois(g$y2, 5), ppois(g$y1, 3), ppois(g$y2, 5), cgaussian(rho), discrete = TRUE)
+    p <- dcopula_custom(dpois(g$y1, 3), dpois(g$y2, 5), ppois(g$y1, 3), ppois(g$y2, 5), cgaussian(rho), discrete = TRUE)
     expect_equal(sum(p), 1, tolerance = 1e-10)
     expect_equal(as.vector(tapply(p, g$y1, sum)), dpois(0:40, 3), tolerance = 1e-8)
   }
@@ -104,7 +104,7 @@ test_that("the t copula has a distribution function and works with two discrete 
   for (r in c(0, 90, 180, 270)) check_pieces(cstudent(0.6, 2.5, r), u, v)
   check_pieces(cstudent(-0.8, 0.8), u, v)
   g <- expand.grid(y1 = 0:25, y2 = 0:30)
-  p <- dcopula(dpois(g$y1, 3), dpois(g$y2, 5), ppois(g$y1, 3), ppois(g$y2, 5), cstudent(0.7, 3), discrete = TRUE)
+  p <- dcopula_custom(dpois(g$y1, 3), dpois(g$y2, 5), ppois(g$y1, 3), ppois(g$y2, 5), cstudent(0.7, 3), discrete = TRUE)
   expect_equal(sum(p), 1, tolerance = 1e-8)
   expect_equal(as.vector(tapply(p, g$y1, sum)), dpois(0:25, 3), tolerance = 1e-7)
 })

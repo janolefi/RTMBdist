@@ -49,10 +49,10 @@ cop
 x <- c(0.5, 1); y <- c(0.2, 0.8)
 d1 <- dnorm(x, 1, log = TRUE); d2 <- dbeta(y, 2, 1, log = TRUE)
 p1 <- pnorm(x, 1); p2 <- pbeta(y, 2, 1)
-dcopula(d1, d2, p1, p2, copula = cop, log = TRUE)
+dcopula_custom(d1, d2, p1, p2, copula = cop, log = TRUE)
 
 # negative dependence
-dcopula(d1, d2, p1, p2, copula = cclayton(2, rotation = 90), log = TRUE)
+dcopula_custom(d1, d2, p1, p2, copula = cclayton(2, rotation = 90), log = TRUE)
 
 # the pieces
 cop$C(0.5, 0.4)

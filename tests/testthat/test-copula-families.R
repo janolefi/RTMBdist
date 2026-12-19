@@ -46,7 +46,7 @@ test_that("h-functions and densities agree with derivatives of C in every rotati
 test_that("two discrete margins give probabilities that sum to one with the right margins", {
   g <- expand.grid(y1 = 0:40, y2 = 0:50)
   for (fam in families) for (r in c(0, 90)) {
-    p <- dcopula(dpois(g$y1, 3), dpois(g$y2, 5), ppois(g$y1, 3), ppois(g$y2, 5), fam$f(r), discrete = TRUE)
+    p <- dcopula_custom(dpois(g$y1, 3), dpois(g$y2, 5), ppois(g$y1, 3), ppois(g$y2, 5), fam$f(r), discrete = TRUE)
     expect_equal(sum(p), 1, tolerance = 1e-10)
     expect_equal(as.vector(tapply(p, g$y1, sum)), dpois(0:40, 3), tolerance = 1e-8)
   }
@@ -58,8 +58,8 @@ test_that("one discrete margin gives conditional probabilities that sum to one",
     for (x in c(-1.5, 0.2, 1.9)) {
       dx <- rep(dnorm(x), length(y)); px <- rep(pnorm(x), length(y))
       # continuous first, then discrete first: summing over the count leaves the density of x
-      s1 <- sum(dcopula(dx, dpois(y, 4), px, ppois(y, 4), fam$f(r), discrete = c(FALSE, TRUE)))
-      s2 <- sum(dcopula(dpois(y, 4), dx, ppois(y, 4), px, fam$f(r), discrete = c(TRUE, FALSE)))
+      s1 <- sum(dcopula_custom(dx, dpois(y, 4), px, ppois(y, 4), fam$f(r), discrete = c(FALSE, TRUE)))
+      s2 <- sum(dcopula_custom(dpois(y, 4), dx, ppois(y, 4), px, fam$f(r), discrete = c(TRUE, FALSE)))
       expect_equal(c(s1, s2) / dnorm(x), c(1, 1), tolerance = 1e-8)
     }
   }
@@ -84,7 +84,7 @@ test_that("the independence copula multiplies the margins in every case", {
   y1 <- 0:4; y2 <- c(2, 0, 5, 1, 3)
   d1 <- dpois(y1, 2); d2 <- dpois(y2, 3); p1 <- ppois(y1, 2); p2 <- ppois(y2, 3)
   for (disc in list(FALSE, c(TRUE, FALSE), c(FALSE, TRUE), TRUE)) {
-    expect_equal(dcopula(d1, d2, p1, p2, cindep(), discrete = disc), d1 * d2)
+    expect_equal(dcopula_custom(d1, d2, p1, p2, cindep(), discrete = disc), d1 * d2)
   }
   expect_equal(cindep()$h1(uu, vv), vv)
   expect_equal(cindep()$h2(uu, vv), uu)
@@ -115,7 +115,7 @@ test_that("the pieces stay finite and in range for strong dependence", {
   # a strongly dependent table of two counts still sums to one
   g <- expand.grid(y1 = 0:40, y2 = 0:50)
   for (cop in list(cjoe(30), cbb1(7, 7), cbb7(6, 75))) {
-    p <- dcopula(dpois(g$y1, 3), dpois(g$y2, 5), ppois(g$y1, 3), ppois(g$y2, 5), cop, discrete = TRUE)
+    p <- dcopula_custom(dpois(g$y1, 3), dpois(g$y2, 5), ppois(g$y1, 3), ppois(g$y2, 5), cop, discrete = TRUE)
     expect_equal(sum(p), 1, tolerance = 1e-10)
   }
 })
@@ -162,7 +162,7 @@ test_that("gradients with respect to a margin are correct, also at u = 0.5 and u
   cops <- list(cjoe(2), cbb1(0.8, 1.7), cbb6(1.6, 1.4), cbb7(1.8, 0.9), cbb8(3, 0.7), ctawn(2, 0.4, 0.9),
                cbb1(1, 1.5), cbb6(1, 1.4), cbb7(1, 0.9), cclayton(2), cfrank(3))
   for (cop in cops) {
-    f <- function(mu) sum(dcopula(dnorm(x, mu, log = TRUE), dnorm(y, log = TRUE), pnorm(x, mu), pnorm(y), cop, log = TRUE))
+    f <- function(mu) sum(dcopula_custom(dnorm(x, mu, log = TRUE), dnorm(y, log = TRUE), pnorm(x, mu), pnorm(y), cop, log = TRUE))
     expect_equal(as.vector(RTMB::MakeTape(f, 0)$jacobian(0)), (f(1e-6) - f(-1e-6)) / 2e-6, tolerance = 1e-6)
   }
   # u = v exactly: each margin gets its own partial derivative
@@ -252,7 +252,7 @@ test_that("the t copula works with one discrete margin", {
   cop <- cstudent(0.6, 3)
   for (x in c(-1.5, 0.2, 1.9)) {
     dx <- rep(dnorm(x), length(y)); px <- rep(pnorm(x), length(y))
-    p <- dcopula(dx, dpois(y, 4), px, ppois(y, 4), cop, discrete = c(FALSE, TRUE))
+    p <- dcopula_custom(dx, dpois(y, 4), px, ppois(y, 4), cop, discrete = c(FALSE, TRUE))
     expect_equal(sum(p), dnorm(x), tolerance = 1e-10)
   }
 })

@@ -38,7 +38,7 @@ test_that("cjw with dcopula reproduces the joint density of the simulation recip
   d1 <- dwrpcauchy(angle, 0, 0.5, log = TRUE); p1 <- pwrpcauchy(angle, 0, 0.5)
   d2 <- dweibull(step, 2, 1, log = TRUE); p2 <- pweibull(step, 2, 1)
   expect_equal(
-    dcopula(d1, d2, p1, p2, copula = cjw(dwrpcauchy, mu = 0.3, rho = 0.7), log = TRUE),
+    dcopula_custom(d1, d2, p1, p2, copula = cjw(dwrpcauchy, mu = 0.3, rho = 0.7), log = TRUE),
     log(2 * pi) + dwrpcauchy(2 * pi * (p1 - p2), 0.3, 0.7, log = TRUE) + d1 + d2
   )
 })
@@ -101,7 +101,7 @@ test_that("circular-linear copula likelihoods have AD gradients without NaN", {
     p1 <- pwrpcauchy(angle, par[1], plogis(par[2]))
     d2 <- dweibull(step, exp(par[3]), exp(par[4]), log = TRUE)
     p2 <- 1 - exp(-(step / exp(par[4]))^exp(par[3]))
-    -sum(dcopula(d1, d2, p1, p2, copula = cjw(dvm, mu = par[5], kappa = exp(par[6])), log = TRUE))
+    -sum(dcopula_custom(d1, d2, p1, p2, copula = cjw(dvm, mu = par[5], kappa = exp(par[6])), log = TRUE))
   }
   par <- c(0.1, 0, log(2), 0, 0.2, log(2))
   F <- RTMB::MakeTape(nll_jw, par)
@@ -113,7 +113,7 @@ test_that("circular-linear copula likelihoods have AD gradients without NaN", {
     p1 <- pwrpcauchy(angle, 0, plogis(par[1]))
     d2 <- dweibull(step, 2, 1, log = TRUE)
     p2 <- 1 - exp(-step^2)
-    -sum(dcopula(d1, d2, p1, p2, copula = cfold(cgaussian(tanh(par[2]))), log = TRUE))
+    -sum(dcopula_custom(d1, d2, p1, p2, copula = cfold(cgaussian(tanh(par[2]))), log = TRUE))
   }
   par <- c(0, 0.5)
   G <- RTMB::MakeTape(nll_fold, par)
@@ -134,7 +134,7 @@ test_that("cjw recovers the parameters of the binding density", {
     p1 <- pwrpcauchy(angle, 0, plogis(par[1]))
     d2 <- dweibull(step, exp(par[2]), 1, log = TRUE)
     p2 <- 1 - exp(-step^exp(par[2]))
-    -sum(dcopula(d1, d2, p1, p2, copula = cjw(dvm, mu = par[3], kappa = exp(par[4])), log = TRUE))
+    -sum(dcopula_custom(d1, d2, p1, p2, copula = cjw(dvm, mu = par[3], kappa = exp(par[4])), log = TRUE))
   }
   obj <- RTMB::MakeADFun(nll, list(par = c(0, 0, 0, 0)), silent = TRUE)
   opt <- nlminb(obj$par, obj$fn, obj$gr)
@@ -158,11 +158,11 @@ test_that("cfold pieces agree with each other and keep uniform margins", {
 test_that("cfold works with a discrete linear margin and with bare functions", {
   x <- c(-2, 0.4, 1.5); y <- c(0, 2, 5)
   d1 <- dvm(x, 0, 2); p1 <- pvm(x, 0, 2)
-  f <- dcopula(d1, dpois(y, 2), p1, ppois(y, 2), cfold(cclayton(2)), discrete = c(FALSE, TRUE))
+  f <- dcopula_custom(d1, dpois(y, 2), p1, ppois(y, 2), cfold(cclayton(2)), discrete = c(FALSE, TRUE))
   expect_true(all(is.finite(f) & f > 0))
   bare <- function(u, v) cclayton(2)$logc(u, v)
   expect_equal(cfold(bare)$logc(c(0.2, 0.7), c(0.3, 0.6)), cfold(cclayton(2))$logc(c(0.2, 0.7), c(0.3, 0.6)))
-  expect_error(dcopula(d1, dpois(y, 2), p1, ppois(y, 2), cjw(dvm, mu = 0, kappa = 1), discrete = c(FALSE, TRUE)),
+  expect_error(dcopula_custom(d1, dpois(y, 2), p1, ppois(y, 2), cjw(dvm, mu = 0, kappa = 1), discrete = c(FALSE, TRUE)),
                "h-function")
 })
 

@@ -46,13 +46,13 @@ with \code{discrete = TRUE} for two discrete margins.
 x <- c(0.5, 1); y <- c(0.2, 0.4)
 d1 <- dnorm(x, 1, log = TRUE); d2 <- dbeta(y, 2, 1, log = TRUE)
 p1 <- pnorm(x, 1); p2 <- pbeta(y, 2, 1)
-dcopula(d1, d2, p1, p2, copula = cgumbel(1.5), log = TRUE)
+dcopula_custom(d1, d2, p1, p2, copula = cgumbel(1.5), log = TRUE)
 
 # two counts
 y1 <- c(0, 4); y2 <- c(2, 5)
 d1 <- dpois(y1, 3, log = TRUE); d2 <- dpois(y2, 3, log = TRUE)
 p1 <- ppois(y1, 3); p2 <- ppois(y2, 3)
-dcopula(d1, d2, p1, p2, copula = cgumbel(1.5), discrete = TRUE, log = TRUE)
+dcopula_custom(d1, d2, p1, p2, copula = cgumbel(1.5), discrete = TRUE, log = TRUE)
 }
 \references{
 Gumbel, E. J. (1960) Bivariate exponential distributions. Journal of the American

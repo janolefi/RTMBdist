@@ -70,10 +70,10 @@ d1 <- dwrpcauchy(angle, 0, 0.5, log = TRUE); p1 <- pwrpcauchy(angle, 0, 0.5)
 d2 <- dweibull(step, 2, 1, log = TRUE); p2 <- pweibull(step, 2, 1)
 
 # von Mises binding density
-dcopula(d1, d2, p1, p2, copula = cjw(dvm, mu = 0, kappa = 2), log = TRUE)
+dcopula_custom(d1, d2, p1, p2, copula = cjw(dvm, mu = 0, kappa = 2), log = TRUE)
 
 # wrapped Cauchy binding density, dependence in the other direction
-dcopula(d1, d2, p1, p2, copula = cjw(dwrpcauchy, mu = 0, rho = 0.7, q = -1), log = TRUE)
+dcopula_custom(d1, d2, p1, p2, copula = cjw(dwrpcauchy, mu = 0, rho = 0.7, q = -1), log = TRUE)
 
 # simulation from the joint distribution with von Mises binding density
 n <- 1000

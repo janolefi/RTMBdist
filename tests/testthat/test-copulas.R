@@ -86,9 +86,9 @@ test_that("rotation must be 0, 90, 180 or 270", {
 
 test_that("dcopula accepts copula objects and bare log-density functions", {
   d1 <- dnorm(u, log = TRUE); d2 <- dexp(v, log = TRUE)
-  expect_equal(dcopula(d1, d2, u, v, cclayton(2), log = TRUE), d1 + d2 + cclayton(2)$logc(u, v))
-  expect_equal(dcopula(d1, d2, u, v, function(a, b) cclayton(2)$logc(a, b), log = TRUE),
-               dcopula(d1, d2, u, v, cclayton(2), log = TRUE))
+  expect_equal(dcopula_custom(d1, d2, u, v, cclayton(2), log = TRUE), d1 + d2 + cclayton(2)$logc(u, v))
+  expect_equal(dcopula_custom(d1, d2, u, v, function(a, b) cclayton(2)$logc(a, b), log = TRUE),
+               dcopula_custom(d1, d2, u, v, cclayton(2), log = TRUE))
 })
 
 test_that("Gumbel, Frank and Gaussian pieces agree with each other", {
@@ -114,13 +114,13 @@ test_that("cgumbel stays finite for strong dependence", {
 test_that("dcopula sums and integrates to one in every case and returns both margins", {
   cop <- cfrank(4)
   # continuous x ~ N(0, 1), discrete y ~ Poisson(3)
-  f <- function(x, y) dcopula(dnorm(x), dpois(y, 3), pnorm(x), ppois(y, 3), cop, discrete = c(FALSE, TRUE))
+  f <- function(x, y) dcopula_custom(dnorm(x), dpois(y, 3), pnorm(x), ppois(y, 3), cop, discrete = c(FALSE, TRUE))
   for (y in c(0, 2, 7))
     expect_equal(integrate(function(x) f(x, rep(y, length(x))), -Inf, Inf)$value, dpois(y, 3), tolerance = 1e-6)
   for (x in c(-1, 0.4)) expect_equal(sum(f(rep(x, 60), 0:59)), dnorm(x), tolerance = 1e-8)
   # both discrete
   g <- expand.grid(y1 = 0:60, y2 = 0:200) # the negative binomial has a long tail
-  p <- dcopula(dpois(g$y1, 6), dnbinom(g$y2, mu = 8, size = 1.5), ppois(g$y1, 6),
+  p <- dcopula_custom(dpois(g$y1, 6), dnbinom(g$y2, mu = 8, size = 1.5), ppois(g$y1, 6),
                pnbinom(g$y2, mu = 8, size = 1.5), cop, discrete = TRUE)
   expect_equal(sum(p), 1, tolerance = 1e-8)
   expect_equal(as.numeric(tapply(p, g$y1, sum))[1:20], dpois(0:19, 6), tolerance = 1e-8)
@@ -129,11 +129,11 @@ test_that("dcopula sums and integrates to one in every case and returns both mar
 test_that("dcopula computes the mixed and discrete formulas", {
   cop <- cclayton(2); x <- c(-1, 0.3, 2); y <- c(0, 3, 9)
   d1 <- dnorm(x); p1 <- pnorm(x); d2 <- dpois(y, 3); p2 <- ppois(y, 3)
-  expect_equal(dcopula(d1, d2, p1, p2, cop, discrete = c(FALSE, TRUE)),
+  expect_equal(dcopula_custom(d1, d2, p1, p2, cop, discrete = c(FALSE, TRUE)),
                d1 * (cop$h1(p1, p2) - cop$h1(p1, pmax(p2 - d2, .Machine$double.eps))))
   q1 <- ppois(y, 2); e1 <- dpois(y, 2)
   four <- cop$C(q1, p2) - cop$C(q1 - e1, p2) - cop$C(q1, p2 - d2) + cop$C(q1 - e1, p2 - d2)
-  expect_equal(dcopula(e1, d2, q1, p2, cop, discrete = TRUE)[2:3], four[2:3])
+  expect_equal(dcopula_custom(e1, d2, q1, p2, cop, discrete = TRUE)[2:3], four[2:3])
 })
 
 test_that("log = TRUE is the log of log = FALSE, and discrete is recycled", {
@@ -143,17 +143,17 @@ test_that("log = TRUE is the log of log = FALSE, and discrete is recycled", {
     # discrete margins are Poisson, continuous ones exponential and normal
     d1 <- if (disc2[1]) dpois(y, 2) else dexp(x); p1 <- if (disc2[1]) ppois(y, 2) else pexp(x)
     d2 <- if (disc2[2]) dpois(y, 3) else dnorm(x); p2 <- if (disc2[2]) ppois(y, 3) else pnorm(x)
-    expect_equal(dcopula(log(d1), log(d2), p1, p2, cop, discrete = disc, log = TRUE),
-                 log(dcopula(d1, d2, p1, p2, cop, discrete = disc)))
+    expect_equal(dcopula_custom(log(d1), log(d2), p1, p2, cop, discrete = disc, log = TRUE),
+                 log(dcopula_custom(d1, d2, p1, p2, cop, discrete = disc)))
   }
-  expect_equal(dcopula(dpois(y, 2), dpois(y, 3), ppois(y, 2), ppois(y, 3), cop, discrete = TRUE),
-               dcopula(dpois(y, 2), dpois(y, 3), ppois(y, 2), ppois(y, 3), cop, discrete = c(TRUE, TRUE)))
+  expect_equal(dcopula_custom(dpois(y, 2), dpois(y, 3), ppois(y, 2), ppois(y, 3), cop, discrete = TRUE),
+               dcopula_custom(dpois(y, 2), dpois(y, 3), ppois(y, 2), ppois(y, 3), cop, discrete = c(TRUE, TRUE)))
 })
 
 test_that("with the discrete margin first, dcopula uses h2", {
   x <- c(-1, 0.3); y <- c(0, 5)
-  a <- dcopula(dnorm(x), dpois(y, 3), pnorm(x), ppois(y, 3), cclayton(2, 90), discrete = c(FALSE, TRUE))
-  b <- dcopula(dpois(y, 3), dnorm(x), ppois(y, 3), pnorm(x), cclayton(2, 270), discrete = c(TRUE, FALSE))
+  a <- dcopula_custom(dnorm(x), dpois(y, 3), pnorm(x), ppois(y, 3), cclayton(2, 90), discrete = c(FALSE, TRUE))
+  b <- dcopula_custom(dpois(y, 3), dnorm(x), ppois(y, 3), pnorm(x), cclayton(2, 270), discrete = c(TRUE, FALSE))
   expect_equal(a, b)
 })
 
@@ -164,7 +164,7 @@ test_that("tail cells keep a gradient, so a fit from a far start reaches the opt
   y1 <- qpois(uu, 20); y2 <- qpois(vv, 20)
   nll <- function(par) {
     m1 <- exp(par$l1); m2 <- exp(par$l2)
-    -sum(dcopula(dpois(y1, m1, log = TRUE), dpois(y2, m2, log = TRUE), ppois(y1, m1), ppois(y2, m2),
+    -sum(dcopula_custom(dpois(y1, m1, log = TRUE), dpois(y2, m2, log = TRUE), ppois(y1, m1), ppois(y2, m2),
                  cfrank(par$th), discrete = TRUE, log = TRUE))
   }
   obj <- RTMB::MakeADFun(nll, list(l1 = 0, l2 = 0, th = 1), silent = TRUE)
@@ -172,21 +172,21 @@ test_that("tail cells keep a gradient, so a fit from a far start reaches the opt
   expect_equal(unname(exp(opt$par[1:2])), c(20.30, 20.07), tolerance = 1e-3)
   expect_equal(opt$objective, 1640.94, tolerance = 1e-5)
   # a count of 0 and a count far in the upper tail stay finite
-  expect_true(all(is.finite(dcopula(dnorm(c(0, 0), log = TRUE), dpois(c(0, 80), 2, log = TRUE), pnorm(c(0, 0)),
+  expect_true(all(is.finite(dcopula_custom(dnorm(c(0, 0), log = TRUE), dpois(c(0, 80), 2, log = TRUE), pnorm(c(0, 0)),
                                     ppois(c(0, 80), 2), cclayton(2), discrete = c(FALSE, TRUE), log = TRUE))))
 })
 
 test_that("missing pieces give clear errors", {
   no_C <- new_bicopula("test", list(), logc = function(u, v) 0 * u, h1 = function(u, v) v, h2 = function(u, v) u)
-  expect_error(dcopula(0.1, 0.2, 0.3, 0.4, no_C, discrete = TRUE), "distribution function")
-  expect_error(dcopula(0.1, 0.2, 0.3, 0.4, function(u, v) 0 * u, discrete = c(FALSE, TRUE)), "h-function")
+  expect_error(dcopula_custom(0.1, 0.2, 0.3, 0.4, no_C, discrete = TRUE), "distribution function")
+  expect_error(dcopula_custom(0.1, 0.2, 0.3, 0.4, function(u, v) 0 * u, discrete = c(FALSE, TRUE)), "h-function")
 })
 
 test_that("ddcopula is deprecated and equals dcopula with discrete margins", {
   y <- c(0, 3, 6); dx <- dpois(y, 2); dy <- dpois(y, 4); px <- ppois(y, 2); py <- ppois(y, 4)
   expect_warning(ddcopula(dx, dy, px, py, cclayton(2), log = TRUE), "deprecated")
   expect_equal(suppressWarnings(ddcopula(dx, dy, px, py, Cclayton(2), log = TRUE)),
-               dcopula(log(dx), log(dy), px, py, cclayton(2), discrete = TRUE, log = TRUE))
+               dcopula_custom(log(dx), log(dy), px, py, cclayton(2), discrete = TRUE, log = TRUE))
 })
 
 test_that("multivariate copulas are objects that dmvcopula accepts", {
@@ -201,19 +201,19 @@ test_that("multivariate copulas are objects that dmvcopula accepts", {
 test_that("cfrank is accurate for strong dependence and near independence", {
   g <- expand.grid(y1 = 0:60, y2 = 0:60)
   for (theta in c(30, 50)) {
-    p <- dcopula(dpois(g$y1, 6), dpois(g$y2, 8), ppois(g$y1, 6), ppois(g$y2, 8), cfrank(theta), discrete = TRUE)
+    p <- dcopula_custom(dpois(g$y1, 6), dpois(g$y2, 8), ppois(g$y1, 6), ppois(g$y2, 8), cfrank(theta), discrete = TRUE)
     expect_equal(sum(p), 1, tolerance = 1e-12)
   }
   expect_equal(cfrank(1e-8)$C(1e-10, 0.5), 5e-11, tolerance = 1e-6)
   y <- c(6, 7, 2)
-  F <- RTMB::MakeTape(function(th) sum(dcopula(dpois(y, 6, log = TRUE), dpois(y, 8, log = TRUE), ppois(y, 6),
+  F <- RTMB::MakeTape(function(th) sum(dcopula_custom(dpois(y, 6, log = TRUE), dpois(y, 8, log = TRUE), ppois(y, 6),
                                                ppois(y, 8), cfrank(th), discrete = TRUE, log = TRUE)), 40)
   expect_true(all(is.finite(c(F(40), F$jacobian(40)))))
 })
 
 test_that("a positional log argument still means log", {
   d1 <- dnorm(u, log = TRUE); d2 <- dexp(v, log = TRUE)
-  expect_equal(dcopula(d1, d2, u, v, cclayton(2), TRUE), dcopula(d1, d2, u, v, cclayton(2), log = TRUE))
+  expect_equal(dcopula_custom(d1, d2, u, v, cclayton(2), TRUE), dcopula_custom(d1, d2, u, v, cclayton(2), log = TRUE))
 })
 
 test_that("the deprecated ddcopula keeps finite gradients when a p.m.f. underflows", {
@@ -233,7 +233,7 @@ test_that("dmvcopula explains that a bivariate copula belongs in dcopula", {
 
 test_that("dcopula refuses a discrete argument longer than 2", {
   d1 <- dnorm(u, log = TRUE); d2 <- dexp(v, log = TRUE)
-  expect_error(dcopula(d1, d2, u, v, cclayton(2), log = TRUE, discrete = c(TRUE, FALSE, TRUE)),
+  expect_error(dcopula_custom(d1, d2, u, v, cclayton(2), log = TRUE, discrete = c(TRUE, FALSE, TRUE)),
                "length 1 or 2")
 })
 

@@ -21,11 +21,11 @@ returning the copula distribution function.}
 Joint probability (or log-probability).
 }
 \description{
-Deprecated: use \code{\link{dcopula}} with \code{discrete = TRUE}, which can also combine a
-discrete with a continuous margin.
+Deprecated: use \code{\link{dcopula}} with margin objects, or \code{\link{dcopula_custom}} with
+\code{discrete = TRUE}; both can also combine a discrete with a continuous margin.
 }
 \details{
-Unlike \code{\link{dcopula}}, \code{ddcopula()} takes the raw probability mass functions
+Unlike \code{\link{dcopula_custom}}, \code{ddcopula()} takes the raw probability mass functions
 \code{d1}, \code{d2} also when \code{log = TRUE}.
 }
 \examples{
@@ -33,7 +33,7 @@ x <- c(3, 5); y <- c(2, 4)
 d1 <- dpois(x, 4); d2 <- dpois(y, 3)
 p1 <- ppois(x, 4); p2 <- ppois(y, 3)
 # instead of ddcopula(d1, d2, p1, p2, Cclayton(2)), use
-dcopula(d1, d2, p1, p2, cclayton(2), discrete = TRUE)
+dcopula_custom(d1, d2, p1, p2, cclayton(2), discrete = TRUE)
 }
 \references{
 Genest, C. and \enc{Nešlehová}{Neslehova}, J. (2007) A primer on copulas for count data.

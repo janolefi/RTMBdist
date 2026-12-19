@@ -60,11 +60,11 @@ i.e. \code{d1} and \code{p1} belong to the angle.
 angle <- c(-2, -0.3, 0.1, 1.5); step <- c(0.2, 1.1, 2.4, 0.6)
 d1 <- dvm(angle, 0, 2, log = TRUE); p1 <- pvm(angle, 0, 2)
 d2 <- dweibull(step, 2, 1, log = TRUE); p2 <- pweibull(step, 2, 1)
-dcopula(d1, d2, p1, p2, copula = cfold(cgaussian(0.5)), log = TRUE)
+dcopula_custom(d1, d2, p1, p2, copula = cfold(cgaussian(0.5)), log = TRUE)
 
 # wrapped Cauchy margin, which also allows for automatic differentiation
 d1 <- dwrpcauchy(angle, 0, 0.5, log = TRUE); p1 <- pwrpcauchy(angle, 0, 0.5)
-dcopula(d1, d2, p1, p2, copula = cfold(cclayton(2)), log = TRUE)
+dcopula_custom(d1, d2, p1, p2, copula = cfold(cclayton(2)), log = TRUE)
 
 # the copula is symmetric in the sign of the angle
 cop <- cfold(cclayton(2))

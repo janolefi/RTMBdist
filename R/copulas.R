@@ -1,16 +1,23 @@
-#' Joint density under a bivariate copula
+#' Joint density under a bivariate copula, from custom margins
 #'
 #' Computes the joint density, probability mass function or mixed density of two margins
-#' joined by a copula. Each margin can be continuous or discrete, e.g. a step length and a
+#' joined by a copula, from the margins' densities and distribution functions at the
+#' observations. Each margin can be continuous or discrete, e.g. a step length and a
 #' count, or two counts.
+#'
+#' This is the explicit form of \code{\link{dcopula}} for margins of your own, e.g. mixtures.
+#' As it only sees the margins' values, it cannot simulate in RTMB's \code{simulate()};
+#' \code{\link{dcopula}} with margin objects can. Do not mark the observations with
+#' \code{OBS()} here: the marginal d-functions would then draw each margin on its own,
+#' independently of the copula.
 #'
 #' @param d1,d2 Marginal densities (continuous margins) or probability mass functions
 #'   (discrete margins) at the observations. If \code{log = TRUE}, supply them on the log scale,
 #'   for either type of margin.
 #' @param p1,p2 Marginal distribution functions \eqn{F_1(x)}, \eqn{F_2(y)} at the observations,
 #'   not on the log scale.
-#' @param copula A copula object from one of the constructors listed under Details, e.g.
-#'   \code{cclayton(2)}. Alternatively, a function of \code{(u, v)} returning the log copula
+#' @param copula A copula object from one of the constructors listed on the help page of
+#'   \code{\link{dcopula}}, e.g. \code{cclayton(2)}. Alternatively, a function of \code{(u, v)} returning the log copula
 #'   density; such a function can only be used with two continuous margins.
 #' @param log Logical; if \code{TRUE}, \code{d1} and \code{d2} are on the log scale and the
 #'   log joint density is returned.
@@ -60,60 +67,8 @@
 #' The marginal densities and distribution functions must be differentiable for automatic
 #' differentiation (AD) to work.
 #'
-#' @section Copula objects:
-#' A copula object (class \code{bicopula}) is a list with the copula's pieces, each a function
-#' of \code{(u, v)}: the log density \code{logc}, the distribution function \code{C} and the
-#' h-functions \code{h1} and \code{h2}. All pieces take their arguments in the order
-#' \code{(u, v)}, so \code{h1(u, v)} returns \eqn{h_1(v \mid u)} and \code{h2(u, v)} returns
-#' \eqn{h_2(u \mid v)}. A piece that is not available is \code{NULL}, and
-#' \code{dcopula()} stops if a case needs it. Printing a copula object shows its parameters
-#' and which margins it can combine. Available constructors:
-#' \itemize{
-#'   \item \code{\link{cgaussian}(rho)}: Gaussian copula
-#'   \item \code{\link{cstudent}(rho, df)}: t copula (slow with two discrete margins)
-#'   \item \code{\link{cclayton}(theta)}: Clayton copula
-#'   \item \code{\link{cgumbel}(theta)}: Gumbel copula
-#'   \item \code{\link{cfrank}(theta)}: Frank copula
-#'   \item \code{\link{cjoe}(theta)}: Joe copula
-#'   \item \code{\link{cbb1}(theta, delta)}, \code{\link{cbb6}(theta, delta)},
-#'   \code{\link{cbb7}(theta, delta)}, \code{\link{cbb8}(theta, delta)}: two-parameter
-#'   Archimedean copulas, combining the Clayton, Gumbel, Joe and Frank copulas
-#'   \item \code{\link{ctawn}(theta, psi1, psi2)}: asymmetric Tawn copula, not exchangeable
-#'   \item \code{\link{cindep}()}: independence copula (no rotation)
-#' }
-#' For a circular and a linear margin, such as turning angles and step lengths, with the
-#' circular margin first:
-#' \itemize{
-#'   \item \code{\link{cjw}(g, ...)}: Johnson-Wehrly copula with a circular binding density such
-#'   as \code{\link{dvm}} or \code{\link{dwrpcauchy}} (continuous margins only)
-#'   \item \code{\link{cfold}(copula)}: folds one of the copulas above into one that is
-#'   symmetric in the sign of the angle
-#' }
-#'
-#' @section Rotations:
-#' Every constructor has an argument \code{rotation}, which rotates the copula counter-clockwise
-#' by 0, 90, 180 or 270 degrees. Rotations by 90 and 270 degrees turn positive into negative
-#' dependence, which the Clayton and Gumbel copulas cannot model otherwise; a rotation by 180
-#' degrees gives the survival copula, which moves the stronger tail dependence to the other
-#' tail. Following the convention of Czado (2019), for a base copula \eqn{C} the rotated
-#' copulas are
-#' \itemize{
-#'   \item 90 degrees: \eqn{C_{90}(u, v) = v - C(1 - u, v)}
-#'   \item 180 degrees: \eqn{C_{180}(u, v) = u + v - 1 + C(1 - u, 1 - v)}
-#'   \item 270 degrees: \eqn{C_{270}(u, v) = u - C(u, 1 - v)}
-#' }
-#' with densities and h-functions
-#' \itemize{
-#'   \item 90 degrees: \eqn{c_{90}(u, v) = c(1 - u, v)},
-#'   \eqn{h_{1,90}(v \mid u) = h_1(v \mid 1 - u)}, \eqn{h_{2,90}(u \mid v) = 1 - h_2(1 - u \mid v)}
-#'   \item 180 degrees: \eqn{c_{180}(u, v) = c(1 - u, 1 - v)},
-#'   \eqn{h_{1,180}(v \mid u) = 1 - h_1(1 - v \mid 1 - u)},
-#'   \eqn{h_{2,180}(u \mid v) = 1 - h_2(1 - u \mid 1 - v)}
-#'   \item 270 degrees: \eqn{c_{270}(u, v) = c(u, 1 - v)},
-#'   \eqn{h_{1,270}(v \mid u) = 1 - h_1(1 - v \mid u)}, \eqn{h_{2,270}(u \mid v) = h_2(u \mid 1 - v)}
-#' }
-#'
-#' @seealso [dmvcopula()] for more than two margins.
+#' @seealso [dcopula()] for margin objects, simulation, the available copulas and rotations;
+#'   [dmvcopula()] for more than two margins.
 #'
 #' @references
 #' Nelsen, R. B. (2006) An Introduction to Copulas. 2nd edition. Springer, New York,
@@ -146,27 +101,27 @@
 #' x <- c(0.5, 1); y <- c(1, 2)
 #' d1 <- dnorm(x, 1, log = TRUE); d2 <- dexp(y, 2, log = TRUE)
 #' p1 <- pnorm(x, 1); p2 <- pexp(y, 2)
-#' dcopula(d1, d2, p1, p2, copula = cgaussian(0.5), log = TRUE)
+#' dcopula_custom(d1, d2, p1, p2, copula = cgaussian(0.5), log = TRUE)
 #'
 #' # Normal margin + Poisson count with a Clayton copula
 #' y <- c(0, 3)
 #' d2 <- dpois(y, 2, log = TRUE); p2 <- ppois(y, 2)
-#' dcopula(d1, d2, p1, p2, copula = cclayton(2), discrete = c(FALSE, TRUE), log = TRUE)
+#' dcopula_custom(d1, d2, p1, p2, copula = cclayton(2), discrete = c(FALSE, TRUE), log = TRUE)
 #'
 #' # the same with the count first
-#' dcopula(d2, d1, p2, p1, copula = cclayton(2), discrete = c(TRUE, FALSE), log = TRUE)
+#' dcopula_custom(d2, d1, p2, p1, copula = cclayton(2), discrete = c(TRUE, FALSE), log = TRUE)
 #'
 #' # two Poisson counts with a Frank copula
 #' y1 <- c(1, 4); y2 <- c(0, 3)
 #' d1 <- dpois(y1, 3, log = TRUE); d2 <- dpois(y2, 2, log = TRUE)
 #' p1 <- ppois(y1, 3); p2 <- ppois(y2, 2)
-#' dcopula(d1, d2, p1, p2, copula = cfrank(4), discrete = TRUE, log = TRUE)
+#' dcopula_custom(d1, d2, p1, p2, copula = cfrank(4), discrete = TRUE, log = TRUE)
 #'
 #' # negative dependence with a rotated Gumbel copula
 #' cop <- cgumbel(1.5, rotation = 90)
 #' cop
-#' dcopula(d1, d2, p1, p2, copula = cop, discrete = TRUE, log = TRUE)
-dcopula <- function(d1, d2, p1, p2, copula = cgaussian(0), log = FALSE, discrete = FALSE) {
+#' dcopula_custom(d1, d2, p1, p2, copula = cop, discrete = TRUE, log = TRUE)
+dcopula_custom <- function(d1, d2, p1, p2, copula = cgaussian(0), log = FALSE, discrete = FALSE) {
   if (!(length(discrete) %in% 1:2)) stop("discrete must have length 1 or 2.")
   discrete <- rep_len(discrete, 2) # one value applies to both margins
   copula <- as_bicopula(copula)    # a bare function is taken as the log copula density
@@ -217,10 +172,10 @@ dcopula <- function(d1, d2, p1, p2, copula = cgaussian(0), log = FALSE, discrete
 
 #' Joint probability under a discrete bivariate copula (deprecated)
 #'
-#' Deprecated: use \code{\link{dcopula}} with \code{discrete = TRUE}, which can also combine a
-#' discrete with a continuous margin.
+#' Deprecated: use \code{\link{dcopula}} with margin objects, or \code{\link{dcopula_custom}} with
+#' \code{discrete = TRUE}; both can also combine a discrete with a continuous margin.
 #'
-#' Unlike \code{\link{dcopula}}, \code{ddcopula()} takes the raw probability mass functions
+#' Unlike \code{\link{dcopula_custom}}, \code{ddcopula()} takes the raw probability mass functions
 #' \code{d1}, \code{d2} also when \code{log = TRUE}.
 #'
 #' @param d1,d2 Marginal probability mass functions at the observations, \strong{not} on the
@@ -245,17 +200,17 @@ dcopula <- function(d1, d2, p1, p2, copula = cgaussian(0), log = FALSE, discrete
 #' d1 <- dpois(x, 4); d2 <- dpois(y, 3)
 #' p1 <- ppois(x, 4); p2 <- ppois(y, 3)
 #' # instead of ddcopula(d1, d2, p1, p2, Cclayton(2)), use
-#' dcopula(d1, d2, p1, p2, cclayton(2), discrete = TRUE)
+#' dcopula_custom(d1, d2, p1, p2, cclayton(2), discrete = TRUE)
 ddcopula <- function(d1, d2, p1, p2, Copula, log = FALSE) {
-  .Deprecated(msg = "'ddcopula()' is deprecated. Use dcopula(..., discrete = TRUE), which takes log p.m.f.s when log = TRUE.")
+  .Deprecated(msg = "'ddcopula()' is deprecated. Use dcopula_custom(..., discrete = TRUE), which takes log p.m.f.s when log = TRUE.")
   # a bare function is taken as the copula distribution function
   if (!inherits(Copula, "bicopula")) Copula <- new_bicopula("user-defined", list(), C = Copula)
   # ddcopula() always took raw p.m.f.s, dcopula() takes log p.m.f.s when log = TRUE
   if (log) {
     # p.m.f.s below 1e-300 are raised to it, so log() has no infinite derivative at a subnormal value
-    dcopula(log(pmax.ad(d1, 1e-300)), log(pmax.ad(d2, 1e-300)), p1, p2, Copula, discrete = TRUE, log = TRUE)
+    dcopula_custom(log(pmax.ad(d1, 1e-300)), log(pmax.ad(d2, 1e-300)), p1, p2, Copula, discrete = TRUE, log = TRUE)
   } else {
-    dcopula(d1, d2, p1, p2, Copula, discrete = TRUE)
+    dcopula_custom(d1, d2, p1, p2, Copula, discrete = TRUE)
   }
 }
 
@@ -276,7 +231,7 @@ ddcopula <- function(d1, d2, p1, p2, Copula, log = FALSE) {
 #'
 #' @examples
 #' cindep()
-#' dcopula(dnorm(0.3), dexp(1), pnorm(0.3), pexp(1), cindep())
+#' dcopula_custom(dnorm(0.3), dexp(1), pnorm(0.3), pexp(1), cindep())
 cindep <- function() {
   new_bicopula("independence", list(),
     logc = function(u, v) 0 * (u + v), # c = 1
@@ -328,17 +283,17 @@ cindep <- function() {
 #' x <- c(0.5, 1); y <- c(1, 2)
 #' d1 <- dnorm(x, 1, log = TRUE); d2 <- dexp(y, 2, log = TRUE)
 #' p1 <- pnorm(x, 1); p2 <- pexp(y, 2)
-#' dcopula(d1, d2, p1, p2, copula = cgaussian(0.5), log = TRUE)
+#' dcopula_custom(d1, d2, p1, p2, copula = cgaussian(0.5), log = TRUE)
 #'
 #' # a count as the second margin
 #' y <- c(0, 3)
 #' d2 <- dpois(y, 2, log = TRUE); p2 <- ppois(y, 2)
-#' dcopula(d1, d2, p1, p2, copula = cgaussian(0.5), discrete = c(FALSE, TRUE), log = TRUE)
+#' dcopula_custom(d1, d2, p1, p2, copula = cgaussian(0.5), discrete = c(FALSE, TRUE), log = TRUE)
 #'
 #' # two counts
 #' x <- c(1, 4)
 #' d1 <- dpois(x, 3, log = TRUE); p1 <- ppois(x, 3)
-#' dcopula(d1, d2, p1, p2, copula = cgaussian(0.5), discrete = TRUE, log = TRUE)
+#' dcopula_custom(d1, d2, p1, p2, copula = cgaussian(0.5), discrete = TRUE, log = TRUE)
 cgaussian <- function(rho = 0, rotation = 0) {
   s <- sqrt(1 - rho * rho) # conditional standard deviation of z2 given z1
   h1 <- function(u, v) pnorm((qnorm(v) - rho * qnorm(u)) / s) # z2 given z1 is N(rho z1, 1 - rho^2)
@@ -421,12 +376,12 @@ cgaussian <- function(rho = 0, rotation = 0) {
 #' x <- c(0.5, 1); y <- c(1, 2)
 #' d1 <- dnorm(x, 1, log = TRUE); d2 <- dexp(y, 2, log = TRUE)
 #' p1 <- pnorm(x, 1); p2 <- pexp(y, 2)
-#' dcopula(d1, d2, p1, p2, copula = cstudent(0.5, df = 4), log = TRUE)
+#' dcopula_custom(d1, d2, p1, p2, copula = cstudent(0.5, df = 4), log = TRUE)
 #'
 #' # a count as the second margin
 #' y <- c(0, 3)
 #' d2 <- dpois(y, 2, log = TRUE); p2 <- ppois(y, 2)
-#' dcopula(d1, d2, p1, p2, copula = cstudent(0.5, df = 4), discrete = c(FALSE, TRUE), log = TRUE)
+#' dcopula_custom(d1, d2, p1, p2, copula = cstudent(0.5, df = 4), discrete = c(FALSE, TRUE), log = TRUE)
 cstudent <- function(rho = 0, df, rotation = 0) {
   r2 <- 1 - rho * rho
   # y given x is t with df + 1 degrees of freedom, location rho x and scale^2 (df + x^2) r2 / (df + 1)
@@ -515,10 +470,10 @@ t_copula_lconst <- function(df) {
 #' x <- c(0.5, 1); y <- c(0.2, 0.8)
 #' d1 <- dnorm(x, 1, log = TRUE); d2 <- dbeta(y, 2, 1, log = TRUE)
 #' p1 <- pnorm(x, 1); p2 <- pbeta(y, 2, 1)
-#' dcopula(d1, d2, p1, p2, copula = cop, log = TRUE)
+#' dcopula_custom(d1, d2, p1, p2, copula = cop, log = TRUE)
 #'
 #' # negative dependence
-#' dcopula(d1, d2, p1, p2, copula = cclayton(2, rotation = 90), log = TRUE)
+#' dcopula_custom(d1, d2, p1, p2, copula = cclayton(2, rotation = 90), log = TRUE)
 #'
 #' # the pieces
 #' cop$C(0.5, 0.4)
@@ -549,7 +504,7 @@ cclayton <- function(theta, rotation = 0) {
 #' @rdname cclayton
 #' @export
 Cclayton <- function(theta) {
-  .Deprecated(msg = "'Cclayton()' is deprecated. Use cclayton(theta)$C, or dcopula(..., discrete = TRUE).")
+  .Deprecated(msg = "'Cclayton()' is deprecated. Use cclayton(theta)$C, or dcopula_custom(..., discrete = TRUE).")
   cclayton(theta)$C
 }
 
@@ -601,13 +556,13 @@ Cclayton <- function(theta) {
 #' x <- c(0.5, 1); y <- c(0.2, 0.4)
 #' d1 <- dnorm(x, 1, log = TRUE); d2 <- dbeta(y, 2, 1, log = TRUE)
 #' p1 <- pnorm(x, 1); p2 <- pbeta(y, 2, 1)
-#' dcopula(d1, d2, p1, p2, copula = cgumbel(1.5), log = TRUE)
+#' dcopula_custom(d1, d2, p1, p2, copula = cgumbel(1.5), log = TRUE)
 #'
 #' # two counts
 #' y1 <- c(0, 4); y2 <- c(2, 5)
 #' d1 <- dpois(y1, 3, log = TRUE); d2 <- dpois(y2, 3, log = TRUE)
 #' p1 <- ppois(y1, 3); p2 <- ppois(y2, 3)
-#' dcopula(d1, d2, p1, p2, copula = cgumbel(1.5), discrete = TRUE, log = TRUE)
+#' dcopula_custom(d1, d2, p1, p2, copula = cgumbel(1.5), discrete = TRUE, log = TRUE)
 #' @name cgumbel
 NULL
 
@@ -637,7 +592,7 @@ cgumbel <- function(theta, rotation = 0) {
 #' @rdname cgumbel
 #' @export
 Cgumbel <- function(theta) {
-  .Deprecated(msg = "'Cgumbel()' is deprecated. Use cgumbel(theta)$C, or dcopula(..., discrete = TRUE).")
+  .Deprecated(msg = "'Cgumbel()' is deprecated. Use cgumbel(theta)$C, or dcopula_custom(..., discrete = TRUE).")
   cgumbel(theta)$C
 }
 
@@ -693,7 +648,7 @@ Cgumbel <- function(theta) {
 #' cop$C(0.3, 0.7) - cop$C(0.7, 0.3) # not exchangeable
 #'
 #' x <- c(0.5, 1.5, 2); y <- c(1, 2, 4)
-#' dcopula(dexp(x, log = TRUE), dgamma(y, 2, log = TRUE), pexp(x), pgamma(y, 2),
+#' dcopula_custom(dexp(x, log = TRUE), dgamma(y, 2, log = TRUE), pexp(x), pgamma(y, 2),
 #'         copula = ctawn(2, 0.4, 0.9), log = TRUE)
 ctawn <- function(theta, psi1 = 1, psi2 = 1, rotation = 0) {
   # with x = -log u, y = -log v and A = ((psi1 x)^theta + (psi2 y)^theta)^(1 / theta):
@@ -779,7 +734,7 @@ ctawn <- function(theta, psi1 = 1, psi2 = 1, rotation = 0) {
 #' x <- c(0.5, 1); y <- c(1, 2)
 #' d1 <- dnorm(x, 1, log = TRUE); d2 <- dexp(y, 2, log = TRUE)
 #' p1 <- pnorm(x, 1); p2 <- pexp(y, 2)
-#' dcopula(d1, d2, p1, p2, copula = cfrank(2), log = TRUE)
+#' dcopula_custom(d1, d2, p1, p2, copula = cfrank(2), log = TRUE)
 #' @name cfrank
 NULL
 
@@ -813,7 +768,7 @@ cfrank <- function(theta, rotation = 0) {
 #' @rdname cfrank
 #' @export
 Cfrank <- function(theta) {
-  .Deprecated(msg = "'Cfrank()' is deprecated. Use cfrank(theta)$C, or dcopula(..., discrete = TRUE).")
+  .Deprecated(msg = "'Cfrank()' is deprecated. Use cfrank(theta)$C, or dcopula_custom(..., discrete = TRUE).")
   cfrank(theta)$C
 }
 

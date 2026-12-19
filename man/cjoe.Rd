@@ -44,7 +44,7 @@ cop$C(0.9, 0.95)
 
 # a count and a continuous margin
 x <- c(0.3, 1.2, 2.5); y <- c(1, 4, 6)
-dcopula(dexp(x, log = TRUE), dpois(y, 3, log = TRUE), pexp(x), ppois(y, 3),
+dcopula_custom(dexp(x, log = TRUE), dpois(y, 3, log = TRUE), pexp(x), ppois(y, 3),
         copula = cjoe(2), discrete = c(FALSE, TRUE), log = TRUE)
 }
 \references{

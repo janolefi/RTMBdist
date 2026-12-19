@@ -39,17 +39,17 @@ as for the other families.
 x <- c(0.5, 1); y <- c(1, 2)
 d1 <- dnorm(x, 1, log = TRUE); d2 <- dexp(y, 2, log = TRUE)
 p1 <- pnorm(x, 1); p2 <- pexp(y, 2)
-dcopula(d1, d2, p1, p2, copula = cgaussian(0.5), log = TRUE)
+dcopula_custom(d1, d2, p1, p2, copula = cgaussian(0.5), log = TRUE)
 
 # a count as the second margin
 y <- c(0, 3)
 d2 <- dpois(y, 2, log = TRUE); p2 <- ppois(y, 2)
-dcopula(d1, d2, p1, p2, copula = cgaussian(0.5), discrete = c(FALSE, TRUE), log = TRUE)
+dcopula_custom(d1, d2, p1, p2, copula = cgaussian(0.5), discrete = c(FALSE, TRUE), log = TRUE)
 
 # two counts
 x <- c(1, 4)
 d1 <- dpois(x, 3, log = TRUE); p1 <- ppois(x, 3)
-dcopula(d1, d2, p1, p2, copula = cgaussian(0.5), discrete = TRUE, log = TRUE)
+dcopula_custom(d1, d2, p1, p2, copula = cgaussian(0.5), discrete = TRUE, log = TRUE)
 }
 \references{
 Song, P. X.-K. (2000) Multivariate dispersion models generated from Gaussian copula.

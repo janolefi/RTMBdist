@@ -40,7 +40,7 @@ cop
 
 # two counts
 y1 <- c(0, 2, 5); y2 <- c(1, 3, 4)
-dcopula(dpois(y1, 2, log = TRUE), dpois(y2, 3, log = TRUE), ppois(y1, 2), ppois(y2, 3),
+dcopula_custom(dpois(y1, 2, log = TRUE), dpois(y2, 3, log = TRUE), ppois(y1, 2), ppois(y2, 3),
         copula = cbb1(0.5, 1.5), discrete = TRUE, log = TRUE)
 }
 \references{

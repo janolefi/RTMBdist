@@ -19,7 +19,7 @@ model. Its density is \eqn{c(u, v) = 1} and its h-functions are \eqn{h_1(v \mid 
 }
 \examples{
 cindep()
-dcopula(dnorm(0.3), dexp(1), pnorm(0.3), pexp(1), cindep())
+dcopula_custom(dnorm(0.3), dexp(1), pnorm(0.3), pexp(1), cindep())
 }
 \seealso{
 \code{\link[=dcopula]{dcopula()}}

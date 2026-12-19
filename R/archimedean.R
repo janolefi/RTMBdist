@@ -80,7 +80,7 @@ new_archimedean <- function(family, parameters, lphi, ldphi, ld2phi, lpsi) {
 #'
 #' # a count and a continuous margin
 #' x <- c(0.3, 1.2, 2.5); y <- c(1, 4, 6)
-#' dcopula(dexp(x, log = TRUE), dpois(y, 3, log = TRUE), pexp(x), ppois(y, 3),
+#' dcopula_custom(dexp(x, log = TRUE), dpois(y, 3, log = TRUE), pexp(x), ppois(y, 3),
 #'         copula = cjoe(2), discrete = c(FALSE, TRUE), log = TRUE)
 cjoe <- function(theta, rotation = 0) {
   # with w = (1 - t)^theta, the generator is phi(t) = -log(1 - w)
@@ -140,7 +140,7 @@ cjoe <- function(theta, rotation = 0) {
 #'
 #' # two counts
 #' y1 <- c(0, 2, 5); y2 <- c(1, 3, 4)
-#' dcopula(dpois(y1, 2, log = TRUE), dpois(y2, 3, log = TRUE), ppois(y1, 2), ppois(y2, 3),
+#' dcopula_custom(dpois(y1, 2, log = TRUE), dpois(y2, 3, log = TRUE), ppois(y1, 2), ppois(y2, 3),
 #'         copula = cbb1(0.5, 1.5), discrete = TRUE, log = TRUE)
 cbb1 <- function(theta, delta, rotation = 0) {
   # with z = -theta log t, the generator is phi(t) = (t^-theta - 1)^delta = (e^z - 1)^delta
