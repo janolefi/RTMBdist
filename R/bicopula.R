@@ -150,7 +150,10 @@ plot.bicopula <- function(x, margins = c("norm", "unif"), data = NULL, n = 100, 
   if (!is.null(data)) {
     data <- as.matrix(data)
     if (margins == "norm") data <- stats::qnorm(data)
-    graphics::points(data[, 1], data[, 2], pch = 16, cex = 0.5, col = "grey50")
+    graphics::points(data[, 1], data[, 2], pch = 16, cex = 0.5, col = "grey60")
+    # the contours again, on top of the points, so that lines and labels stay readable
+    args$add <- TRUE
+    do.call(graphics::contour, c(list(x = grid, y = grid, z = z), args))
   }
   invisible(list(x = grid, y = grid, z = z))
 }
