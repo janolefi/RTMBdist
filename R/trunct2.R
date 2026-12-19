@@ -38,9 +38,9 @@ dtrunct2 <- function(x, df, mu = 0, sigma = 1, min = -Inf, max = Inf, log = FALS
   if (!ad_context()) {
     args <- as.list(environment())
     simulation_check(args) # informative error message if likelihood in wrong order
-    if (df <= 0) stop("df must be strictly positive.")
-    if (sigma <= 0) stop("sigma must be strictly positive.")
-    if (min >= max) stop("min must be less than max.")
+    if (any(df <= 0)) stop("df must be strictly positive.")
+    if (any(sigma <= 0)) stop("sigma must be strictly positive.")
+    if (any(min >= max)) stop("min must be less than max.")
   }
 
   if (inherits(x, "simref")) {
@@ -72,9 +72,9 @@ dtrunct2 <- function(x, df, mu = 0, sigma = 1, min = -Inf, max = Inf, log = FALS
 ptrunct2 <- function(q, df, mu = 0, sigma = 1, min = -Inf, max = Inf, lower.tail = TRUE, log.p = FALSE) {
 
   if (!ad_context()) {
-    if (df <= 0) stop("df must be strictly positive.")
-    if (sigma <= 0) stop("sigma must be strictly positive.")
-    if (min >= max) stop("min must be less than max.")
+    if (any(df <= 0)) stop("df must be strictly positive.")
+    if (any(sigma <= 0)) stop("sigma must be strictly positive.")
+    if (any(min >= max)) stop("min must be less than max.")
   }
 
   cdf <- function(b) pt((b - mu) / sigma, df = df)
@@ -105,10 +105,10 @@ qtrunct2 <- function(p, df, mu = 0, sigma = 1, min = -Inf, max = Inf, lower.tail
   if (!lower.tail) p <- 1 - p
 
   if (!ad_context()) {
-    if (df <= 0) stop("df must be strictly positive.")
-    if (sigma <= 0) stop("sigma must be strictly positive.")
+    if (any(df <= 0)) stop("df must be strictly positive.")
+    if (any(sigma <= 0)) stop("sigma must be strictly positive.")
     if (any(p < 0 | p > 1)) stop("Probabilities must be in [0, 1].")
-    if (min >= max) stop("min must be less than max.")
+    if (any(min >= max)) stop("min must be less than max.")
   }
 
   cdf <- function(b) pt((b - mu) / sigma, df = df)
@@ -125,9 +125,9 @@ qtrunct2 <- function(p, df, mu = 0, sigma = 1, min = -Inf, max = Inf, lower.tail
 rtrunct2 <- function(n, df, mu = 0, sigma = 1, min = -Inf, max = Inf) {
 
   if (!ad_context()) {
-    if (df <= 0) stop("df must be strictly positive.")
-    if (sigma <= 0) stop("sigma must be strictly positive.")
-    if (min >= max) stop("min must be less than max.")
+    if (any(df <= 0)) stop("df must be strictly positive.")
+    if (any(sigma <= 0)) stop("sigma must be strictly positive.")
+    if (any(min >= max)) stop("min must be less than max.")
   }
 
   u <- runif(n)

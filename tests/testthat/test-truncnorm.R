@@ -46,3 +46,14 @@ test_that("truncnorm AD gradient is finite when a bound is infinite", {
   expect_equal(grad(-1, Inf), grad(-1, 1e8))
   expect_equal(grad(-Inf, Inf), grad(-1e8, 1e8))
 })
+
+test_that("truncnorm functions accept vector parameters", {
+  sd <- c(0.5, 1, 2); lo <- c(-1, 0, 0.5); hi <- c(1, 2, 3)
+  x <- c(0.2, 1, 1.5)
+  expect_equal(dtruncnorm(x, 0, sd, lo, hi), sapply(1:3, function(i) dtruncnorm(x[i], 0, sd[i], lo[i], hi[i])))
+  expect_equal(ptruncnorm(x, 0, sd, lo, hi), sapply(1:3, function(i) ptruncnorm(x[i], 0, sd[i], lo[i], hi[i])))
+  expect_equal(qtruncnorm(0.3, 0, sd, lo, hi), sapply(1:3, function(i) qtruncnorm(0.3, 0, sd[i], lo[i], hi[i])))
+  expect_length(rtruncnorm(3, 0, sd, lo, hi), 3)
+  expect_error(dtruncnorm(0, 0, c(1, -1)), "positive")
+  expect_error(dtruncnorm(0, 0, 1, c(0, 2), c(1, 1)), "less than")
+})

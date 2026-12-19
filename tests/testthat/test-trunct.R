@@ -41,3 +41,13 @@ test_that("trunct AD gradient is finite when a bound is infinite", {
   expect_false(any(is.nan(grad(-Inf, Inf))))
   expect_equal(grad(-1, Inf), grad(-1, 1e8))
 })
+
+test_that("trunct functions accept vector parameters", {
+  df <- c(1, 3, 10); lo <- c(-1, 0, 0.5); hi <- c(1, 2, 3)
+  x <- c(0.2, 1, 1.5)
+  expect_equal(dtrunct(x, df, lo, hi), sapply(1:3, function(i) dtrunct(x[i], df[i], lo[i], hi[i])))
+  expect_equal(ptrunct(x, df, lo, hi), sapply(1:3, function(i) ptrunct(x[i], df[i], lo[i], hi[i])))
+  expect_equal(qtrunct(0.3, df, lo, hi), sapply(1:3, function(i) qtrunct(0.3, df[i], lo[i], hi[i])))
+  expect_length(rtrunct(3, df, lo, hi), 3)
+  expect_error(dtrunct(0, c(1, -1)), "positive")
+})

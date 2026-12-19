@@ -38,7 +38,9 @@ dtruncnorm <- function(x, mean = 0, sd = 1, min = -Inf, max = Inf, log = FALSE) 
     args <- as.list(environment())
     simulation_check(args) # informative error message if likelihood in wrong order
     # ensure sd > 0
-    if (sd <= 0) stop("sd must be strictly positive.")
+    if (any(sd <= 0)) stop("sd must be strictly positive.")
+    # ensure min < max
+    if (any(min >= max)) stop("min must be less than max.")
   }
 
   # potentially escape to RNG or CDF
@@ -79,9 +81,9 @@ ptruncnorm <- function(q, mean = 0, sd = 1, min = -Inf, max = Inf, lower.tail = 
 
   if (!ad_context()) {
     # ensure sd > 0
-    if (sd <= 0) stop("sd must be strictly positive.")
+    if (any(sd <= 0)) stop("sd must be strictly positive.")
     # ensure min < max
-    if (min >= max) stop("min must be less than max.")
+    if (any(min >= max)) stop("min must be less than max.")
   }
 
   # normalisation constant: probability of being within [min, max]
@@ -109,7 +111,6 @@ ptruncnorm <- function(q, mean = 0, sd = 1, min = -Inf, max = Inf, lower.tail = 
 #'            lower.tail = TRUE, log.p = FALSE)
 #' @importFrom RTMB pnorm qnorm
 qtruncnorm <- function(p, mean = 0, sd = 1, min = -Inf, max = Inf, lower.tail = TRUE, log.p = FALSE) {
-  if (sd <= 0) stop("Standard deviation 'sd' must be positive.")
 
   # Handle log.p and lower.tail
   if (log.p) p <- exp(p)
@@ -117,11 +118,11 @@ qtruncnorm <- function(p, mean = 0, sd = 1, min = -Inf, max = Inf, lower.tail = 
 
   if (!ad_context()) {
     # ensure sd > 0
-    if (sd <= 0) stop("sd must be strictly positive.")
+    if (any(sd <= 0)) stop("sd must be strictly positive.")
     # Check that probabilities are in [0, 1]
     if (any(p < 0 | p > 1)) stop("Probabilities must be between 0 and 1.")
     # ensure min < max
-    if (min >= max) stop("min must be less than max.")
+    if (any(min >= max)) stop("min must be less than max.")
   }
 
   # normalisation constant
@@ -146,9 +147,9 @@ rtruncnorm <- function(n, mean = 0, sd = 1, min = -Inf, max = Inf) {
 
   if (!ad_context()) {
     # ensure sd > 0
-    if (sd <= 0) stop("sd must be strictly positive.")
+    if (any(sd <= 0)) stop("sd must be strictly positive.")
     # ensure min < max
-    if (min >= max) stop("min must be less than max.")
+    if (any(min >= max)) stop("min must be less than max.")
   }
 
   u <- runif(n)

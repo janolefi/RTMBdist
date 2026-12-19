@@ -50,3 +50,13 @@ test_that("ptrunct2 has the right gradient at q = mu", {
   check_ad_cdf(ptrunct2, dtrunct2, c(-1, 0, 0.5, 1.5), mu = 0, sigma = 1, df = 5,
                .fixed = list(min = -2, max = 2))
 })
+
+test_that("trunct2 functions accept vector parameters", {
+  df <- c(1, 3, 10); sigma <- c(0.5, 1, 2); lo <- c(-1, 0, 0.5); hi <- c(1, 2, 3)
+  x <- c(0.2, 1, 1.5)
+  expect_equal(dtrunct2(x, df, 0, sigma, lo, hi), sapply(1:3, function(i) dtrunct2(x[i], df[i], 0, sigma[i], lo[i], hi[i])))
+  expect_equal(ptrunct2(x, df, 0, sigma, lo, hi), sapply(1:3, function(i) ptrunct2(x[i], df[i], 0, sigma[i], lo[i], hi[i])))
+  expect_equal(qtrunct2(0.3, df, 0, sigma, lo, hi), sapply(1:3, function(i) qtrunct2(0.3, df[i], 0, sigma[i], lo[i], hi[i])))
+  expect_length(rtrunct2(3, df, 0, sigma, lo, hi), 3)
+  expect_error(dtrunct2(0, 3, 0, c(1, -1)), "positive")
+})
