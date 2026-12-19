@@ -4,7 +4,7 @@
 #' the Bhattacharjee distribution, the sum of a uniform and a normal random variable.
 #'
 #' @details
-#' \code{dbhatt} and \code{pbhatt} allow for automatic differentiation with \code{RTMB}.
+#' \code{dbhatt}, \code{pbhatt} and \code{qbhatt} allow for automatic differentiation with \code{RTMB}.
 #' \code{qbhatt} inverts \code{pbhatt} numerically, as there is no closed-form quantile
 #' function.
 #'
@@ -103,21 +103,12 @@ pbhatt <- function(q, mu = 0, sigma = 1, a = 1, lower.tail = TRUE, log.p = FALSE
 #' @export
 qbhatt <- function(p, mu = 0, sigma = 1, a = 1, lower.tail = TRUE, log.p = FALSE) {
 
-  check_bhatt(sigma, a)
+  if (!ad_context()) check_bhatt(sigma, a)
 
-  if (log.p) p <- exp(p)
-  if (any(p < 0 | p > 1)) stop("p must be in [0, 1]")
-
-  # standardised quantile: the cdf is 0 and 1 at the ends of the search interval
-  q_std <- function(p, a) {
-    if (p == 0) return(-Inf)
-    if (p == 1) return(Inf)
-    stats::uniroot(function(z) pbhatt(z, a = a) - p, c(-1, 1) * (a + 40), tol = 1e-12)$root
-  }
-  z <- mapply(q_std, p, a / sigma)
-
-  if (!lower.tail) z <- -z # by symmetry
-  mu + sigma * z
+  # (X - mu) / sigma is Bhattacharjee with location 0, scale 1 and half-width a / sigma
+  cdf <- function(z, a, unused, lower.tail) pbhatt(z, 0, 1, a, lower.tail = lower.tail)
+  root_quantile(p, cdf, location = mu, scale = sigma, shape1 = a / sigma,
+                lower.tail = lower.tail, log.p = log.p)
 }
 
 #' @rdname bhatt

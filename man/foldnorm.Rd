@@ -4,12 +4,15 @@
 \alias{foldnorm}
 \alias{dfoldnorm}
 \alias{pfoldnorm}
+\alias{qfoldnorm}
 \alias{rfoldnorm}
 \title{Folded normal distribution}
 \usage{
 dfoldnorm(x, mu = 0, sigma = 1, log = FALSE)
 
 pfoldnorm(q, mu = 0, sigma = 1, lower.tail = TRUE, log.p = FALSE)
+
+qfoldnorm(p, mu = 0, sigma = 1, lower.tail = TRUE, log.p = FALSE)
 
 rfoldnorm(n, mu = 0, sigma = 1)
 }
@@ -24,19 +27,20 @@ rfoldnorm(n, mu = 0, sigma = 1)
 
 \item{lower.tail}{logical; if \code{TRUE}, probabilities are \eqn{P[X \le x]}, otherwise, \eqn{P[X > x]}.}
 
-\item{n}{number of random values to return}
-
 \item{p}{vector of probabilities}
+
+\item{n}{number of random values to return}
 }
 \value{
-\code{dfoldnorm} gives the density, \code{pfoldnorm} gives the distribution function, and \code{rfoldnorm} generates random deviates.
+\code{dfoldnorm} gives the density, \code{pfoldnorm} gives the distribution function, \code{qfoldnorm} gives the quantile function, and \code{rfoldnorm} generates random deviates.
 }
 \description{
-Density, distribution function, and random generation for
+Density, distribution function, quantile function, and random generation for
 the folded normal distribution.
 }
 \details{
-This implementation of \code{dfoldnorm} allows for automatic differentiation with \code{RTMB}.
+This implementation of \code{dfoldnorm}, \code{pfoldnorm} and \code{qfoldnorm} allows for automatic differentiation with \code{RTMB}.
+\code{qfoldnorm} inverts \code{pfoldnorm} numerically, as there is no closed-form quantile function.
 
 \deqn{f(x;\,\mu,\sigma) = \frac{1}{\sigma\sqrt{2\pi}}\left[\exp\!\left(-\frac{(x-\mu)^2}{2\sigma^2}\right) + \exp\!\left(-\frac{(x+\mu)^2}{2\sigma^2}\right)\right], \quad x \geq 0.}
 
@@ -47,6 +51,7 @@ of the \link[=halft]{half-t} as its degrees of freedom grow.
 x <- rfoldnorm(1, 1, 2)
 d <- dfoldnorm(x, 1, 2)
 p <- pfoldnorm(x, 1, 2)
+q <- qfoldnorm(p, 1, 2)
 }
 \seealso{
 \link{halft}, \link{halfcauchy}

@@ -1,10 +1,11 @@
 #' Folded normal distribution
 #'
-#' Density, distribution function, and random generation for
+#' Density, distribution function, quantile function, and random generation for
 #' the folded normal distribution.
 #'
 #' @details
-#' This implementation of \code{dfoldnorm} allows for automatic differentiation with \code{RTMB}.
+#' This implementation of \code{dfoldnorm}, \code{pfoldnorm} and \code{qfoldnorm} allows for automatic differentiation with \code{RTMB}.
+#' \code{qfoldnorm} inverts \code{pfoldnorm} numerically, as there is no closed-form quantile function.
 #'
 #' \deqn{f(x;\,\mu,\sigma) = \frac{1}{\sigma\sqrt{2\pi}}\left[\exp\!\left(-\frac{(x-\mu)^2}{2\sigma^2}\right) + \exp\!\left(-\frac{(x+\mu)^2}{2\sigma^2}\right)\right], \quad x \geq 0.}
 #'
@@ -22,12 +23,13 @@
 #' @param lower.tail logical; if \code{TRUE}, probabilities are \eqn{P[X \le x]}, otherwise, \eqn{P[X > x]}.
 #'
 #' @return
-#' \code{dfoldnorm} gives the density, \code{pfoldnorm} gives the distribution function, and \code{rfoldnorm} generates random deviates.
+#' \code{dfoldnorm} gives the density, \code{pfoldnorm} gives the distribution function, \code{qfoldnorm} gives the quantile function, and \code{rfoldnorm} generates random deviates.
 #'
 #' @examples
 #' x <- rfoldnorm(1, 1, 2)
 #' d <- dfoldnorm(x, 1, 2)
 #' p <- pfoldnorm(x, 1, 2)
+#' q <- qfoldnorm(p, 1, 2)
 #' @name foldnorm
 NULL
 
@@ -77,13 +79,29 @@ pfoldnorm <- function(q, mu = 0, sigma = 1, lower.tail = TRUE, log.p = FALSE) {
 
   # zero below the support, with an indicator instead of p[q < 0] <- 0, so that p can also
   # be taped in q (comparisons of AD variables are not allowed)
-  denom <- sqrt(2) * sigma
-  p <- 0.5 * (erf((q + mu) / denom) + erf((q - mu) / denom)) * (1 - smaller(q, 0))
+  neg <- smaller(q, 0)
+  if (lower.tail) {
+    denom <- sqrt(2) * sigma
+    p <- 0.5 * (erf((q + mu) / denom) + erf((q - mu) / denom)) * (1 - neg)
+  } else {
+    # the upper tail directly, which stays accurate far in the tail (unlike 1 - p)
+    p <- (RTMB::pnorm((mu - q) / sigma) + RTMB::pnorm(-(q + mu) / sigma)) * (1 - neg) + neg
+  }
 
-  if (!lower.tail) p <- 1 - p
   if (log.p) p <- log(p)
 
   return(p)
+}
+#' @rdname foldnorm
+#' @export
+qfoldnorm <- function(p, mu = 0, sigma = 1, lower.tail = TRUE, log.p = FALSE) {
+  if (!ad_context()) {
+    if (any(sigma <= 0)) stop("sigma must be positive.")
+  }
+  # X / sigma is folded normal with location mu / sigma and scale 1
+  cdf <- function(z, m, unused, lower.tail) pfoldnorm(z, m, 1, lower.tail = lower.tail)
+  root_quantile(p, cdf, scale = sigma, shape1 = mu / sigma, support = "positive",
+                lower.tail = lower.tail, log.p = log.p)
 }
 #' @rdname foldnorm
 #' @export

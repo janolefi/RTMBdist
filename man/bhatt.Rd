@@ -42,7 +42,7 @@ Density, distribution function, quantile function, and random generation for
 the Bhattacharjee distribution, the sum of a uniform and a normal random variable.
 }
 \details{
-\code{dbhatt} and \code{pbhatt} allow for automatic differentiation with \code{RTMB}.
+\code{dbhatt}, \code{pbhatt} and \code{qbhatt} allow for automatic differentiation with \code{RTMB}.
 \code{qbhatt} inverts \code{pbhatt} numerically, as there is no closed-form quantile
 function.
 

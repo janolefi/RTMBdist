@@ -41,7 +41,7 @@ Density, distribution function, quantile function, and random generation for
 the exponentially modified Gaussian distribution.
 }
 \details{
-This implementation of \code{dexgauss} and \code{pexgauss} allows for automatic differentiation with \code{RTMB}.
+This implementation of \code{dexgauss}, \code{pexgauss} and \code{qexgauss} allows for automatic differentiation with \code{RTMB}.
 \code{qexgauss} inverts \code{pexgauss} numerically, as the exponentially modified
 Gaussian has no closed-form quantile function.
 The parameterisation follows the \code{exGAUS} family of the \code{gamlss.dist}
