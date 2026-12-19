@@ -54,14 +54,6 @@ rskewt2(n, mean = 0, sd = 1, skew = 0, df = 100)
   logical; if `TRUE`, probabilities/ densities \\p\\ are returned as
   \\\log(p)\\.
 
-- method:
-
-  an integer value between 0 and 5 which selects the computing method;
-  see ‘Details’ in the [`pst`](https://rdrr.io/pkg/sn/man/dst.html)
-  documentation below for the meaning of these values. If method=0
-  (default value), an automatic choice is made among the four actual
-  computing methods, depending on the other arguments.
-
 - lower.tail:
 
   logical; if `TRUE`, probabilities are \\P\[X \le x\]\\, otherwise,
@@ -71,10 +63,11 @@ rskewt2(n, mean = 0, sd = 1, skew = 0, df = 100)
 
   vector of probabilities
 
-- tol:
+- tol, method:
 
-  a scalar value which regulates the accuracy of the result of qsn,
-  measured on the probability scale.
+  ignored; kept so that code written for earlier versions, which used
+  [`sn::pst`](https://rdrr.io/pkg/sn/man/dst.html) and
+  [`sn::qst`](https://rdrr.io/pkg/sn/man/dst.html), still runs.
 
 - n:
 
@@ -93,14 +86,10 @@ see pp. 411-412 of Rigby et al. (2019) and the version implemented in
 the `sn` package. However, it is reparameterised in terms of a standard
 deviation parameter `sd` rather than just a scale parameter `sigma`.
 Details of this reparameterisation are given below. This implementation
-of `dskewt2` allows for automatic differentiation with `RTMB` while the
-other functions are imported from the `sn` package. When called during
-AD taping, `pskewt2` instead integrates the density numerically with the
-AD-compatible
-[`integrate`](https://rdrr.io/pkg/RTMB/man/ADintegrate.html) of `RTMB`,
-which makes it AD-compatible as well. The `method` argument is then
-ignored. See `sn::`[`dst`](https://rdrr.io/pkg/sn/man/dst.html) for more
-details.
+of `dskewt2`, `pskewt2` and `qskewt2` allows for automatic
+differentiation with `RTMB`, see
+[`skewt`](https://janolefi.github.io/RTMBdist/reference/skewt.md). See
+`sn::`[`dst`](https://rdrr.io/pkg/sn/man/dst.html) for more details.
 
 For given `skew` \\= \alpha\\ and `df` = \\\nu\\, define \$\$ \delta =
 \alpha / \sqrt{1 + \alpha^2}, \qquad b\_\nu = \sqrt{\nu / \pi}\\

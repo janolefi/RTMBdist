@@ -191,6 +191,55 @@
   [`dcopula()`](https://janolefi.github.io/RTMBdist/reference/dcopula.md)
   uses them when simulating.
 
+- [`pskewnorm()`](https://janolefi.github.io/RTMBdist/reference/skewnorm.md)
+  is now computed through Owen’s T function by Gauss-Legendre quadrature
+  with 20 nodes, rather than with
+  [`sn::psn()`](https://rdrr.io/pkg/sn/man/dsn.html) (or, under AD, by
+  integrating the density numerically). It agrees with
+  [`sn::psn()`](https://rdrr.io/pkg/sn/man/dsn.html) to about 1e-15, is
+  about 20 times faster than
+  [`sn::psn()`](https://rdrr.io/pkg/sn/man/dsn.html), and keeps its
+  relative accuracy far out in both tails, which
+  [`sn::psn()`](https://rdrr.io/pkg/sn/man/dsn.html) did not in the
+  light tail. `lower.tail = FALSE` computes the upper tail directly.
+  [`qskewnorm()`](https://janolefi.github.io/RTMBdist/reference/skewnorm.md)
+  now inverts
+  [`pskewnorm()`](https://janolefi.github.io/RTMBdist/reference/skewnorm.md)
+  with `root_quantile()`, so it works under AD too, with exact first and
+  second derivatives. It is accurate down to `p = 1e-300` in both tails,
+  where [`sn::qsn()`](https://rdrr.io/pkg/sn/man/dsn.html) was far off
+  (-1.99e13 instead of -1.73 at `p = 1e-20`, `alpha = 5`) or did not
+  converge (e.g. `alpha = 50`), and it is about 3 times faster for 1000
+  values.
+
+- [`pskewt()`](https://janolefi.github.io/RTMBdist/reference/skewt.md)
+  is now computed the same way, with the bivariate t in place of the
+  bivariate normal, by Gauss-Legendre quadrature with 28 nodes, rather
+  than with [`sn::pst()`](https://rdrr.io/pkg/sn/man/dst.html) (or,
+  under AD, by integrating the density numerically). It agrees with
+  [`sn::pst()`](https://rdrr.io/pkg/sn/man/dst.html) where that is exact
+  (integer `df`) and with numerical integration of the density to about
+  1e-12 relative error, also far out in both tails (to about 1e-10 near
+  the median for `df` in the hundreds and beyond, where the accuracy of
+  [`pt.ad()`](https://janolefi.github.io/RTMBdist/reference/t2.md)
+  limits it), and it is about 12 times faster than the `sn` version.
+  [`qskewt()`](https://janolefi.github.io/RTMBdist/reference/skewt.md)
+  now inverts
+  [`pskewt()`](https://janolefi.github.io/RTMBdist/reference/skewt.md)
+  with `root_quantile()`, so it works under AD too, with exact
+  derivatives with respect to `p`, `skew` and `df`. It is accurate down
+  to `p = 1e-300` in both tails, where
+  [`sn::qst()`](https://rdrr.io/pkg/sn/man/dst.html) was off (e.g. the
+  `1e-8` quantile at `skew = 3`, `df = 4.5` had probability `3.5e-9`),
+  but at about 0.1 s for 1000 values it is slower than
+  [`sn::qst()`](https://rdrr.io/pkg/sn/man/dst.html). The same holds for
+  [`pskewt2()`](https://janolefi.github.io/RTMBdist/reference/skewt2.md)
+  and
+  [`qskewt2()`](https://janolefi.github.io/RTMBdist/reference/skewt2.md).
+  The `method` and `tol` arguments are now ignored, and `sn` is no
+  longer imported. `root_quantile()` now searches up to `|z| = 5e303`,
+  so that heavy tails reach `p = 1e-300`.
+
 - [`pexgauss()`](https://janolefi.github.io/RTMBdist/reference/exgauss.md)
   no longer returns `NaN` far in the lower tail, where an exponential
   term overflowed (`Inf * 0`), and

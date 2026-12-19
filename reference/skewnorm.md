@@ -59,12 +59,11 @@ generates random deviates.
 
 ## Details
 
-This implementation of `dskewnorm` allows for automatic differentiation
-with `RTMB` while the other functions are imported from the `sn`
-package. When called during AD taping, `pskewnorm` instead integrates
-the density numerically with the AD-compatible
-[`integrate`](https://rdrr.io/pkg/RTMB/man/ADintegrate.html) of `RTMB`,
-which makes it AD-compatible as well. See
+This implementation of `dskewnorm`, `pskewnorm` and `qskewnorm` allows
+for automatic differentiation with `RTMB`. `pskewnorm` writes the
+distribution function with Owen's T function, which is computed by
+Gauss-Legendre quadrature such that both tails keep their relative
+accuracy far out, and `qskewnorm` inverts `pskewnorm` numerically. See
 `sn::`[`dsn`](https://rdrr.io/pkg/sn/man/dsn.html) for more details.
 
 \$\$f(x;\\\xi,\omega,\alpha) =

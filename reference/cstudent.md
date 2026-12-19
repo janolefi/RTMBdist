@@ -106,6 +106,7 @@ dcopula_custom(d1, d2, p1, p2, copula = cstudent(0.5, df = 4), log = TRUE)
 # a count as the second margin
 y <- c(0, 3)
 d2 <- dpois(y, 2, log = TRUE); p2 <- ppois(y, 2)
-dcopula_custom(d1, d2, p1, p2, copula = cstudent(0.5, df = 4), discrete = c(FALSE, TRUE), log = TRUE)
+dcopula_custom(d1, d2, p1, p2, copula = cstudent(0.5, df = 4),
+               discrete = c(FALSE, TRUE), log = TRUE)
 #> [1] -3.064331 -2.584558
 ```

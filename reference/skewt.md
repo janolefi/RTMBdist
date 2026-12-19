@@ -44,14 +44,6 @@ rskewt(n, mu = 0, sigma = 1, skew = 0, df = 100)
   logical; if `TRUE`, probabilities/ densities \\p\\ are returned as
   \\\log(p)\\.
 
-- method:
-
-  an integer value between 0 and 5 which selects the computing method;
-  see ‘Details’ in the [`pst`](https://rdrr.io/pkg/sn/man/dst.html)
-  documentation below for the meaning of these values. If method=0
-  (default value), an automatic choice is made among the four actual
-  computing methods, depending on the other arguments.
-
 - lower.tail:
 
   logical; if `TRUE`, probabilities are \\P\[X \le x\]\\, otherwise,
@@ -61,10 +53,11 @@ rskewt(n, mu = 0, sigma = 1, skew = 0, df = 100)
 
   vector of probabilities
 
-- tol:
+- tol, method:
 
-  a scalar value which regulates the accuracy of the result of qsn,
-  measured on the probability scale.
+  ignored; kept so that code written for earlier versions, which used
+  [`sn::pst`](https://rdrr.io/pkg/sn/man/dst.html) and
+  [`sn::qst`](https://rdrr.io/pkg/sn/man/dst.html), still runs.
 
 - n:
 
@@ -80,14 +73,13 @@ deviates.
 
 This corresponds to the skew t type 2 distribution in GAMLSS (`ST2`),
 see pp. 411-412 of Rigby et al. (2019) and the version implemented in
-the `sn` package. This implementation of `dskewt` allows for automatic
-differentiation with `RTMB` while the other functions are imported from
-the `sn` package. When called during AD taping, `pskewt` instead
-integrates the density numerically with the AD-compatible
-[`integrate`](https://rdrr.io/pkg/RTMB/man/ADintegrate.html) of `RTMB`,
-which makes it AD-compatible as well. The `method` argument is then
-ignored. See `sn::`[`dst`](https://rdrr.io/pkg/sn/man/dst.html) for more
-details.
+the `sn` package. This implementation of `dskewt`, `pskewt` and `qskewt`
+allows for automatic differentiation with `RTMB`. `pskewt` writes the
+distribution function as a one-dimensional integral (the skew t analogue
+of Owen's T function), which is computed by Gauss-Legendre quadrature
+such that both tails keep their relative accuracy far out, and `qskewt`
+inverts `pskewt` numerically. See
+`sn::`[`dst`](https://rdrr.io/pkg/sn/man/dst.html) for more details.
 
 \$\$f(x;\\\mu,\sigma,\lambda,\nu) = \frac{2}{\sigma}\\
 f_t\\\left(\frac{x-\mu}{\sigma};\\\nu\right)
