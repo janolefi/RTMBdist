@@ -36,7 +36,7 @@ dgumbel <- function(x, location = 0, scale = 1, log = FALSE) {
   if(!ad_context()) {
     args <- as.list(environment())
     simulation_check(args) # informative error message if likelihood in wrong order
-    if(scale <= 0) stop("Scale parameter must be positive.")
+    if(any(scale <= 0)) stop("Scale parameter must be positive.")
   }
 
   # potentially escape to RNG or CDF
@@ -58,7 +58,7 @@ dgumbel <- function(x, location = 0, scale = 1, log = FALSE) {
 #' @export
 pgumbel <- function(q, location = 0, scale = 1, lower.tail = TRUE, log.p = FALSE) {
   if(!ad_context()) {
-    if(scale <= 0) stop("Scale parameter must be positive.")
+    if(any(scale <= 0)) stop("Scale parameter must be positive.")
   }
 
   z <- (q - location) / scale
@@ -74,7 +74,7 @@ pgumbel <- function(q, location = 0, scale = 1, lower.tail = TRUE, log.p = FALSE
 #' @export
 qgumbel <- function(p, location = 0, scale = 1, lower.tail = TRUE, log.p = FALSE) {
   if(!ad_context()) {
-    if(scale <= 0) stop("Scale parameter must be positive.")
+    if(any(scale <= 0)) stop("Scale parameter must be positive.")
   }
 
   if(log.p) p <- exp(p)
@@ -87,7 +87,7 @@ qgumbel <- function(p, location = 0, scale = 1, lower.tail = TRUE, log.p = FALSE
 #' @importFrom stats runif
 rgumbel <- function(n, location = 0, scale = 1) {
   if(!ad_context()) {
-    if(scale <= 0) stop("Scale parameter must be positive.")
+    if(any(scale <= 0)) stop("Scale parameter must be positive.")
   }
 
   u <- runif(n)
