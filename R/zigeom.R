@@ -15,6 +15,7 @@
 #' @seealso [ztgeom], [hgeom], [zinbinom], [zipois]
 #'
 #' @param x,q integer vector of counts
+#' @param p vector of probabilities.
 #' @param n number of random values to return.
 #' @param prob probability of success in each trial, in (0,1]
 #' @param zeroprob zero-inflation probability between 0 and 1
@@ -23,12 +24,14 @@
 #'
 #' @return
 #' \code{dzigeom} gives the probability mass function, \code{pzigeom} gives the distribution function, and \code{rzigeom} generates random deviates.
+#' \code{qzigeom} gives the quantile function, for numbers only (not for automatic differentiation).
 #'
 #' @examples
 #' set.seed(123)
 #' x <- rzigeom(5, prob = 0.3, zeroprob = 0.4)
 #' d <- dzigeom(x, prob = 0.3, zeroprob = 0.4)
 #' p <- pzigeom(x, prob = 0.3, zeroprob = 0.4)
+#' q <- qzigeom(p, prob = 0.3, zeroprob = 0.4)
 #' @name zigeom
 NULL
 #' @rdname zigeom
@@ -72,6 +75,20 @@ pzigeom <- function(q, prob, zeroprob = 0, lower.tail = TRUE, log.p = FALSE) {
   if (log.p) p <- log(p)
   return(p)
 }
+#' @rdname zigeom
+#' @export
+qzigeom <- function(p, prob, zeroprob = 0, lower.tail = TRUE, log.p = FALSE) {
+  p <- count_q_input(p, lower.tail, log.p, "qzigeom", prob, zeroprob)
+  # one value per element of the longest input
+  n <- max(lengths(list(p, prob, zeroprob)))
+  p <- rep_len(p, n); prob <- rep_len(prob, n); zeroprob <- rep_len(zeroprob, n)
+  pfam <- function(k) pzigeom(k, prob, zeroprob) # the family's cdf
+  pfam(0) # checks the parameters before the base functions warn
+  qbase <- function(pb) stats::qgeom(pb, prob) # quantile of the base distribution
+  F0 <- stats::dgeom(0, prob) # its probability of zero
+  zi_quantile(p, zeroprob, F0, qbase, pfam)
+}
+
 #' @rdname zigeom
 #' @export
 #' @importFrom stats runif

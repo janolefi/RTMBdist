@@ -22,6 +22,7 @@
 #'
 #' @param x integer vector of counts
 #' @param q vector of quantiles.
+#' @param p vector of probabilities.
 #' @param lower.tail logical; if \code{TRUE} (default), probabilities are \eqn{P[X \le q]}, otherwise \eqn{P[X > q]}.
 #' @param log.p logical; if \code{TRUE}, probabilities are returned on the log scale.
 #' @param n number of random values to return.
@@ -32,12 +33,14 @@
 #'
 #' @return
 #' \code{dzibetabinom} gives the probability mass function, \code{pzibetabinom} gives the distribution function, and \code{rzibetabinom} generates random deviates.
+#' \code{qzibetabinom} gives the quantile function, for numbers only (not for automatic differentiation).
 #'
 #' @examples
 #' set.seed(123)
 #' x <- rzibetabinom(5, size = 10, shape1 = 2, shape2 = 3, zeroprob = 0.3)
 #' d <- dzibetabinom(x, size = 10, shape1 = 2, shape2 = 3, zeroprob = 0.3)
 #' p <- pzibetabinom(x, size = 10, shape1 = 2, shape2 = 3, zeroprob = 0.3)
+#' q <- qzibetabinom(p, size = 10, shape1 = 2, shape2 = 3, zeroprob = 0.3)
 #' @name zibetabinom
 NULL
 #' @rdname zibetabinom
@@ -82,6 +85,20 @@ pzibetabinom <- function(q, size, shape1, shape2, zeroprob = 0, lower.tail = TRU
   discrete_cdf(dzibetabinom, q, list(size = size, shape1 = shape1, shape2 = shape2, zeroprob = zeroprob),
                upper = size, lower.tail = lower.tail, log.p = log.p)
 }
+#' @rdname zibetabinom
+#' @export
+qzibetabinom <- function(p, size, shape1, shape2, zeroprob = 0, lower.tail = TRUE, log.p = FALSE) {
+  p <- count_q_input(p, lower.tail, log.p, "qzibetabinom", size, shape1, shape2, zeroprob)
+  # one value per element of the longest input
+  n <- max(lengths(list(p, size, shape1, shape2, zeroprob)))
+  p <- rep_len(p, n); size <- rep_len(size, n); shape1 <- rep_len(shape1, n); shape2 <- rep_len(shape2, n); zeroprob <- rep_len(zeroprob, n)
+  pfam <- function(k) pzibetabinom(k, size, shape1, shape2, zeroprob) # the family's cdf
+  pfam(0) # checks the parameters before the base functions warn
+  qbase <- function(pb) qbetabinom(pb, size, shape1, shape2) # quantile of the base distribution
+  F0 <- dbetabinom(0, size, shape1, shape2) # its probability of zero
+  zi_quantile(p, zeroprob, F0, qbase, pfam)
+}
+
 #' @rdname zibetabinom
 #' @export
 #' @importFrom stats runif

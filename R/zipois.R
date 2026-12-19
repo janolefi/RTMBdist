@@ -10,6 +10,7 @@
 #' where \eqn{p_0} is \code{zeroprob}.
 #'
 #' @param x,q integer vector of counts
+#' @param p vector of probabilities.
 #' @param n number of random values to return.
 #' @param lambda vector of (non-negative) means
 #' @param zeroprob zero-inflation probability between 0 and 1
@@ -18,12 +19,14 @@
 #'
 #' @return
 #' \code{dzipois} gives the probability mass function, \code{pzipois} gives the distribution function, and \code{rzipois} generates random deviates.
+#' \code{qzipois} gives the quantile function, for numbers only (not for automatic differentiation).
 #'
 #' @examples
 #' set.seed(123)
 #' x <- rzipois(1, 0.5, 1)
 #' d <- dzipois(x, 0.5, 1)
 #' p <- pzipois(x, 0.5, 1)
+#' q <- qzipois(p, 0.5, 1)
 #' @name zipois
 NULL
 #' @rdname zipois
@@ -71,6 +74,20 @@ pzipois <- function(q, lambda, zeroprob = 0, lower.tail = TRUE, log.p = FALSE) {
   if (log.p) p <- log(p)
   return(p)
 }
+#' @rdname zipois
+#' @export
+qzipois <- function(p, lambda, zeroprob = 0, lower.tail = TRUE, log.p = FALSE) {
+  p <- count_q_input(p, lower.tail, log.p, "qzipois", lambda, zeroprob)
+  # one value per element of the longest input
+  n <- max(lengths(list(p, lambda, zeroprob)))
+  p <- rep_len(p, n); lambda <- rep_len(lambda, n); zeroprob <- rep_len(zeroprob, n)
+  pfam <- function(k) pzipois(k, lambda, zeroprob) # the family's cdf
+  pfam(0) # checks the parameters before the base functions warn
+  qbase <- function(pb) stats::qpois(pb, lambda) # quantile of the base distribution
+  F0 <- stats::dpois(0, lambda) # its probability of zero
+  zi_quantile(p, zeroprob, F0, qbase, pfam)
+}
+
 #' @rdname zipois
 #' @importFrom stats runif rpois
 #' @export

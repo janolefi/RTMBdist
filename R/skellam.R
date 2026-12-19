@@ -24,6 +24,7 @@
 #'
 #' @param x integer vector of counts
 #' @param q vector of quantiles
+#' @param p vector of probabilities.
 #' @param lower.tail logical; if \code{TRUE} (default), probabilities are \eqn{P[X \le q]}, otherwise \eqn{P[X > q]}.
 #' @param log.p logical; if \code{TRUE}, probabilities are returned on the log scale.
 #' @param n number of random values to return.
@@ -32,11 +33,13 @@
 #'
 #' @return
 #' \code{dskellam} gives the probability mass function, \code{pskellam} gives the distribution function, and \code{rskellam} generates random deviates.
+#' \code{qskellam} gives the quantile function, for numbers only (not for automatic differentiation).
 #'
 #' @examples
 #' x <- rskellam(1, 2, 3)
 #' d <- dskellam(x, 2, 3)
 #' p <- pskellam(x, 2, 3)
+#' q <- qskellam(p, 2, 3)
 #' @name skellam
 NULL
 #' @rdname skellam
@@ -129,6 +132,18 @@ pskellam <- function(q, mu1, mu2, lower.tail = TRUE, log.p = FALSE) {
   }
   if (anyNA(q)) p[is.na(q)] <- NA
   p
+}
+
+#' @rdname skellam
+#' @export
+qskellam <- function(p, mu1, mu2, lower.tail = TRUE, log.p = FALSE) {
+  p <- count_q_input(p, lower.tail, log.p, "qskellam", mu1, mu2)
+  # one value per element of the longest input
+  n <- max(lengths(list(p, mu1, mu2)))
+  p <- rep_len(p, n); mu1 <- rep_len(mu1, n); mu2 <- rep_len(mu2, n)
+  # no lower end: start 8 standard deviations below the mean, where one pskellam() is cheap to sum from
+  start <- floor(mu1 - mu2 - 8 * sqrt(mu1 + mu2)) - 5
+  count_walk(p, dskellam, pskellam, list(mu1 = mu1, mu2 = mu2), lower_end = -Inf, start = start)
 }
 
 #' @rdname skellam

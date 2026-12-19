@@ -4,12 +4,15 @@
 \alias{waring}
 \alias{dwaring}
 \alias{pwaring}
+\alias{qwaring}
 \alias{rwaring}
 \title{Waring distribution}
 \usage{
 dwaring(x, mu = 2, sigma = 2, log = FALSE)
 
 pwaring(q, mu = 2, sigma = 2, lower.tail = TRUE, log.p = FALSE)
+
+qwaring(p, mu = 2, sigma = 2, lower.tail = TRUE, log.p = FALSE)
 
 rwaring(n, mu = 2, sigma = 2)
 }
@@ -24,10 +27,13 @@ rwaring(n, mu = 2, sigma = 2)
 
 \item{lower.tail}{logical; if \code{TRUE} (default), probabilities are \eqn{P[X \le x]}, otherwise \eqn{P[X > x]}.}
 
+\item{p}{vector of probabilities.}
+
 \item{n}{number of random values to return (for \code{rwaring}).}
 }
 \value{
 \code{dwaring} gives the probability mass function, \code{pwaring} gives the distribution function, and \code{rwaring} generates random deviates.
+\code{qwaring} gives the quantile function, for numbers only (not for automatic differentiation).
 }
 \description{
 Probability mass function, distribution function, and random generation for
@@ -58,6 +64,7 @@ set.seed(123)
 x <- rwaring(5, mu = 2, sigma = 0.5)
 d <- dwaring(x, mu = 2, sigma = 0.5)
 p <- pwaring(x, mu = 2, sigma = 0.5)
+q <- qwaring(p, mu = 2, sigma = 0.5)
 }
 \references{
 Irwin, J. O. (1963) The place of mathematics in medical and biological

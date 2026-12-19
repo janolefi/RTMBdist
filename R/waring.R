@@ -34,6 +34,7 @@
 #' @seealso [yules], [bnbinom2], [bnbinom]
 #'
 #' @param x,q vector of non-negative counts.
+#' @param p vector of probabilities.
 #' @param n number of random values to return (for \code{rwaring}).
 #' @param mu mean parameter, must be positive.
 #' @param sigma dispersion parameter, must be positive. The variance is finite only for \code{sigma < 1}.
@@ -42,12 +43,14 @@
 #'
 #' @return
 #' \code{dwaring} gives the probability mass function, \code{pwaring} gives the distribution function, and \code{rwaring} generates random deviates.
+#' \code{qwaring} gives the quantile function, for numbers only (not for automatic differentiation).
 #'
 #' @examples
 #' set.seed(123)
 #' x <- rwaring(5, mu = 2, sigma = 0.5)
 #' d <- dwaring(x, mu = 2, sigma = 0.5)
 #' p <- pwaring(x, mu = 2, sigma = 0.5)
+#' q <- qwaring(p, mu = 2, sigma = 0.5)
 #' @name waring
 NULL
 
@@ -95,6 +98,16 @@ pwaring <- function(q, mu = 2, sigma = 2, lower.tail = TRUE, log.p = FALSE) {
   if (!lower.tail) p <- 1 - p
   if (log.p) p <- log(p)
   return(p)
+}
+
+#' @rdname waring
+#' @export
+qwaring <- function(p, mu = 2, sigma = 2, lower.tail = TRUE, log.p = FALSE) {
+  p <- count_q_input(p, lower.tail, log.p, "qwaring", mu, sigma)
+  # one value per element of the longest input
+  n <- max(lengths(list(p, mu, sigma)))
+  p <- rep_len(p, n); mu <- rep_len(mu, n); sigma <- rep_len(sigma, n)
+  count_quantile(p, function(k) pwaring(k, mu, sigma))
 }
 
 #' @rdname waring

@@ -28,6 +28,7 @@
 #' @seealso [zigeom], [ztgeom], [hnbinom], [hpois]
 #'
 #' @param x,q integer vector of counts
+#' @param p vector of probabilities.
 #' @param n number of random values to return.
 #' @param prob probability of success in each trial, in (0,1)
 #' @param zeroprob probability of a zero, between 0 and 1
@@ -36,12 +37,14 @@
 #'
 #' @return
 #' \code{dhgeom} gives the probability mass function, \code{phgeom} gives the distribution function, and \code{rhgeom} generates random deviates.
+#' \code{qhgeom} gives the quantile function, for numbers only (not for automatic differentiation).
 #'
 #' @examples
 #' set.seed(123)
 #' x <- rhgeom(5, prob = 0.3, zeroprob = 0.4)
 #' d <- dhgeom(x, prob = 0.3, zeroprob = 0.4)
 #' p <- phgeom(x, prob = 0.3, zeroprob = 0.4)
+#' q <- qhgeom(p, prob = 0.3, zeroprob = 0.4)
 #' @name hgeom
 NULL
 #' @rdname hgeom
@@ -90,6 +93,20 @@ phgeom <- function(q, prob, zeroprob = 0.5, lower.tail = TRUE, log.p = FALSE) {
   if (log.p) p <- log(p)
   return(p)
 }
+#' @rdname hgeom
+#' @export
+qhgeom <- function(p, prob, zeroprob = 0.5, lower.tail = TRUE, log.p = FALSE) {
+  p <- count_q_input(p, lower.tail, log.p, "qhgeom", prob, zeroprob)
+  # one value per element of the longest input
+  n <- max(lengths(list(p, prob, zeroprob)))
+  p <- rep_len(p, n); prob <- rep_len(prob, n); zeroprob <- rep_len(zeroprob, n)
+  pfam <- function(k) phgeom(k, prob, zeroprob) # the family's cdf
+  pfam(0) # checks the parameters before the base functions warn
+  qbase <- function(pb) stats::qgeom(pb, prob) # quantile of the base distribution
+  F0 <- stats::dgeom(0, prob) # its probability of zero
+  hurdle_quantile(p, zeroprob, F0, qbase, pfam)
+}
+
 #' @rdname hgeom
 #' @export
 #' @importFrom stats runif

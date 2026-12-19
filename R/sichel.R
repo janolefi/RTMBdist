@@ -47,6 +47,7 @@
 #'
 #' @param x vector of non-negative counts.
 #' @param q vector of quantiles.
+#' @param p vector of probabilities.
 #' @param lower.tail logical; if \code{TRUE} (default), probabilities are \eqn{P[X \le q]}, otherwise \eqn{P[X > q]}.
 #' @param log.p logical; if \code{TRUE}, probabilities are returned on the log scale.
 #' @param n number of random values to return (for \code{rsichel}).
@@ -57,12 +58,14 @@
 #'
 #' @return
 #' \code{dsichel} gives the probability mass function, \code{psichel} gives the distribution function, and \code{rsichel} generates random deviates.
+#' \code{qsichel} gives the quantile function, for numbers only (not for automatic differentiation).
 #'
 #' @examples
 #' set.seed(123)
 #' x <- rsichel(5, mu = 4, sigma = 0.5, nu = 1)
 #' d <- dsichel(x, mu = 4, sigma = 0.5, nu = 1)
 #' p <- psichel(x, mu = 4, sigma = 0.5, nu = 1)
+#' q <- qsichel(p, mu = 4, sigma = 0.5, nu = 1)
 #' @name sichel
 NULL
 
@@ -112,6 +115,16 @@ psichel <- function(q, mu, sigma, nu, lower.tail = TRUE, log.p = FALSE) {
 
   discrete_cdf(dsichel, q, list(mu = mu, sigma = sigma, nu = nu),
                lower.tail = lower.tail, log.p = log.p)
+}
+
+#' @rdname sichel
+#' @export
+qsichel <- function(p, mu, sigma, nu, lower.tail = TRUE, log.p = FALSE) {
+  p <- count_q_input(p, lower.tail, log.p, "qsichel", mu, sigma, nu)
+  # one value per element of the longest input
+  n <- max(lengths(list(p, mu, sigma, nu)))
+  p <- rep_len(p, n); mu <- rep_len(mu, n); sigma <- rep_len(sigma, n); nu <- rep_len(nu, n)
+  count_walk(p, dsichel, psichel, list(mu = mu, sigma = sigma, nu = nu))
 }
 
 #' @rdname sichel

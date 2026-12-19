@@ -38,6 +38,7 @@
 #'
 #' @param x vector of non-negative counts.
 #' @param q vector of quantiles.
+#' @param p vector of probabilities.
 #' @param lower.tail logical; if \code{TRUE} (default), probabilities are \eqn{P[X \le q]}, otherwise \eqn{P[X > q]}.
 #' @param log.p logical; if \code{TRUE}, probabilities are returned on the log scale.
 #' @param n number of random values to return (for \code{rbnbinom}).
@@ -48,12 +49,14 @@
 #'
 #' @return
 #' \code{dbnbinom} gives the probability mass function, \code{pbnbinom} gives the distribution function, and \code{rbnbinom} generates random deviates.
+#' \code{qbnbinom} gives the quantile function, for numbers only (not for automatic differentiation).
 #'
 #' @examples
 #' set.seed(123)
 #' x <- rbnbinom(5, size = 3, shape1 = 4, shape2 = 2)
 #' d <- dbnbinom(x, size = 3, shape1 = 4, shape2 = 2)
 #' p <- pbnbinom(x, size = 3, shape1 = 4, shape2 = 2)
+#' q <- qbnbinom(p, size = 3, shape1 = 4, shape2 = 2)
 #' @name bnbinom
 NULL
 
@@ -100,6 +103,16 @@ pbnbinom <- function(q, size, shape1, shape2, lower.tail = TRUE, log.p = FALSE) 
 
   discrete_cdf(dbnbinom, q, list(size = size, shape1 = shape1, shape2 = shape2),
                lower.tail = lower.tail, log.p = log.p)
+}
+
+#' @rdname bnbinom
+#' @export
+qbnbinom <- function(p, size, shape1, shape2, lower.tail = TRUE, log.p = FALSE) {
+  p <- count_q_input(p, lower.tail, log.p, "qbnbinom", size, shape1, shape2)
+  # one value per element of the longest input
+  n <- max(lengths(list(p, size, shape1, shape2)))
+  p <- rep_len(p, n); size <- rep_len(size, n); shape1 <- rep_len(shape1, n); shape2 <- rep_len(shape2, n)
+  count_walk(p, dbnbinom, pbnbinom, list(size = size, shape1 = shape1, shape2 = shape2))
 }
 
 #' @rdname bnbinom

@@ -40,6 +40,7 @@
 #'
 #' @param x vector of non-negative counts.
 #' @param q vector of quantiles.
+#' @param p vector of probabilities.
 #' @param lower.tail logical; if \code{TRUE} (default), probabilities are \eqn{P[X \le q]}, otherwise \eqn{P[X > q]}.
 #' @param log.p logical; if \code{TRUE}, probabilities are returned on the log scale.
 #' @param n number of random values to return (for \code{rbnbinom2}).
@@ -50,12 +51,14 @@
 #'
 #' @return
 #' \code{dbnbinom2} gives the probability mass function, \code{pbnbinom2} gives the distribution function, and \code{rbnbinom2} generates random deviates.
+#' \code{qbnbinom2} gives the quantile function, for numbers only (not for automatic differentiation).
 #'
 #' @examples
 #' set.seed(123)
 #' x <- rbnbinom2(5, mu = 4, sigma = 0.4, nu = 0.5)
 #' d <- dbnbinom2(x, mu = 4, sigma = 0.4, nu = 0.5)
 #' p <- pbnbinom2(x, mu = 4, sigma = 0.4, nu = 0.5)
+#' q <- qbnbinom2(p, mu = 4, sigma = 0.4, nu = 0.5)
 #' @name bnbinom2
 NULL
 
@@ -94,6 +97,16 @@ pbnbinom2 <- function(q, mu, sigma, nu, lower.tail = TRUE, log.p = FALSE) {
 
   pbnbinom(q, size = 1 / nu, shape1 = 1 / sigma + 1, shape2 = mu * nu / sigma,
            lower.tail = lower.tail, log.p = log.p)
+}
+
+#' @rdname bnbinom2
+#' @export
+qbnbinom2 <- function(p, mu, sigma, nu, lower.tail = TRUE, log.p = FALSE) {
+  p <- count_q_input(p, lower.tail, log.p, "qbnbinom2", mu, sigma, nu)
+  # one value per element of the longest input
+  n <- max(lengths(list(p, mu, sigma, nu)))
+  p <- rep_len(p, n); mu <- rep_len(mu, n); sigma <- rep_len(sigma, n); nu <- rep_len(nu, n)
+  count_walk(p, dbnbinom2, pbnbinom2, list(mu = mu, sigma = sigma, nu = nu))
 }
 
 #' @rdname bnbinom2

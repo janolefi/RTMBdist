@@ -40,6 +40,7 @@
 #'
 #' @param x vector of non-negative counts.
 #' @param q vector of quantiles.
+#' @param p vector of probabilities.
 #' @param lower.tail logical; if \code{TRUE} (default), probabilities are \eqn{P[X \le q]}, otherwise \eqn{P[X > q]}.
 #' @param log.p logical; if \code{TRUE}, probabilities are returned on the log scale.
 #' @param n number of random values to return (for \code{rpig}).
@@ -49,12 +50,14 @@
 #'
 #' @return
 #' \code{dpig} gives the probability mass function, \code{ppig} gives the distribution function, and \code{rpig} generates random deviates.
+#' \code{qpig} gives the quantile function, for numbers only (not for automatic differentiation).
 #'
 #' @examples
 #' set.seed(123)
 #' x <- rpig(5, mu = 4, sigma = 0.5)
 #' d <- dpig(x, mu = 4, sigma = 0.5)
 #' p <- ppig(x, mu = 4, sigma = 0.5)
+#' q <- qpig(p, mu = 4, sigma = 0.5)
 #' @name pig
 NULL
 
@@ -79,6 +82,16 @@ dpig <- function(x, mu, sigma, log = FALSE) {
 #' @export
 ppig <- function(q, mu, sigma, lower.tail = TRUE, log.p = FALSE) {
   psichel(q, mu, sigma, -0.5, lower.tail = lower.tail, log.p = log.p)
+}
+
+#' @rdname pig
+#' @export
+qpig <- function(p, mu, sigma, lower.tail = TRUE, log.p = FALSE) {
+  p <- count_q_input(p, lower.tail, log.p, "qpig", mu, sigma)
+  # one value per element of the longest input
+  n <- max(lengths(list(p, mu, sigma)))
+  p <- rep_len(p, n); mu <- rep_len(mu, n); sigma <- rep_len(sigma, n)
+  count_walk(p, dpig, ppig, list(mu = mu, sigma = sigma))
 }
 
 #' @rdname pig

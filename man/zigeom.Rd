@@ -4,12 +4,15 @@
 \alias{zigeom}
 \alias{dzigeom}
 \alias{pzigeom}
+\alias{qzigeom}
 \alias{rzigeom}
 \title{Zero-inflated geometric distribution}
 \usage{
 dzigeom(x, prob, zeroprob = 0, log = FALSE)
 
 pzigeom(q, prob, zeroprob = 0, lower.tail = TRUE, log.p = FALSE)
+
+qzigeom(p, prob, zeroprob = 0, lower.tail = TRUE, log.p = FALSE)
 
 rzigeom(n, prob, zeroprob = 0)
 }
@@ -24,10 +27,13 @@ rzigeom(n, prob, zeroprob = 0)
 
 \item{lower.tail}{logical; if \code{TRUE}, probabilities are \eqn{P[X \le x]}, otherwise, \eqn{P[X > x]}.}
 
+\item{p}{vector of probabilities.}
+
 \item{n}{number of random values to return.}
 }
 \value{
 \code{dzigeom} gives the probability mass function, \code{pzigeom} gives the distribution function, and \code{rzigeom} generates random deviates.
+\code{qzigeom} gives the quantile function, for numbers only (not for automatic differentiation).
 }
 \description{
 Probability mass function, distribution function, and random generation for
@@ -47,6 +53,7 @@ set.seed(123)
 x <- rzigeom(5, prob = 0.3, zeroprob = 0.4)
 d <- dzigeom(x, prob = 0.3, zeroprob = 0.4)
 p <- pzigeom(x, prob = 0.3, zeroprob = 0.4)
+q <- qzigeom(p, prob = 0.3, zeroprob = 0.4)
 }
 \seealso{
 \link{ztgeom}, \link{hgeom}, \link{zinbinom}, \link{zipois}

@@ -15,6 +15,7 @@
 #'
 #' @param x vector of non-negative counts.
 #' @param q vector of quantiles.
+#' @param p vector of probabilities.
 #' @param lower.tail logical; if \code{TRUE} (default), probabilities are \eqn{P[X \le q]}, otherwise \eqn{P[X > q]}.
 #' @param log.p logical; if \code{TRUE}, probabilities are returned on the log scale.
 #' @param size vector of total counts (number of trials). Needs to be >= \code{x}.
@@ -25,12 +26,14 @@
 #'
 #' @return
 #' \code{dbetabinom} gives the density, \code{pbetabinom} gives the distribution function, and \code{rbetabinom} generates random samples.
+#' \code{qbetabinom} gives the quantile function, for numbers only (not for automatic differentiation).
 #'
 #' @examples
 #' set.seed(123)
 #' x <- rbetabinom(1, 10, 2, 5)
 #' d <- dbetabinom(x, 10, 2, 5)
 #' p <- pbetabinom(x, 10, 2, 5)
+#' q <- qbetabinom(p, 10, 2, 5)
 #' @name betabinom
 NULL
 
@@ -88,6 +91,16 @@ pbetabinom <- function(q, size, shape1, shape2, lower.tail = TRUE, log.p = FALSE
 
   discrete_cdf(dbetabinom, q, list(size = size, shape1 = shape1, shape2 = shape2),
                upper = size, lower.tail = lower.tail, log.p = log.p)
+}
+
+#' @rdname betabinom
+#' @export
+qbetabinom <- function(p, size, shape1, shape2, lower.tail = TRUE, log.p = FALSE) {
+  p <- count_q_input(p, lower.tail, log.p, "qbetabinom", size, shape1, shape2)
+  # one value per element of the longest input
+  n <- max(lengths(list(p, size, shape1, shape2)))
+  p <- rep_len(p, n); size <- rep_len(size, n); shape1 <- rep_len(shape1, n); shape2 <- rep_len(shape2, n)
+  count_walk(p, dbetabinom, pbetabinom, list(size = size, shape1 = shape1, shape2 = shape2), upper_end = size)
 }
 
 #' @rdname betabinom

@@ -4,12 +4,15 @@
 \alias{ztbetabinom}
 \alias{dztbetabinom}
 \alias{pztbetabinom}
+\alias{qztbetabinom}
 \alias{rztbetabinom}
 \title{Zero-truncated beta-binomial distribution}
 \usage{
 dztbetabinom(x, size, shape1, shape2, log = FALSE)
 
 pztbetabinom(q, size, shape1, shape2, lower.tail = TRUE, log.p = FALSE)
+
+qztbetabinom(p, size, shape1, shape2, lower.tail = TRUE, log.p = FALSE)
 
 rztbetabinom(n, size, shape1, shape2)
 }
@@ -28,10 +31,13 @@ rztbetabinom(n, size, shape1, shape2)
 
 \item{log.p}{logical; if \code{TRUE}, probabilities are returned on the log scale.}
 
+\item{p}{vector of probabilities.}
+
 \item{n}{number of random values to return.}
 }
 \value{
 \code{dztbetabinom} gives the probability mass function, \code{pztbetabinom} gives the distribution function, and \code{rztbetabinom} generates random deviates.
+\code{qztbetabinom} gives the quantile function, for numbers only (not for automatic differentiation).
 }
 \description{
 Probability mass function, distribution function and random generation for the zero-truncated beta-binomial
@@ -57,6 +63,7 @@ set.seed(123)
 x <- rztbetabinom(5, size = 10, shape1 = 2, shape2 = 3)
 d <- dztbetabinom(x, size = 10, shape1 = 2, shape2 = 3)
 p <- pztbetabinom(x, size = 10, shape1 = 2, shape2 = 3)
+q <- qztbetabinom(p, size = 10, shape1 = 2, shape2 = 3)
 }
 \seealso{
 \link{betabinom}, \link{zibetabinom}, \link{hbetabinom}, \link{ztbinom}

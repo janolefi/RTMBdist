@@ -4,12 +4,15 @@
 \alias{ztgeom}
 \alias{dztgeom}
 \alias{pztgeom}
+\alias{qztgeom}
 \alias{rztgeom}
 \title{Zero-truncated geometric distribution}
 \usage{
 dztgeom(x, prob, log = FALSE)
 
 pztgeom(q, prob, lower.tail = TRUE, log.p = FALSE)
+
+qztgeom(p, prob, lower.tail = TRUE, log.p = FALSE)
 
 rztgeom(n, prob)
 }
@@ -22,10 +25,13 @@ rztgeom(n, prob)
 
 \item{lower.tail}{logical; if \code{TRUE}, probabilities are \eqn{P[X \le x]}, otherwise, \eqn{P[X > x]}.}
 
+\item{p}{vector of probabilities.}
+
 \item{n}{number of random values to return.}
 }
 \value{
 \code{dztgeom} gives the probability mass function, \code{pztgeom} gives the distribution function, and \code{rztgeom} generates random deviates.
+\code{qztgeom} gives the quantile function, for numbers only (not for automatic differentiation).
 }
 \description{
 Probability mass function, distribution function, and random generation for
@@ -46,6 +52,7 @@ set.seed(123)
 x <- rztgeom(5, prob = 0.3)
 d <- dztgeom(x, prob = 0.3)
 p <- pztgeom(x, prob = 0.3)
+q <- qztgeom(p, prob = 0.3)
 }
 \seealso{
 \link{zigeom}, \link{hgeom}, \link{ztnbinom}, \link{ztpois}

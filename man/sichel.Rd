@@ -4,12 +4,15 @@
 \alias{sichel}
 \alias{dsichel}
 \alias{psichel}
+\alias{qsichel}
 \alias{rsichel}
 \title{Sichel distribution}
 \usage{
 dsichel(x, mu, sigma, nu, log = FALSE)
 
 psichel(q, mu, sigma, nu, lower.tail = TRUE, log.p = FALSE)
+
+qsichel(p, mu, sigma, nu, lower.tail = TRUE, log.p = FALSE)
 
 rsichel(n, mu, sigma, nu)
 }
@@ -30,10 +33,13 @@ rsichel(n, mu, sigma, nu)
 
 \item{log.p}{logical; if \code{TRUE}, probabilities are returned on the log scale.}
 
+\item{p}{vector of probabilities.}
+
 \item{n}{number of random values to return (for \code{rsichel}).}
 }
 \value{
 \code{dsichel} gives the probability mass function, \code{psichel} gives the distribution function, and \code{rsichel} generates random deviates.
+\code{qsichel} gives the quantile function, for numbers only (not for automatic differentiation).
 }
 \description{
 Probability mass function, distribution function and random generation for
@@ -74,6 +80,7 @@ set.seed(123)
 x <- rsichel(5, mu = 4, sigma = 0.5, nu = 1)
 d <- dsichel(x, mu = 4, sigma = 0.5, nu = 1)
 p <- psichel(x, mu = 4, sigma = 0.5, nu = 1)
+q <- qsichel(p, mu = 4, sigma = 0.5, nu = 1)
 }
 \references{
 Sichel, H. S. (1982) Repeat-buying and the generalized inverse Gaussian-Poisson

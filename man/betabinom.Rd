@@ -4,12 +4,15 @@
 \alias{betabinom}
 \alias{dbetabinom}
 \alias{pbetabinom}
+\alias{qbetabinom}
 \alias{rbetabinom}
 \title{Beta-binomial distribution}
 \usage{
 dbetabinom(x, size, shape1, shape2, log = FALSE)
 
 pbetabinom(q, size, shape1, shape2, lower.tail = TRUE, log.p = FALSE)
+
+qbetabinom(p, size, shape1, shape2, lower.tail = TRUE, log.p = FALSE)
 
 rbetabinom(n, size, shape1, shape2)
 }
@@ -30,10 +33,13 @@ rbetabinom(n, size, shape1, shape2)
 
 \item{log.p}{logical; if \code{TRUE}, probabilities are returned on the log scale.}
 
+\item{p}{vector of probabilities.}
+
 \item{n}{number of random values to return (for \code{rbetabinom}).}
 }
 \value{
 \code{dbetabinom} gives the density, \code{pbetabinom} gives the distribution function, and \code{rbetabinom} generates random samples.
+\code{qbetabinom} gives the quantile function, for numbers only (not for automatic differentiation).
 }
 \description{
 Density, distribution function and random generation for the beta-binomial distribution.
@@ -54,4 +60,5 @@ set.seed(123)
 x <- rbetabinom(1, 10, 2, 5)
 d <- dbetabinom(x, 10, 2, 5)
 p <- pbetabinom(x, 10, 2, 5)
+q <- qbetabinom(p, 10, 2, 5)
 }

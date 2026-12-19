@@ -4,12 +4,15 @@
 \alias{pig}
 \alias{dpig}
 \alias{ppig}
+\alias{qpig}
 \alias{rpig}
 \title{Poisson-inverse Gaussian distribution}
 \usage{
 dpig(x, mu, sigma, log = FALSE)
 
 ppig(q, mu, sigma, lower.tail = TRUE, log.p = FALSE)
+
+qpig(p, mu, sigma, lower.tail = TRUE, log.p = FALSE)
 
 rpig(n, mu, sigma)
 }
@@ -28,10 +31,13 @@ rpig(n, mu, sigma)
 
 \item{log.p}{logical; if \code{TRUE}, probabilities are returned on the log scale.}
 
+\item{p}{vector of probabilities.}
+
 \item{n}{number of random values to return (for \code{rpig}).}
 }
 \value{
 \code{dpig} gives the probability mass function, \code{ppig} gives the distribution function, and \code{rpig} generates random deviates.
+\code{qpig} gives the quantile function, for numbers only (not for automatic differentiation).
 }
 \description{
 Probability mass function, distribution function and random generation for
@@ -68,6 +74,7 @@ set.seed(123)
 x <- rpig(5, mu = 4, sigma = 0.5)
 d <- dpig(x, mu = 4, sigma = 0.5)
 p <- ppig(x, mu = 4, sigma = 0.5)
+q <- qpig(p, mu = 4, sigma = 0.5)
 }
 \references{
 Dean, C., Lawless, J. F., and Willmot, G. E. (1989) A mixed Poisson-inverse-Gaussian

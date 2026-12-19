@@ -4,12 +4,15 @@
 \alias{bnbinom2}
 \alias{dbnbinom2}
 \alias{pbnbinom2}
+\alias{qbnbinom2}
 \alias{rbnbinom2}
 \title{Reparameterised beta-negative binomial distribution}
 \usage{
 dbnbinom2(x, mu, sigma, nu, log = FALSE)
 
 pbnbinom2(q, mu, sigma, nu, lower.tail = TRUE, log.p = FALSE)
+
+qbnbinom2(p, mu, sigma, nu, lower.tail = TRUE, log.p = FALSE)
 
 rbnbinom2(n, mu, sigma, nu)
 }
@@ -30,10 +33,13 @@ rbnbinom2(n, mu, sigma, nu)
 
 \item{log.p}{logical; if \code{TRUE}, probabilities are returned on the log scale.}
 
+\item{p}{vector of probabilities.}
+
 \item{n}{number of random values to return (for \code{rbnbinom2}).}
 }
 \value{
 \code{dbnbinom2} gives the probability mass function, \code{pbnbinom2} gives the distribution function, and \code{rbnbinom2} generates random deviates.
+\code{qbnbinom2} gives the quantile function, for numbers only (not for automatic differentiation).
 }
 \description{
 Probability mass function, distribution function and random generation for the
@@ -73,6 +79,7 @@ set.seed(123)
 x <- rbnbinom2(5, mu = 4, sigma = 0.4, nu = 0.5)
 d <- dbnbinom2(x, mu = 4, sigma = 0.4, nu = 0.5)
 p <- pbnbinom2(x, mu = 4, sigma = 0.4, nu = 0.5)
+q <- qbnbinom2(p, mu = 4, sigma = 0.4, nu = 0.5)
 }
 \references{
 Rigby, R. A., Stasinopoulos, D. M., Heller, G. Z., and De Bastiani, F. (2019) Distributions for modeling location, scale, and shape: Using GAMLSS in R, Chapman and Hall/CRC,

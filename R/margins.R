@@ -281,35 +281,8 @@ marg_q <- function(m, u) {
   if (!is.null(m$q)) return(do.call(m$q, c(list(u), m$parameters)))
   if (!m$discrete) stop("Simulation needs q", m$family, "(), which does not exist.")
 
-  # discrete margin without q: the smallest integer k with F(k) >= u.
-  # F is evaluated at all observations at once, so parameters with one value per
-  # observation stay aligned.
-  F <- function(k) marg_p(m, k)
-  upper <- rep(0, length(u)); lower <- rep(-1, length(u))
-  Fupper <- F(upper)
-  repeat { # double the bracket upwards until F(upper) >= u ...
-    low <- Fupper < u
-    if (!any(low)) break
-    if (any(upper[low] > 1e7)) stop("The quantile search of the ", m$family, " margin exceeded 1e7.")
-    upper[low] <- 2 * upper[low] + 1
-    Fnew <- F(upper)
-    # rounding can keep F below a u close to 1: then u is lowered to the largest attainable F
-    stuck <- low & Fnew <= Fupper
-    u[stuck] <- Fnew[stuck]
-    Fupper <- Fnew
-  }
-  for (i in 1:60) { # ... and downwards until F(lower) < u (support may be negative)
-    high <- F(lower) >= u
-    if (!any(high)) break
-    lower[high] <- 2 * lower[high] - 1
-  }
-  while (any(upper - lower > 1)) { # integer bisection
-    mid <- floor((lower + upper) / 2)
-    up <- F(mid) >= u
-    upper <- ifelse(up, mid, upper)
-    lower <- ifelse(up, lower, mid)
-  }
-  upper
+  # discrete margin without q: search the distribution function
+  count_quantile(u, function(k) marg_p(m, k))
 }
 
 # Simulation by conditional inversion: draw u (or take it from an observed y1),

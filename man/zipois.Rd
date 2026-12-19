@@ -4,12 +4,15 @@
 \alias{zipois}
 \alias{dzipois}
 \alias{pzipois}
+\alias{qzipois}
 \alias{rzipois}
 \title{Zero-inflated Poisson distribution}
 \usage{
 dzipois(x, lambda, zeroprob = 0, log = FALSE)
 
 pzipois(q, lambda, zeroprob = 0, lower.tail = TRUE, log.p = FALSE)
+
+qzipois(p, lambda, zeroprob = 0, lower.tail = TRUE, log.p = FALSE)
 
 rzipois(n, lambda, zeroprob = 0)
 }
@@ -24,10 +27,13 @@ rzipois(n, lambda, zeroprob = 0)
 
 \item{lower.tail}{logical; if \code{TRUE}, probabilities are \eqn{P[X \le x]}, otherwise, \eqn{P[X > x]}.}
 
+\item{p}{vector of probabilities.}
+
 \item{n}{number of random values to return.}
 }
 \value{
 \code{dzipois} gives the probability mass function, \code{pzipois} gives the distribution function, and \code{rzipois} generates random deviates.
+\code{qzipois} gives the quantile function, for numbers only (not for automatic differentiation).
 }
 \description{
 Probability mass function, distribution function, and random generation for
@@ -44,4 +50,5 @@ set.seed(123)
 x <- rzipois(1, 0.5, 1)
 d <- dzipois(x, 0.5, 1)
 p <- pzipois(x, 0.5, 1)
+q <- qzipois(p, 0.5, 1)
 }

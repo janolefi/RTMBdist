@@ -12,6 +12,7 @@
 #' where \eqn{P(X=x)} is the probability mass function of the corresponding untruncated distribution.
 #'
 #' @param x,q integer vector of counts
+#' @param p vector of probabilities.
 #' @param n number of random values to return.
 #' @param size number of trials
 #' @param prob success probability in each trial
@@ -20,12 +21,14 @@
 #'
 #' @return
 #' \code{dztbinom} gives the probability mass function, \code{pztbinom} gives the distribution function, and \code{rztbinom} generates random deviates.
+#' \code{qztbinom} gives the quantile function, for numbers only (not for automatic differentiation).
 #'
 #' @examples
 #' set.seed(123)
 #' x <- rztbinom(1, size = 10, prob = 0.3)
 #' d <- dztbinom(x, size = 10, prob = 0.3)
 #' p <- pztbinom(x, size = 10, prob = 0.3)
+#' q <- qztbinom(p, size = 10, prob = 0.3)
 #' @name ztbinom
 NULL
 
@@ -76,6 +79,20 @@ pztbinom <- function(q, size, prob, lower.tail = TRUE, log.p = FALSE) {
   if (!lower.tail) p <- 1 - p
   if (log.p) p <- log(p)
   return(p)
+}
+
+#' @rdname ztbinom
+#' @export
+qztbinom <- function(p, size, prob, lower.tail = TRUE, log.p = FALSE) {
+  p <- count_q_input(p, lower.tail, log.p, "qztbinom", size, prob)
+  # one value per element of the longest input
+  n <- max(lengths(list(p, size, prob)))
+  p <- rep_len(p, n); size <- rep_len(size, n); prob <- rep_len(prob, n)
+  pfam <- function(k) pztbinom(k, size, prob) # the family's cdf
+  pfam(0) # checks the parameters before the base functions warn
+  qbase <- function(pb) stats::qbinom(pb, size, prob) # quantile of the base distribution
+  F0 <- stats::dbinom(0, size, prob) # its probability of zero
+  zt_quantile(p, F0, qbase, pfam)
 }
 
 #' @rdname ztbinom

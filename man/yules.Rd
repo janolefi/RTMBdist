@@ -4,12 +4,15 @@
 \alias{yules}
 \alias{dyules}
 \alias{pyules}
+\alias{qyules}
 \alias{ryules}
 \title{Yule-Simon distribution}
 \usage{
 dyules(x, shape = 1, log = FALSE)
 
 pyules(q, shape = 1, lower.tail = TRUE, log.p = FALSE)
+
+qyules(p, shape = 1, lower.tail = TRUE, log.p = FALSE)
 
 ryules(n, shape = 1)
 }
@@ -22,10 +25,13 @@ ryules(n, shape = 1)
 
 \item{lower.tail}{logical; if \code{TRUE} (default), probabilities are \eqn{P[X \le x]}, otherwise \eqn{P[X > x]}.}
 
+\item{p}{vector of probabilities.}
+
 \item{n}{number of random values to return (for \code{ryules}).}
 }
 \value{
 \code{dyules} gives the probability mass function, \code{pyules} gives the distribution function, and \code{ryules} generates random deviates.
+\code{qyules} gives the quantile function, for numbers only (not for automatic differentiation).
 }
 \description{
 Probability mass function, distribution function, and random generation for
@@ -58,6 +64,7 @@ set.seed(123)
 x <- ryules(5, shape = 2)
 d <- dyules(x, shape = 2)
 p <- pyules(x, shape = 2)
+q <- qyules(p, shape = 2)
 }
 \references{
 Simon, H. A. (1955) On a class of skew distribution functions. Biometrika,

@@ -4,12 +4,15 @@
 \alias{zinbinom2}
 \alias{dzinbinom2}
 \alias{pzinbinom2}
+\alias{qzinbinom2}
 \alias{rzinbinom2}
 \title{Zero-inflated and reparameterised negative binomial distribution}
 \usage{
 dzinbinom2(x, mu, size, zeroprob = 0, log = FALSE)
 
 pzinbinom2(q, mu, size, zeroprob = 0, lower.tail = TRUE, log.p = FALSE)
+
+qzinbinom2(p, mu, size, zeroprob = 0, lower.tail = TRUE, log.p = FALSE)
 
 rzinbinom2(n, mu, size, zeroprob = 0)
 }
@@ -26,12 +29,13 @@ rzinbinom2(n, mu, size, zeroprob = 0)
 
 \item{lower.tail}{logical; if \code{TRUE}, probabilities are \eqn{P[X \le x]}, otherwise, \eqn{P[X > x]}.}
 
-\item{n}{number of random values to return.}
-
 \item{p}{vector of probabilities}
+
+\item{n}{number of random values to return.}
 }
 \value{
 \code{dzinbinom2} gives the density, \code{pzinbinom2} gives the distribution function, and \code{rzinbinom2} generates random deviates.
+\code{qzinbinom2} gives the quantile function, for numbers only (not for automatic differentiation).
 }
 \description{
 Probability mass function, distribution function, quantile function and random generation for
@@ -48,4 +52,5 @@ set.seed(123)
 x <- rzinbinom2(1, 2, 1, zeroprob = 0.5)
 d <- dzinbinom2(x, 2, 1, zeroprob = 0.5)
 p <- pzinbinom2(x, 2, 1, zeroprob = 0.5)
+q <- qzinbinom2(p, 2, 1, zeroprob = 0.5)
 }

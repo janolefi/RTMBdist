@@ -4,6 +4,7 @@
 \alias{hbetabinom}
 \alias{dhbetabinom}
 \alias{phbetabinom}
+\alias{qhbetabinom}
 \alias{rhbetabinom}
 \title{Hurdle beta-binomial distribution}
 \usage{
@@ -11,6 +12,16 @@ dhbetabinom(x, size, shape1, shape2, zeroprob = 0.5, log = FALSE)
 
 phbetabinom(
   q,
+  size,
+  shape1,
+  shape2,
+  zeroprob = 0.5,
+  lower.tail = TRUE,
+  log.p = FALSE
+)
+
+qhbetabinom(
+  p,
   size,
   shape1,
   shape2,
@@ -38,10 +49,13 @@ rhbetabinom(n, size, shape1, shape2, zeroprob = 0.5)
 
 \item{log.p}{logical; if \code{TRUE}, probabilities are returned on the log scale.}
 
+\item{p}{vector of probabilities.}
+
 \item{n}{number of random values to return.}
 }
 \value{
 \code{dhbetabinom} gives the probability mass function, \code{phbetabinom} gives the distribution function, and \code{rhbetabinom} generates random deviates.
+\code{qhbetabinom} gives the quantile function, for numbers only (not for automatic differentiation).
 }
 \description{
 Probability mass function, distribution function and random generation for the hurdle (zero-altered) beta-binomial
@@ -75,6 +89,7 @@ set.seed(123)
 x <- rhbetabinom(5, size = 10, shape1 = 2, shape2 = 3, zeroprob = 0.4)
 d <- dhbetabinom(x, size = 10, shape1 = 2, shape2 = 3, zeroprob = 0.4)
 p <- phbetabinom(x, size = 10, shape1 = 2, shape2 = 3, zeroprob = 0.4)
+q <- qhbetabinom(p, size = 10, shape1 = 2, shape2 = 3, zeroprob = 0.4)
 }
 \seealso{
 \link{betabinom}, \link{zibetabinom}, \link{ztbetabinom}, \link{hbinom}

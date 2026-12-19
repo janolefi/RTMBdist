@@ -4,12 +4,15 @@
 \alias{ztnbinom}
 \alias{dztnbinom}
 \alias{pztnbinom}
+\alias{qztnbinom}
 \alias{rztnbinom}
 \title{Zero-truncated Negative Binomial distribution}
 \usage{
 dztnbinom(x, size, prob, log = FALSE)
 
 pztnbinom(q, size, prob, lower.tail = TRUE, log.p = FALSE)
+
+qztnbinom(p, size, prob, lower.tail = TRUE, log.p = FALSE)
 
 rztnbinom(n, size, prob)
 }
@@ -24,10 +27,13 @@ rztnbinom(n, size, prob)
 
 \item{lower.tail}{logical; if \code{TRUE}, probabilities are \eqn{P[X \le x]}, otherwise, \eqn{P[X > x]}.}
 
+\item{p}{vector of probabilities.}
+
 \item{n}{number of random values to return.}
 }
 \value{
 \code{dztnbinom} gives the probability mass function, \code{pztnbinom} gives the distribution function, and \code{rztnbinom} generates random deviates.
+\code{qztnbinom} gives the quantile function, for numbers only (not for automatic differentiation).
 }
 \description{
 Probability mass function, distribution function, and random generation for
@@ -46,4 +52,5 @@ set.seed(123)
 x <- rztnbinom(1, size = 2, prob = 0.5)
 d <- dztnbinom(x, size = 2, prob = 0.5)
 p <- pztnbinom(x, size = 2, prob = 0.5)
+q <- qztnbinom(p, size = 2, prob = 0.5)
 }

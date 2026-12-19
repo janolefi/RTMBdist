@@ -4,6 +4,7 @@
 \alias{zibetabinom}
 \alias{dzibetabinom}
 \alias{pzibetabinom}
+\alias{qzibetabinom}
 \alias{rzibetabinom}
 \title{Zero-inflated beta-binomial distribution}
 \usage{
@@ -11,6 +12,16 @@ dzibetabinom(x, size, shape1, shape2, zeroprob = 0, log = FALSE)
 
 pzibetabinom(
   q,
+  size,
+  shape1,
+  shape2,
+  zeroprob = 0,
+  lower.tail = TRUE,
+  log.p = FALSE
+)
+
+qzibetabinom(
+  p,
   size,
   shape1,
   shape2,
@@ -38,10 +49,13 @@ rzibetabinom(n, size, shape1, shape2, zeroprob = 0)
 
 \item{log.p}{logical; if \code{TRUE}, probabilities are returned on the log scale.}
 
+\item{p}{vector of probabilities.}
+
 \item{n}{number of random values to return.}
 }
 \value{
 \code{dzibetabinom} gives the probability mass function, \code{pzibetabinom} gives the distribution function, and \code{rzibetabinom} generates random deviates.
+\code{qzibetabinom} gives the quantile function, for numbers only (not for automatic differentiation).
 }
 \description{
 Probability mass function, distribution function and random generation for the zero-inflated beta-binomial
@@ -67,6 +81,7 @@ set.seed(123)
 x <- rzibetabinom(5, size = 10, shape1 = 2, shape2 = 3, zeroprob = 0.3)
 d <- dzibetabinom(x, size = 10, shape1 = 2, shape2 = 3, zeroprob = 0.3)
 p <- pzibetabinom(x, size = 10, shape1 = 2, shape2 = 3, zeroprob = 0.3)
+q <- qzibetabinom(p, size = 10, shape1 = 2, shape2 = 3, zeroprob = 0.3)
 }
 \seealso{
 \link{betabinom}, \link{ztbetabinom}, \link{hbetabinom}, \link{zibinom}

@@ -4,12 +4,15 @@
 \alias{zibinom}
 \alias{dzibinom}
 \alias{pzibinom}
+\alias{qzibinom}
 \alias{rzibinom}
 \title{Zero-inflated binomial distribution}
 \usage{
 dzibinom(x, size, prob, zeroprob = 0, log = FALSE)
 
 pzibinom(q, size, prob, zeroprob = 0, lower.tail = TRUE, log.p = FALSE)
+
+qzibinom(p, size, prob, zeroprob = 0, lower.tail = TRUE, log.p = FALSE)
 
 rzibinom(n, size, prob, zeroprob = 0)
 }
@@ -26,10 +29,13 @@ rzibinom(n, size, prob, zeroprob = 0)
 
 \item{lower.tail}{logical; if \code{TRUE}, probabilities are \eqn{P[X \le x]}, otherwise, \eqn{P[X > x]}.}
 
+\item{p}{vector of probabilities.}
+
 \item{n}{number of random values to return.}
 }
 \value{
 \code{dzibinom} gives the probability mass function, \code{pzibinom} gives the distribution function, and \code{rzibinom} generates random deviates.
+\code{qzibinom} gives the quantile function, for numbers only (not for automatic differentiation).
 }
 \description{
 Probability mass function, distribution function, and random generation for
@@ -46,4 +52,5 @@ set.seed(123)
 x <- rzibinom(1, size = 10, prob = 0.5, zeroprob = 0.5)
 d <- dzibinom(x, size = 10, prob = 0.5, zeroprob = 0.5)
 p <- pzibinom(x, size = 10, prob = 0.5, zeroprob = 0.5)
+q <- qzibinom(p, size = 10, prob = 0.5, zeroprob = 0.5)
 }

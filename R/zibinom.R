@@ -10,6 +10,7 @@
 #' where \eqn{p_0} is \code{zeroprob}.
 #'
 #' @param x,q vector of quantiles
+#' @param p vector of probabilities.
 #' @param n number of random values to return.
 #' @param size number of trials (zero or more).
 #' @param prob probability of success on each trial.
@@ -19,12 +20,14 @@
 #'
 #' @return
 #' \code{dzibinom} gives the probability mass function, \code{pzibinom} gives the distribution function, and \code{rzibinom} generates random deviates.
+#' \code{qzibinom} gives the quantile function, for numbers only (not for automatic differentiation).
 #'
 #' @examples
 #' set.seed(123)
 #' x <- rzibinom(1, size = 10, prob = 0.5, zeroprob = 0.5)
 #' d <- dzibinom(x, size = 10, prob = 0.5, zeroprob = 0.5)
 #' p <- pzibinom(x, size = 10, prob = 0.5, zeroprob = 0.5)
+#' q <- qzibinom(p, size = 10, prob = 0.5, zeroprob = 0.5)
 #' @name zibinom
 NULL
 #' @rdname zibinom
@@ -74,6 +77,20 @@ pzibinom <- function(q, size, prob, zeroprob = 0, lower.tail = TRUE, log.p = FAL
   if (log.p) p <- log(p)
   return(p)
 }
+#' @rdname zibinom
+#' @export
+qzibinom <- function(p, size, prob, zeroprob = 0, lower.tail = TRUE, log.p = FALSE) {
+  p <- count_q_input(p, lower.tail, log.p, "qzibinom", size, prob, zeroprob)
+  # one value per element of the longest input
+  n <- max(lengths(list(p, size, prob, zeroprob)))
+  p <- rep_len(p, n); size <- rep_len(size, n); prob <- rep_len(prob, n); zeroprob <- rep_len(zeroprob, n)
+  pfam <- function(k) pzibinom(k, size, prob, zeroprob) # the family's cdf
+  pfam(0) # checks the parameters before the base functions warn
+  qbase <- function(pb) stats::qbinom(pb, size, prob) # quantile of the base distribution
+  F0 <- stats::dbinom(0, size, prob) # its probability of zero
+  zi_quantile(p, zeroprob, F0, qbase, pfam)
+}
+
 #' @rdname zibinom
 #' @importFrom stats runif rbinom
 #' @export

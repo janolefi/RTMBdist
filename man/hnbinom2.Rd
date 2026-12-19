@@ -4,12 +4,15 @@
 \alias{hnbinom2}
 \alias{dhnbinom2}
 \alias{phnbinom2}
+\alias{qhnbinom2}
 \alias{rhnbinom2}
 \title{Reparameterised hurdle negative binomial distribution}
 \usage{
 dhnbinom2(x, mu, size, zeroprob = 0.5, log = FALSE)
 
 phnbinom2(q, mu, size, zeroprob = 0.5, lower.tail = TRUE, log.p = FALSE)
+
+qhnbinom2(p, mu, size, zeroprob = 0.5, lower.tail = TRUE, log.p = FALSE)
 
 rhnbinom2(n, mu, size, zeroprob = 0.5)
 }
@@ -26,10 +29,13 @@ rhnbinom2(n, mu, size, zeroprob = 0.5)
 
 \item{lower.tail}{logical; if \code{TRUE}, probabilities are \eqn{P[X \le x]}, otherwise, \eqn{P[X > x]}.}
 
+\item{p}{vector of probabilities.}
+
 \item{n}{number of random values to return.}
 }
 \value{
 \code{dhnbinom2} gives the probability mass function, \code{phnbinom2} gives the distribution function, and \code{rhnbinom2} generates random deviates.
+\code{qhnbinom2} gives the quantile function, for numbers only (not for automatic differentiation).
 }
 \description{
 Probability mass function, distribution function, and random generation for
@@ -54,6 +60,7 @@ set.seed(123)
 x <- rhnbinom2(5, mu = 3, size = 2, zeroprob = 0.3)
 d <- dhnbinom2(x, mu = 3, size = 2, zeroprob = 0.3)
 p <- phnbinom2(x, mu = 3, size = 2, zeroprob = 0.3)
+q <- qhnbinom2(p, mu = 3, size = 2, zeroprob = 0.3)
 }
 \references{
 Mullahy, J. (1986) Specification and testing of some modified count data models.

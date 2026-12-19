@@ -4,12 +4,15 @@
 \alias{ztnbinom2}
 \alias{dztnbinom2}
 \alias{pztnbinom2}
+\alias{qztnbinom2}
 \alias{rztnbinom2}
 \title{Reparameterised zero-truncated negative binomial distribution}
 \usage{
 dztnbinom2(x, mu, size, log = FALSE)
 
 pztnbinom2(q, mu, size, lower.tail = TRUE, log.p = FALSE)
+
+qztnbinom2(p, mu, size, lower.tail = TRUE, log.p = FALSE)
 
 rztnbinom2(n, mu, size)
 }
@@ -24,10 +27,13 @@ rztnbinom2(n, mu, size)
 
 \item{lower.tail}{logical; if \code{TRUE}, probabilities are \eqn{P[X \le x]}, otherwise, \eqn{P[X > x]}.}
 
+\item{p}{vector of probabilities.}
+
 \item{n}{number of random values to return.}
 }
 \value{
 \code{dztnbinom2} gives the probability mass function, \code{pztnbinom2} gives the distribution function, and \code{rztnbinom2} generates random deviates.
+\code{qztnbinom2} gives the quantile function, for numbers only (not for automatic differentiation).
 }
 \description{
 Probability mass function, distribution function, quantile function, and random generation for
@@ -46,4 +52,5 @@ set.seed(123)
 x <- rztnbinom2(1, mu = 2, size = 1)
 d <- dztnbinom2(x, mu = 2, size = 1)
 p <- pztnbinom2(x, mu = 2, size = 1)
+q <- qztnbinom2(p, mu = 2, size = 1)
 }

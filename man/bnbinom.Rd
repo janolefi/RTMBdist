@@ -4,12 +4,15 @@
 \alias{bnbinom}
 \alias{dbnbinom}
 \alias{pbnbinom}
+\alias{qbnbinom}
 \alias{rbnbinom}
 \title{Beta-negative binomial distribution}
 \usage{
 dbnbinom(x, size, shape1, shape2, log = FALSE)
 
 pbnbinom(q, size, shape1, shape2, lower.tail = TRUE, log.p = FALSE)
+
+qbnbinom(p, size, shape1, shape2, lower.tail = TRUE, log.p = FALSE)
 
 rbnbinom(n, size, shape1, shape2)
 }
@@ -30,10 +33,13 @@ rbnbinom(n, size, shape1, shape2)
 
 \item{log.p}{logical; if \code{TRUE}, probabilities are returned on the log scale.}
 
+\item{p}{vector of probabilities.}
+
 \item{n}{number of random values to return (for \code{rbnbinom}).}
 }
 \value{
 \code{dbnbinom} gives the probability mass function, \code{pbnbinom} gives the distribution function, and \code{rbnbinom} generates random deviates.
+\code{qbnbinom} gives the quantile function, for numbers only (not for automatic differentiation).
 }
 \description{
 Probability mass function, distribution function and random generation for the
@@ -71,6 +77,7 @@ set.seed(123)
 x <- rbnbinom(5, size = 3, shape1 = 4, shape2 = 2)
 d <- dbnbinom(x, size = 3, shape1 = 4, shape2 = 2)
 p <- pbnbinom(x, size = 3, shape1 = 4, shape2 = 2)
+q <- qbnbinom(p, size = 3, shape1 = 4, shape2 = 2)
 }
 \references{
 Johnson, N. L., Kemp, A. W. and Kotz, S. (2005) Univariate Discrete

@@ -4,12 +4,15 @@
 \alias{zinbinom}
 \alias{dzinbinom}
 \alias{pzinbinom}
+\alias{qzinbinom}
 \alias{rzinbinom}
 \title{Zero-inflated negative binomial distribution}
 \usage{
 dzinbinom(x, size, prob, zeroprob = 0, log = FALSE)
 
 pzinbinom(q, size, prob, zeroprob = 0, lower.tail = TRUE, log.p = FALSE)
+
+qzinbinom(p, size, prob, zeroprob = 0, lower.tail = TRUE, log.p = FALSE)
 
 rzinbinom(n, size, prob, zeroprob = 0)
 }
@@ -26,12 +29,13 @@ rzinbinom(n, size, prob, zeroprob = 0)
 
 \item{lower.tail}{logical; if \code{TRUE}, probabilities are \eqn{P[X \le x]}, otherwise, \eqn{P[X > x]}.}
 
-\item{n}{number of random values to return.}
-
 \item{p}{vector of probabilities}
+
+\item{n}{number of random values to return.}
 }
 \value{
 \code{dzinbinom} gives the density, \code{pzinbinom} gives the distribution function, and \code{rzinbinom} generates random deviates.
+\code{qzinbinom} gives the quantile function, for numbers only (not for automatic differentiation).
 }
 \description{
 Probability mass function, distribution function, quantile function, and random generation for
@@ -48,4 +52,5 @@ set.seed(123)
 x <- rzinbinom(1, size = 2, prob = 0.5, zeroprob = 0.5)
 d <- dzinbinom(x, size = 2, prob = 0.5, zeroprob = 0.5)
 p <- pzinbinom(x, size = 2, prob = 0.5, zeroprob = 0.5)
+q <- qzinbinom(p, size = 2, prob = 0.5, zeroprob = 0.5)
 }

@@ -16,6 +16,7 @@
 #' @seealso [zigeom], [hgeom], [ztnbinom], [ztpois]
 #'
 #' @param x,q integer vector of counts
+#' @param p vector of probabilities.
 #' @param n number of random values to return.
 #' @param prob probability of success in each trial, in (0,1)
 #' @param log,log.p logical; return log-density if TRUE
@@ -23,12 +24,14 @@
 #'
 #' @return
 #' \code{dztgeom} gives the probability mass function, \code{pztgeom} gives the distribution function, and \code{rztgeom} generates random deviates.
+#' \code{qztgeom} gives the quantile function, for numbers only (not for automatic differentiation).
 #'
 #' @examples
 #' set.seed(123)
 #' x <- rztgeom(5, prob = 0.3)
 #' d <- dztgeom(x, prob = 0.3)
 #' p <- pztgeom(x, prob = 0.3)
+#' q <- qztgeom(p, prob = 0.3)
 #' @name ztgeom
 NULL
 #' @rdname ztgeom
@@ -75,6 +78,20 @@ pztgeom <- function(q, prob, lower.tail = TRUE, log.p = FALSE) {
   if (log.p) p <- log(p)
   return(p)
 }
+#' @rdname ztgeom
+#' @export
+qztgeom <- function(p, prob, lower.tail = TRUE, log.p = FALSE) {
+  p <- count_q_input(p, lower.tail, log.p, "qztgeom", prob)
+  # one value per element of the longest input
+  n <- max(lengths(list(p, prob)))
+  p <- rep_len(p, n); prob <- rep_len(prob, n)
+  pfam <- function(k) pztgeom(k, prob) # the family's cdf
+  pfam(0) # checks the parameters before the base functions warn
+  qbase <- function(pb) stats::qgeom(pb, prob) # quantile of the base distribution
+  F0 <- stats::dgeom(0, prob) # its probability of zero
+  zt_quantile(p, F0, qbase, pfam)
+}
+
 #' @rdname ztgeom
 #' @export
 #' @importFrom stats runif

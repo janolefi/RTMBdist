@@ -4,12 +4,15 @@
 \alias{skellam}
 \alias{dskellam}
 \alias{pskellam}
+\alias{qskellam}
 \alias{rskellam}
 \title{Skellam distribution}
 \usage{
 dskellam(x, mu1, mu2, log = FALSE)
 
 pskellam(q, mu1, mu2, lower.tail = TRUE, log.p = FALSE)
+
+qskellam(p, mu1, mu2, lower.tail = TRUE, log.p = FALSE)
 
 rskellam(n, mu1, mu2)
 }
@@ -26,10 +29,13 @@ rskellam(n, mu1, mu2)
 
 \item{log.p}{logical; if \code{TRUE}, probabilities are returned on the log scale.}
 
+\item{p}{vector of probabilities.}
+
 \item{n}{number of random values to return.}
 }
 \value{
 \code{dskellam} gives the probability mass function, \code{pskellam} gives the distribution function, and \code{rskellam} generates random deviates.
+\code{qskellam} gives the quantile function, for numbers only (not for automatic differentiation).
 }
 \description{
 Probability mass function, distribution function, and random generation for
@@ -58,4 +64,5 @@ numeric data. This is also what one-step-ahead (OSA) residuals via
 x <- rskellam(1, 2, 3)
 d <- dskellam(x, 2, 3)
 p <- pskellam(x, 2, 3)
+q <- qskellam(p, 2, 3)
 }

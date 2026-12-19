@@ -27,6 +27,7 @@
 #' @seealso [hnbinom], [hpois], [nbinom2], [zinbinom2], [ztnbinom2]
 #'
 #' @param x,q integer vector of counts
+#' @param p vector of probabilities.
 #' @param n number of random values to return.
 #' @param mu mean of the untruncated negative binomial, must be strictly positive
 #' @param size dispersion parameter, must be strictly positive
@@ -36,12 +37,14 @@
 #'
 #' @return
 #' \code{dhnbinom2} gives the probability mass function, \code{phnbinom2} gives the distribution function, and \code{rhnbinom2} generates random deviates.
+#' \code{qhnbinom2} gives the quantile function, for numbers only (not for automatic differentiation).
 #'
 #' @examples
 #' set.seed(123)
 #' x <- rhnbinom2(5, mu = 3, size = 2, zeroprob = 0.3)
 #' d <- dhnbinom2(x, mu = 3, size = 2, zeroprob = 0.3)
 #' p <- phnbinom2(x, mu = 3, size = 2, zeroprob = 0.3)
+#' q <- qhnbinom2(p, mu = 3, size = 2, zeroprob = 0.3)
 #' @name hnbinom2
 NULL
 #' @rdname hnbinom2
@@ -84,6 +87,20 @@ phnbinom2 <- function(q, mu, size, zeroprob = 0.5, lower.tail = TRUE, log.p = FA
   phnbinom(q, size = size, prob = prob, zeroprob = zeroprob,
            lower.tail = lower.tail, log.p = log.p)
 }
+#' @rdname hnbinom2
+#' @export
+qhnbinom2 <- function(p, mu, size, zeroprob = 0.5, lower.tail = TRUE, log.p = FALSE) {
+  p <- count_q_input(p, lower.tail, log.p, "qhnbinom2", mu, size, zeroprob)
+  # one value per element of the longest input
+  n <- max(lengths(list(p, mu, size, zeroprob)))
+  p <- rep_len(p, n); mu <- rep_len(mu, n); size <- rep_len(size, n); zeroprob <- rep_len(zeroprob, n)
+  pfam <- function(k) phnbinom2(k, mu, size, zeroprob) # the family's cdf
+  pfam(0) # checks the parameters before the base functions warn
+  qbase <- function(pb) stats::qnbinom(pb, size = size, mu = mu) # quantile of the base distribution
+  F0 <- stats::dnbinom(0, size = size, mu = mu) # its probability of zero
+  hurdle_quantile(p, zeroprob, F0, qbase, pfam)
+}
+
 #' @rdname hnbinom2
 #' @export
 rhnbinom2 <- function(n, mu, size, zeroprob = 0.5) {

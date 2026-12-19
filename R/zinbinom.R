@@ -10,6 +10,7 @@
 #' where \eqn{p_0} is \code{zeroprob}.
 #'
 #' @param x,q vector of (non-negative integer) quantiles
+#' @param p vector of probabilities.
 #' @param p vector of probabilities
 #' @param n number of random values to return.
 #' @param size size parameter, must be positive.
@@ -20,12 +21,14 @@
 #'
 #' @return
 #' \code{dzinbinom} gives the density, \code{pzinbinom} gives the distribution function, and \code{rzinbinom} generates random deviates.
+#' \code{qzinbinom} gives the quantile function, for numbers only (not for automatic differentiation).
 #'
 #' @examples
 #' set.seed(123)
 #' x <- rzinbinom(1, size = 2, prob = 0.5, zeroprob = 0.5)
 #' d <- dzinbinom(x, size = 2, prob = 0.5, zeroprob = 0.5)
 #' p <- pzinbinom(x, size = 2, prob = 0.5, zeroprob = 0.5)
+#' q <- qzinbinom(p, size = 2, prob = 0.5, zeroprob = 0.5)
 #' @name zinbinom
 NULL
 #' @rdname zinbinom
@@ -75,6 +78,20 @@ pzinbinom <- function(q, size, prob, zeroprob = 0, lower.tail = TRUE, log.p = FA
   if (log.p) p <- log(p)
   return(p)
 }
+#' @rdname zinbinom
+#' @export
+qzinbinom <- function(p, size, prob, zeroprob = 0, lower.tail = TRUE, log.p = FALSE) {
+  p <- count_q_input(p, lower.tail, log.p, "qzinbinom", size, prob, zeroprob)
+  # one value per element of the longest input
+  n <- max(lengths(list(p, size, prob, zeroprob)))
+  p <- rep_len(p, n); size <- rep_len(size, n); prob <- rep_len(prob, n); zeroprob <- rep_len(zeroprob, n)
+  pfam <- function(k) pzinbinom(k, size, prob, zeroprob) # the family's cdf
+  pfam(0) # checks the parameters before the base functions warn
+  qbase <- function(pb) stats::qnbinom(pb, size, prob) # quantile of the base distribution
+  F0 <- stats::dnbinom(0, size, prob) # its probability of zero
+  zi_quantile(p, zeroprob, F0, qbase, pfam)
+}
+
 #' @rdname zinbinom
 #' @importFrom stats runif rnbinom
 #' @export

@@ -33,6 +33,7 @@
 #' @seealso [hbinom], [hnbinom], [hnbinom2], [zipois], [ztpois]
 #'
 #' @param x,q integer vector of counts
+#' @param p vector of probabilities.
 #' @param n number of random values to return.
 #' @param lambda vector of (non-negative) means of the underlying Poisson
 #' @param zeroprob probability of a zero, between 0 and 1
@@ -41,12 +42,14 @@
 #'
 #' @return
 #' \code{dhpois} gives the probability mass function, \code{phpois} gives the distribution function, and \code{rhpois} generates random deviates.
+#' \code{qhpois} gives the quantile function, for numbers only (not for automatic differentiation).
 #'
 #' @examples
 #' set.seed(123)
 #' x <- rhpois(5, lambda = 2, zeroprob = 0.4)
 #' d <- dhpois(x, lambda = 2, zeroprob = 0.4)
 #' p <- phpois(x, lambda = 2, zeroprob = 0.4)
+#' q <- qhpois(p, lambda = 2, zeroprob = 0.4)
 #' @name hpois
 NULL
 #' @rdname hpois
@@ -95,6 +98,20 @@ phpois <- function(q, lambda, zeroprob = 0.5, lower.tail = TRUE, log.p = FALSE) 
   if (log.p) p <- log(p)
   return(p)
 }
+#' @rdname hpois
+#' @export
+qhpois <- function(p, lambda, zeroprob = 0.5, lower.tail = TRUE, log.p = FALSE) {
+  p <- count_q_input(p, lower.tail, log.p, "qhpois", lambda, zeroprob)
+  # one value per element of the longest input
+  n <- max(lengths(list(p, lambda, zeroprob)))
+  p <- rep_len(p, n); lambda <- rep_len(lambda, n); zeroprob <- rep_len(zeroprob, n)
+  pfam <- function(k) phpois(k, lambda, zeroprob) # the family's cdf
+  pfam(0) # checks the parameters before the base functions warn
+  qbase <- function(pb) stats::qpois(pb, lambda) # quantile of the base distribution
+  F0 <- stats::dpois(0, lambda) # its probability of zero
+  hurdle_quantile(p, zeroprob, F0, qbase, pfam)
+}
+
 #' @rdname hpois
 #' @export
 #' @importFrom stats runif

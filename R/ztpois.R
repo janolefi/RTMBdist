@@ -12,6 +12,7 @@
 #' where \eqn{P(X=x)} is the probability mass function of the corresponding untruncated distribution.
 #'
 #' @param x,q integer vector of counts
+#' @param p vector of probabilities.
 #' @param n number of random values to return.
 #' @param lambda vector of (non-negative) means
 #' @param log,log.p logical; return log-density if TRUE
@@ -19,12 +20,14 @@
 #'
 #' @return
 #' \code{dztpois} gives the probability mass function, \code{pztpois} gives the distribution function, and \code{rztpois} generates random deviates.
+#' \code{qztpois} gives the quantile function, for numbers only (not for automatic differentiation).
 #'
 #' @examples
 #' set.seed(123)
 #' x <- rztpois(1, 0.5)
 #' d <- dztpois(x, 0.5)
 #' p <- pztpois(x, 0.5)
+#' q <- qztpois(p, 0.5)
 #' @name ztpois
 NULL
 #' @rdname ztpois
@@ -74,6 +77,20 @@ pztpois <- function(q, lambda, lower.tail = TRUE, log.p = FALSE) {
   if (log.p) p <- log(p)
   return(p)
 }
+#' @rdname ztpois
+#' @export
+qztpois <- function(p, lambda, lower.tail = TRUE, log.p = FALSE) {
+  p <- count_q_input(p, lower.tail, log.p, "qztpois", lambda)
+  # one value per element of the longest input
+  n <- max(lengths(list(p, lambda)))
+  p <- rep_len(p, n); lambda <- rep_len(lambda, n)
+  pfam <- function(k) pztpois(k, lambda) # the family's cdf
+  pfam(0) # checks the parameters before the base functions warn
+  qbase <- function(pb) stats::qpois(pb, lambda) # quantile of the base distribution
+  F0 <- stats::dpois(0, lambda) # its probability of zero
+  zt_quantile(p, F0, qbase, pfam)
+}
+
 #' @rdname ztpois
 #' @importFrom stats runif qpois
 #' @export

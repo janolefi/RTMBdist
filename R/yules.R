@@ -32,6 +32,7 @@
 #' @seealso [waring], [bnbinom], [bnbinom2]
 #'
 #' @param x,q vector of quantiles.
+#' @param p vector of probabilities.
 #' @param n number of random values to return (for \code{ryules}).
 #' @param shape positive shape parameter \eqn{\rho}.
 #' @param log,log.p logical; if \code{TRUE}, probabilities are returned as \eqn{\log(p)}.
@@ -39,12 +40,14 @@
 #'
 #' @return
 #' \code{dyules} gives the probability mass function, \code{pyules} gives the distribution function, and \code{ryules} generates random deviates.
+#' \code{qyules} gives the quantile function, for numbers only (not for automatic differentiation).
 #'
 #' @examples
 #' set.seed(123)
 #' x <- ryules(5, shape = 2)
 #' d <- dyules(x, shape = 2)
 #' p <- pyules(x, shape = 2)
+#' q <- qyules(p, shape = 2)
 #' @name yules
 NULL
 
@@ -91,6 +94,16 @@ pyules <- function(q, shape = 1, lower.tail = TRUE, log.p = FALSE) {
   if (!lower.tail) p <- 1 - p
   if (log.p) p <- log(p)
   return(p)
+}
+
+#' @rdname yules
+#' @export
+qyules <- function(p, shape = 1, lower.tail = TRUE, log.p = FALSE) {
+  p <- count_q_input(p, lower.tail, log.p, "qyules", shape)
+  # one value per element of the longest input
+  n <- max(lengths(list(p, shape)))
+  p <- rep_len(p, n); shape <- rep_len(shape, n)
+  count_quantile(p, function(k) pyules(k, shape), lower_end = 1) # the support starts at one
 }
 
 #' @rdname yules

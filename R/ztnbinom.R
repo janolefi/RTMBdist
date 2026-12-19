@@ -12,6 +12,7 @@
 #' where \eqn{P(X=x)} is the probability mass function of the corresponding untruncated distribution.
 #'
 #' @param x,q integer vector of counts
+#' @param p vector of probabilities.
 #' @param n number of random values to return.
 #' @param size target for number of successful trials, or dispersion parameter (the shape parameter of the gamma mixing distribution). Must be strictly positive, need not be integer.
 #' @param prob probability of success in each trial. 0 < prob <= 1.
@@ -20,12 +21,14 @@
 #'
 #' @return
 #' \code{dztnbinom} gives the probability mass function, \code{pztnbinom} gives the distribution function, and \code{rztnbinom} generates random deviates.
+#' \code{qztnbinom} gives the quantile function, for numbers only (not for automatic differentiation).
 #'
 #' @examples
 #' set.seed(123)
 #' x <- rztnbinom(1, size = 2, prob = 0.5)
 #' d <- dztnbinom(x, size = 2, prob = 0.5)
 #' p <- pztnbinom(x, size = 2, prob = 0.5)
+#' q <- qztnbinom(p, size = 2, prob = 0.5)
 #' @name ztnbinom
 NULL
 
@@ -79,6 +82,20 @@ pztnbinom <- function(q, size, prob, lower.tail = TRUE, log.p = FALSE) {
   if (!lower.tail) p <- 1 - p
   if (log.p) p <- log(p)
   return(p)
+}
+
+#' @rdname ztnbinom
+#' @export
+qztnbinom <- function(p, size, prob, lower.tail = TRUE, log.p = FALSE) {
+  p <- count_q_input(p, lower.tail, log.p, "qztnbinom", size, prob)
+  # one value per element of the longest input
+  n <- max(lengths(list(p, size, prob)))
+  p <- rep_len(p, n); size <- rep_len(size, n); prob <- rep_len(prob, n)
+  pfam <- function(k) pztnbinom(k, size, prob) # the family's cdf
+  pfam(0) # checks the parameters before the base functions warn
+  qbase <- function(pb) stats::qnbinom(pb, size, prob) # quantile of the base distribution
+  F0 <- stats::dnbinom(0, size, prob) # its probability of zero
+  zt_quantile(p, F0, qbase, pfam)
 }
 
 #' @rdname ztnbinom
