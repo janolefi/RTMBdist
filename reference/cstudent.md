@@ -100,12 +100,12 @@ Boca Raton, doi:10.1201/b17116.
 x <- c(0.5, 1); y <- c(1, 2)
 d1 <- dnorm(x, 1, log = TRUE); d2 <- dexp(y, 2, log = TRUE)
 p1 <- pnorm(x, 1); p2 <- pexp(y, 2)
-dcopula(d1, d2, p1, p2, copula = cstudent(0.5, df = 4), log = TRUE)
+dcopula_custom(d1, d2, p1, p2, copula = cstudent(0.5, df = 4), log = TRUE)
 #> [1] -2.932052 -5.200620
 
 # a count as the second margin
 y <- c(0, 3)
 d2 <- dpois(y, 2, log = TRUE); p2 <- ppois(y, 2)
-dcopula(d1, d2, p1, p2, copula = cstudent(0.5, df = 4), discrete = c(FALSE, TRUE), log = TRUE)
+dcopula_custom(d1, d2, p1, p2, copula = cstudent(0.5, df = 4), discrete = c(FALSE, TRUE), log = TRUE)
 #> [1] -3.064331 -2.584558
 ```

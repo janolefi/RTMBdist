@@ -95,12 +95,12 @@ doi:10.1080/03610920802571203.
 angle <- c(-2, -0.3, 0.1, 1.5); step <- c(0.2, 1.1, 2.4, 0.6)
 d1 <- dvm(angle, 0, 2, log = TRUE); p1 <- pvm(angle, 0, 2)
 d2 <- dweibull(step, 2, 1, log = TRUE); p2 <- pweibull(step, 2, 1)
-dcopula(d1, d2, p1, p2, copula = cfold(cgaussian(0.5)), log = TRUE)
+dcopula_custom(d1, d2, p1, p2, copula = cfold(cgaussian(0.5)), log = TRUE)
 #> [1] -3.2413130 -0.9366028 -3.9252773 -2.4386354
 
 # wrapped Cauchy margin, which also allows for automatic differentiation
 d1 <- dwrpcauchy(angle, 0, 0.5, log = TRUE); p1 <- pwrpcauchy(angle, 0, 0.5)
-dcopula(d1, d2, p1, p2, copula = cfold(cclayton(2)), log = TRUE)
+dcopula_custom(d1, d2, p1, p2, copula = cfold(cclayton(2)), log = TRUE)
 #> [1] -3.1479573 -0.8881331 -4.0546310 -1.7932076
 
 # the copula is symmetric in the sign of the angle

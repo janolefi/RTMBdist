@@ -109,6 +109,8 @@
   Tawn copula
 - [`dcopula()`](https://janolefi.github.io/RTMBdist/reference/dcopula.md)
   : Joint density under a bivariate copula
+- [`dcopula_custom()`](https://janolefi.github.io/RTMBdist/reference/dcopula_custom.md)
+  : Joint density under a bivariate copula, from custom margins
 - [`ddcopula()`](https://janolefi.github.io/RTMBdist/reference/ddcopula.md)
   : Joint probability under a discrete bivariate copula (deprecated)
 - [`ddirichlet()`](https://janolefi.github.io/RTMBdist/reference/dirichlet.md)
@@ -279,6 +281,8 @@
   [`qllogis()`](https://janolefi.github.io/RTMBdist/reference/llogis.md)
   [`rllogis()`](https://janolefi.github.io/RTMBdist/reference/llogis.md)
   : Log-logistic distribution
+- [`marg()`](https://janolefi.github.io/RTMBdist/reference/marg.md) :
+  Margin of a copula model
 - [`mcreport()`](https://janolefi.github.io/RTMBdist/reference/mcreport.md)
   : Sample parameters from approximate Gaussian posterior distribution
 - [`dmvt()`](https://janolefi.github.io/RTMBdist/reference/mvt.md)

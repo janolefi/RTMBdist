@@ -31,6 +31,6 @@ function of `(u, v)`.
 cindep()
 #> independence copula
 #> Margins: any combination of continuous and discrete
-dcopula(dnorm(0.3), dexp(1), pnorm(0.3), pexp(1), cindep())
+dcopula_custom(dnorm(0.3), dexp(1), pnorm(0.3), pexp(1), cindep())
 #> [1] 0.1403047
 ```

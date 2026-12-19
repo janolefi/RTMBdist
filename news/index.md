@@ -3,9 +3,43 @@
 ## RTMBdist (development version)
 
 - [`dcopula()`](https://janolefi.github.io/RTMBdist/reference/dcopula.md)
-  now joins any combination of continuous and discrete margins, e.g. a
-  step length and a count, or two counts (GitHub issue 8). Which margins
-  are discrete is set with the new argument `discrete`,
+  now takes the observations and margin objects made by the new function
+  [`marg()`](https://janolefi.github.io/RTMBdist/reference/marg.md),
+  e.g. `dcopula(y1, y2, marg("pois", lambda = lam), marg("norm", mean = mu), cclayton(theta), log = TRUE)`.
+  Each margin is given once, by the name of its distribution and its
+  parameters, which can be any family of RTMB, RTMBdist or `stats`, or
+  one of your own. Misspelt parameter names are caught when the margin
+  is made.
+
+- Copula models can now be simulated with RTMB’s
+  [`simulate()`](https://rdrr.io/r/stats/simulate.html): observations
+  marked with [`OBS()`](https://rdrr.io/pkg/RTMB/man/TMB-interface.html)
+  are drawn jointly, or one given the other, so the simulated data have
+  the copula’s dependence, e.g. for a parametric bootstrap or to check a
+  model. This works for every copula with h-functions, rotated or not,
+  and for margins with a quantile function (`q<family>()`) as well as
+  any discrete margin, in any combination. The Examples vignette shows
+  it for the `faithful` data.
+
+- Breaking change: the earlier form of
+  [`dcopula()`](https://janolefi.github.io/RTMBdist/reference/dcopula.md),
+  with densities and distribution functions at the observations, is now
+  called
+  [`dcopula_custom()`](https://janolefi.github.io/RTMBdist/reference/dcopula_custom.md).
+  It remains the tool for margins that
+  [`marg()`](https://janolefi.github.io/RTMBdist/reference/marg.md)
+  cannot describe, such as mixtures, but cannot simulate. Calling
+  [`dcopula()`](https://janolefi.github.io/RTMBdist/reference/dcopula.md)
+  in the earlier form still works: it passes the call on to
+  [`dcopula_custom()`](https://janolefi.github.io/RTMBdist/reference/dcopula_custom.md)
+  and warns once per session that this form is deprecated.
+
+- Copulas now join any combination of continuous and discrete margins,
+  e.g. a step length and a count, or two counts (GitHub issue 8). With
+  [`dcopula()`](https://janolefi.github.io/RTMBdist/reference/dcopula.md),
+  whether a margin is discrete is part of its margin object; with
+  [`dcopula_custom()`](https://janolefi.github.io/RTMBdist/reference/dcopula_custom.md),
+  it is set with the new argument `discrete`,
   e.g. `discrete = c(FALSE, TRUE)`, or `discrete = TRUE` for both. In
   every case the joint density is the product of the marginal densities
   or probability mass functions and the copula density averaged over the
@@ -14,7 +48,7 @@
   below rather than the probability itself, so the gradient does not
   vanish far in the tails and fits started far from the optimum no
   longer stall. The help page of
-  [`dcopula()`](https://janolefi.github.io/RTMBdist/reference/dcopula.md)
+  [`dcopula_custom()`](https://janolefi.github.io/RTMBdist/reference/dcopula_custom.md)
   describes all four cases and their formulas.
 
 - To make this possible, the copula constructors
@@ -140,10 +174,12 @@
   [`Cgumbel()`](https://janolefi.github.io/RTMBdist/reference/cgumbel.md)
   and
   [`Cfrank()`](https://janolefi.github.io/RTMBdist/reference/cfrank.md)
-  are deprecated and give a warning; use `dcopula(..., discrete = TRUE)`
-  with the copula objects instead. Unlike
-  [`ddcopula()`](https://janolefi.github.io/RTMBdist/reference/ddcopula.md),
+  are deprecated and give a warning; use
   [`dcopula()`](https://janolefi.github.io/RTMBdist/reference/dcopula.md)
+  with margin objects, or `dcopula_custom(..., discrete = TRUE)`, with
+  the copula objects instead. Unlike
+  [`ddcopula()`](https://janolefi.github.io/RTMBdist/reference/ddcopula.md),
+  [`dcopula_custom()`](https://janolefi.github.io/RTMBdist/reference/dcopula_custom.md)
   takes log probability mass functions when `log = TRUE`, as it does for
   densities. The documentation of
   [`ddcopula()`](https://janolefi.github.io/RTMBdist/reference/ddcopula.md)

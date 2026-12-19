@@ -73,6 +73,6 @@ New York, doi:10.1007/0-387-28678-0.
 x <- c(0.5, 1); y <- c(1, 2)
 d1 <- dnorm(x, 1, log = TRUE); d2 <- dexp(y, 2, log = TRUE)
 p1 <- pnorm(x, 1); p2 <- pexp(y, 2)
-dcopula(d1, d2, p1, p2, copula = cfrank(2), log = TRUE)
+dcopula_custom(d1, d2, p1, p2, copula = cfrank(2), log = TRUE)
 #> [1] -2.705857 -4.370568
 ```

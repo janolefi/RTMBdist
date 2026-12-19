@@ -2,7 +2,9 @@
 
 Deprecated: use
 [`dcopula`](https://janolefi.github.io/RTMBdist/reference/dcopula.md)
-with `discrete = TRUE`, which can also combine a discrete with a
+with margin objects, or
+[`dcopula_custom`](https://janolefi.github.io/RTMBdist/reference/dcopula_custom.md)
+with `discrete = TRUE`; both can also combine a discrete with a
 continuous margin.
 
 ## Usage
@@ -38,7 +40,7 @@ Joint probability (or log-probability).
 ## Details
 
 Unlike
-[`dcopula`](https://janolefi.github.io/RTMBdist/reference/dcopula.md),
+[`dcopula_custom`](https://janolefi.github.io/RTMBdist/reference/dcopula_custom.md),
 `ddcopula()` takes the raw probability mass functions `d1`, `d2` also
 when `log = TRUE`.
 
@@ -58,6 +60,6 @@ x <- c(3, 5); y <- c(2, 4)
 d1 <- dpois(x, 4); d2 <- dpois(y, 3)
 p1 <- ppois(x, 4); p2 <- ppois(y, 3)
 # instead of ddcopula(d1, d2, p1, p2, Cclayton(2)), use
-dcopula(d1, d2, p1, p2, cclayton(2), discrete = TRUE)
+dcopula_custom(d1, d2, p1, p2, cclayton(2), discrete = TRUE)
 #> [1] 0.07616878 0.04042844
 ```

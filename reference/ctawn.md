@@ -82,7 +82,7 @@ cop$C(0.3, 0.7) - cop$C(0.7, 0.3) # not exchangeable
 #> [1] 0.02273077
 
 x <- c(0.5, 1.5, 2); y <- c(1, 2, 4)
-dcopula(dexp(x, log = TRUE), dgamma(y, 2, log = TRUE), pexp(x), pgamma(y, 2),
+dcopula_custom(dexp(x, log = TRUE), dgamma(y, 2, log = TRUE), pexp(x), pgamma(y, 2),
         copula = ctawn(2, 0.4, 0.9), log = TRUE)
 #> [1] -1.443525 -2.909012 -3.741481
 ```

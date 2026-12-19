@@ -513,8 +513,10 @@ Specifying the mixture likelihood using
 [`dcopula()`](https://janolefi.github.io/RTMBdist/reference/dcopula.md)
 and
 [`cclayton()`](https://janolefi.github.io/RTMBdist/reference/cclayton.md)
-for the components is straightforward, it’s just imporant to not confuse
-mixture components and dimensions.
+for the components is straightforward. Each margin is given by
+[`marg()`](https://janolefi.github.io/RTMBdist/reference/marg.md), with
+the name of its distribution and its parameters; it’s just important to
+not confuse mixture components and dimensions.
 
 ``` r
 
@@ -525,24 +527,13 @@ nll_copula <- function(par) {
   sigma2 <- exp(log_sigma2); REPORT(sigma2) # marginal sds component 2
   theta <- exp(log_theta); REPORT(theta) # dependence parameters
   alpha <- exp(log_alpha); REPORT(alpha) # mixture weights
-  # Marginal densities
-  # Margin 1: Waiting
-  d1 <- cbind(dnorm(waiting, mu1[1], sigma1[1], log=TRUE), # Component 1
-              dnorm(waiting, mu2[1], sigma2[1], log=TRUE)) # Component 2
-  # Margin 2: Eruptions
-  d2 <- cbind(dnorm(eruptions, mu1[2], sigma1[2], log=TRUE), # Component 1
-              dnorm(eruptions, mu2[2], sigma2[2], log=TRUE)) # Component 2
-  # Marginal CDFs
-  # Margin 1: Waiting
-  p1 <- cbind(pnorm(waiting, mu1[1], sigma1[1]), # Component 1
-              pnorm(waiting, mu2[1], sigma2[1])) # Component 2
-  # Margin 2: Eruptions
-  p2 <- cbind(pnorm(eruptions, mu1[2], sigma1[2]), # component 1
-              pnorm(eruptions, mu2[2], sigma2[2])) # component 2
-  
-  # Computing mixture likelihood:
-  ll1 <- dcopula(d1[,1], d2[,1], p1[,1], p2[,1], cclayton(theta[1]), log=TRUE) # f1(x,y)
-  ll2 <- dcopula(d1[,2], d2[,2], p1[,2], p2[,2], cclayton(theta[2]), log=TRUE) # f2(x,y)
+  # Each component: normal margins for waiting and eruptions, joined by a Clayton copula
+  ll1 <- dcopula(waiting, eruptions, # f1(x,y)
+                 marg("norm", mean = mu1[1], sd = sigma1[1]), marg("norm", mean = mu1[2], sd = sigma1[2]),
+                 cclayton(theta[1]), log = TRUE)
+  ll2 <- dcopula(waiting, eruptions, # f2(x,y)
+                 marg("norm", mean = mu2[1], sd = sigma2[1]), marg("norm", mean = mu2[2], sd = sigma2[2]),
+                 cclayton(theta[2]), log = TRUE)
   # alpha * f1(x,y) + (1-alpha) * f2(x,y) on log scale for each obervation
   ll <- logspace_add(log_alpha + ll1, log1p(-alpha) + ll2) 
   - sum(ll) # returning negative sum
@@ -589,19 +580,13 @@ xseq <- seq(min(faithful$waiting), max(faithful$waiting), length.out = 80)
 yseq <- seq(min(faithful$eruptions), max(faithful$eruptions), length.out = 80)
 
 # Evaluate component densities on grid
-f1 <- outer(xseq, yseq, function(x,y){
-  d1c1 <- dnorm(x, mu1[1], sigma1[1])
-  d2c1 <- dnorm(y, mu1[2], sigma1[2])
-  p1c1 <- pnorm(x, mu1[1], sigma1[1])
-  p2c1 <- pnorm(y, mu1[2], sigma1[2])
-  dcopula(d1c1, d2c1, p1c1, p2c1, cclayton(theta[1]))
+f1 <- outer(xseq, yseq, function(x, y) {
+  dcopula(x, y, marg("norm", mean = mu1[1], sd = sigma1[1]), marg("norm", mean = mu1[2], sd = sigma1[2]),
+          cclayton(theta[1]))
 })
-f2 <- outer(xseq, yseq, function(x,y){
-  d1c2 <- dnorm(x, mu2[1], sigma2[1])
-  d2c2 <- dnorm(y, mu2[2], sigma2[2])
-  p1c2 <- pnorm(x, mu2[1], sigma2[1])
-  p2c2 <- pnorm(y, mu2[2], sigma2[2])
-  dcopula(d1c2, d2c2, p1c2, p2c2, cclayton(theta[2]))
+f2 <- outer(xseq, yseq, function(x, y) {
+  dcopula(x, y, marg("norm", mean = mu2[1], sd = sigma2[1]), marg("norm", mean = mu2[2], sd = sigma2[2]),
+          cclayton(theta[2]))
 })
 
 # Add contours
@@ -611,7 +596,40 @@ contour(xseq, yseq, (1-alpha) * f2, add = TRUE, nlevels = 8,
         drawlabels = FALSE, col = "deepskyblue", lwd = 2)
 ```
 
-![](Examples_files/figure-html/copula%20results-1.png)
+![](Examples_files/figure-html/copula%20results-1.png) Copula models can
+also be simulated with RTMB’s
+[`simulate()`](https://rdrr.io/r/stats/simulate.html), if the
+observations are marked with
+[`OBS()`](https://rdrr.io/pkg/RTMB/man/TMB-interface.html). This is
+useful for checking a model: simulated data should look like the real
+data. Here we fit a single component, i.e. no mixture, and compare
+simulated with observed data.
+
+``` r
+
+nll_one <- function(par) {
+  getAll(par, faithful)
+  waiting <- OBS(waiting); eruptions <- OBS(eruptions) # can be simulated
+  -sum(dcopula(waiting, eruptions,
+               marg("norm", mean = mu[1], sd = exp(log_sigma[1])),
+               marg("norm", mean = mu[2], sd = exp(log_sigma[2])),
+               cclayton(exp(log_theta)), log = TRUE))
+}
+par_one <- list(mu = c(70, 3.5), log_sigma = log(c(13, 1)), log_theta = 0)
+obj_one <- MakeADFun(nll_one, par_one, silent = TRUE)
+opt_one <- nlminb(obj_one$par, obj_one$fn, obj_one$gr)
+
+set.seed(1)
+sim <- obj_one$simulate(opt_one$par) # waiting and eruptions, drawn jointly
+plot(faithful$waiting, faithful$eruptions, pch = 20, bty = "n", col = "#00000070",
+     xlab = "Waiting time", ylab = "Eruption time")
+points(sim$waiting, sim$eruptions, pch = 20, col = "#FF8C0070")
+legend("topleft", c("observed", "simulated"), pch = 20, col = c("#00000070", "#FF8C0070"), bty = "n")
+```
+
+![](Examples_files/figure-html/copula%20simulation-1.png) The simulated
+data form a single cloud, while the observed data have two clusters: one
+component is not enough, which is why we used the mixture above.
 
 ## Example 6: Animal movement with a circular-linear copula
 
@@ -665,8 +683,8 @@ nll_elk <- function(par) {
   ind <- which(!is.na(step) & !is.na(angle))
   for(j in 1:N) {
     allprobs[ind, j] <- dcopula(
-      dvm(angle[ind], angle_mean[j], kappa[j]), dgamma2(step[ind], mu[j], sigma[j]),
-      pvm(angle[ind], angle_mean[j], kappa[j]), pgamma2(step[ind], mu[j], sigma[j]),
+      angle[ind], step[ind],
+      marg("vm", mu = angle_mean[j], kappa = kappa[j]), marg("gamma2", mean = mu[j], sd = sigma[j]),
       copula = cfold(cfrank(theta[j]))
     )
   }
@@ -870,7 +888,7 @@ system.time(
   opt_svt <- nlminb(obj_svt$par, obj_svt$fn, obj_svt$gr)
 )
 #>    user  system elapsed 
-#>  14.305   0.005   4.157
+#>  16.126   0.006   5.495
 sdr_svt <- sdreport(obj_svt)
 summary(sdr_svt, "report")
 #>          Estimate Std. Error
