@@ -1,37 +1,43 @@
-# Archimedean copulas C(u, v) = psi(phi(u) + phi(v)), built from their generator phi
+# Archimedean copulas C(u, v) = psi(phi(u) + phi(v)) with generator phi. Density and h-functions are
+# written out in closed form on the log scale, which tapes far fewer operations than composing them
+# from phi, its derivatives and its inverse
 
-# log(1 - e^-a) for a > 0 (Maechler 2012): log(-expm1(-a)) is accurate for a <= log 2 and
-# log1p(-exp(-a)) above; pmin/pmax pick the accurate one without branching on AD values.
-# The bracket is exactly zero for a > log 2, so the tiny log1p() term is not lost to rounding.
-# At a tie, pmin.ad / pmax.ad pass the derivative to their first argument, so a comes first in
-# only one of the two calls (otherwise the derivative is doubled at a = log 2, e.g. at u = 0.5)
-log1mexp <- function(a) {
-  log1p(-exp(-pmax.ad(a, log(2)))) + (log(-expm1(-pmin.ad(log(2), a))) - log(0.5))
-}
+# log(1 - e^-a) for a > 0: logspace_sub() is one tape operation and accurate for small and large a
+log1mexp <- function(a) RTMB::logspace_sub(numeric(length(a)), -a)
 
 # log(1 - exp(-e^l)), i.e. log1mexp(e^l); for l < -40 it equals l to double precision, which
-# keeps it finite where e^l underflows. The bracket is exactly zero for l >= -40
-log1mexp_exp <- function(l) log1mexp(exp(pmax.ad(l, -40))) + (pmin.ad(-40, l) + 40) # l first once, see log1mexp()
+# keeps it finite where e^l underflows. The bracket is exactly zero for l >= -40. At a tie,
+# pmin.ad / pmax.ad pass the derivative to their first argument, so l comes first in only one of
+# the two calls (otherwise the derivative is doubled at l = -40)
+log1mexp_exp <- function(l) log1mexp(exp(pmax.ad(l, -40))) + (pmin.ad(-40, l) + 40)
 
 # log(-log(1 - e^-a)) for a > 0; above a = 40, -log(1 - e^-a) equals e^-a to double precision,
 # which keeps the result finite where e^-a underflows
-log_neglog1mexp <- function(a) log(-log1mexp(pmin.ad(a, 40))) + 40 - pmax.ad(40, a) # a first once, see log1mexp()
+log_neglog1mexp <- function(a) log(-log1mexp(pmin.ad(a, 40))) + 40 - pmax.ad(40, a) # a first once, see log1mexp_exp()
 
-# An Archimedean copula object from four functions on the log scale: lphi(lt) = log phi(t),
-# ldphi(lt) = log(-phi'(t)) and ld2phi(lt) = log phi''(t), each of lt = log t, and
-# lpsi(ls) = log psi(s) of ls = log s, where psi is the inverse of phi
-new_archimedean <- function(family, parameters, lphi, ldphi, ld2phi, lpsi) {
-  lC <- function(u, v) lpsi(logspace_add(lphi(log(u)), lphi(log(v)))) # log C
-  # phi(C) = phi(u) + phi(v), differentiated in u: h1 = phi'(u) / phi'(C)
-  h1 <- function(u, v) exp(ldphi(log(u)) - ldphi(lC(u, v)))
-  new_bicopula(family, parameters,
-    logc = function(u, v) {
-      l <- lC(u, v)
-      ld2phi(l) + ldphi(log(u)) + ldphi(log(v)) - 3 * ldphi(l) # c = -phi''(C) phi'(u) phi'(v) / phi'(C)^3
-    },
-    C = function(u, v) exp(lC(u, v)),
-    h1 = h1,
-    h2 = function(u, v) h1(v, u)) # Archimedean copulas are exchangeable
+# log(x + y - x y) from a = log x <= 0 and b = log y <= 0: e^m + e^n (1 - e^m) with m = max, n = min
+log_union <- function(a, b) {
+  m <- pmax.ad(a, b)
+  n <- pmin.ad(b, a) # at a tie, the derivative goes to the first argument: a to m, b to n
+  m + log1p(exp(n - m) * (-expm1(m)))
+}
+
+# log(1 - P), given also a form lS of it that is accurate near P = 1: log1p(-P) where P <= 0.5,
+# which keeps small P, and lS otherwise; both brackets are exact without branching on AD values
+log_compl <- function(P, lS) log1p(-pmin.ad(P, 0.5)) + (pmin.ad(log(0.5), lS) - log(0.5))
+
+# An Archimedean copula object: they are exchangeable, so h2 is h1 with u and v swapped
+new_archimedean <- function(family, parameters, logc, C, h1, rotation) {
+  # u and v are kept just inside (0, 1): the closed forms give NaN gradients at 0 and 1, which the
+  # distribution function of a count reaches (e.g. F(-1) = 0 at a zero count)
+  inside <- function(f) {
+    force(f)
+    function(u, v) f(clamp(u, 1e-300, 1 - 2^-53), clamp(v, 1e-300, 1 - 2^-53))
+  }
+  h1 <- inside(h1)
+  cop <- new_bicopula(family, parameters, logc = inside(logc), C = inside(C), h1 = h1,
+                      h2 = function(u, v) h1(v, u))
+  rotate_bicopula(cop, rotation)
 }
 
 #' Joe copula constructor
@@ -83,19 +89,21 @@ new_archimedean <- function(family, parameters, lphi, ldphi, ld2phi, lpsi) {
 #' dcopula_custom(dexp(x, log = TRUE), dpois(y, 3, log = TRUE), pexp(x), ppois(y, 3),
 #'         copula = cjoe(2), discrete = c(FALSE, TRUE), log = TRUE)
 cjoe <- function(theta, rotation = 0) {
-  # with w = (1 - t)^theta, the generator is phi(t) = -log(1 - w)
-  lw <- function(lt) theta * log1mexp(-lt) # log w, from log(1 - t) = log1mexp(-log t)
-  cop <- new_archimedean("Joe", list(theta = theta),
-    lphi = function(lt) log_neglog1mexp(-lw(lt)),
-    # -phi'(t) = theta (1 - t)^(theta - 1) / (1 - w)
-    ldphi = function(lt) log(theta) + (theta - 1) * log1mexp(-lt) - log1mexp(-lw(lt)),
-    # phi''(t) = theta (1 - t)^(theta - 2) (theta - 1 + w) / (1 - w)^2
-    ld2phi = function(lt) {
-      log(theta) + (theta - 2) * log1mexp(-lt) + log(theta - 1 + exp(lw(lt))) - 2 * log1mexp(-lw(lt))
-    },
-    # psi(s) = 1 - (1 - e^-s)^(1 / theta)
-    lpsi = function(ls) log1mexp(-log1mexp_exp(ls) / theta))
-  rotate_bicopula(cop, rotation)
+  # with x = (1 - u)^theta, y = (1 - v)^theta and S = x + y - x y: C = 1 - S^(1 / theta)
+  la <- function(u) theta * log1p(-u) # log x
+  logc <- function(u, v) { # c = S^(1 / theta - 2) ((1 - u) (1 - v))^(theta - 1) (theta - 1 + S)
+    lS <- log_union(la(u), la(v))
+    (1 / theta - 2) * lS + (theta - 1) * (log1p(-u) + log1p(-v)) + log(theta - 1 + exp(lS))
+  }
+  C <- function(u, v) {
+    a <- la(u); b <- la(v)
+    -expm1(log_compl(expm1(a) * expm1(b), log_union(a, b)) / theta) # S = 1 - (1 - x) (1 - y)
+  }
+  h1 <- function(u, v) { # S^(1 / theta - 1) (1 - u)^(theta - 1) (1 - y)
+    lS <- log_union(la(u), la(v))
+    exp((1 / theta - 1) * lS + (theta - 1) * log1p(-u)) * (-expm1(la(v)))
+  }
+  new_archimedean("Joe", list(theta = theta), logc, C, h1, rotation)
 }
 
 #' BB1 copula constructor
@@ -143,23 +151,27 @@ cjoe <- function(theta, rotation = 0) {
 #' dcopula_custom(dpois(y1, 2, log = TRUE), dpois(y2, 3, log = TRUE), ppois(y1, 2), ppois(y2, 3),
 #'         copula = cbb1(0.5, 1.5), discrete = TRUE, log = TRUE)
 cbb1 <- function(theta, delta, rotation = 0) {
-  # with z = -theta log t, the generator is phi(t) = (t^-theta - 1)^delta = (e^z - 1)^delta
-  lx <- function(lt) -theta * lt + log1mexp(-theta * lt) # log(e^z - 1) = z + log(1 - e^-z)
-  cop <- new_archimedean("BB1", list(theta = theta, delta = delta),
-    lphi = function(lt) delta * lx(lt),
-    # -phi'(t) = delta theta (t^-theta - 1)^(delta - 1) t^(-theta - 1)
-    ldphi = function(lt) log(delta * theta) + (delta - 1) * lx(lt) - (theta + 1) * lt,
-    # phi''(t) = delta theta t^(-theta - 2) (t^-theta - 1)^(delta - 2) B with
-    # B = (delta - 1) theta t^-theta + (theta + 1)(t^-theta - 1) = e^z ((delta - 1) theta + (theta + 1)(1 - e^-z)),
-    # a sum of two non-negative terms
-    ld2phi = function(lt) {
-      z <- -theta * lt
-      log(delta * theta) - (theta + 2) * lt + (delta - 2) * lx(lt) +
-        z + log((delta - 1) * theta - (theta + 1) * expm1(-z))
-    },
-    # psi(s) = (1 + s^(1 / delta))^(-1 / theta)
-    lpsi = function(ls) -logspace_add(0 * ls, ls / delta) / theta)
-  rotate_bicopula(cop, rotation)
+  # with x = u^-theta - 1, y = v^-theta - 1, S = x^delta + y^delta and T = S^(1 / delta):
+  # C = (1 + T)^(-1 / theta)
+  lx <- function(u) -theta * log(u) + log1mexp(-theta * log(u)) # log x
+  lsum <- function(u, v) logspace_add(delta * lx(u), delta * lx(v)) # log S
+  # c = (1 + T)^(-1 / theta - 2) S^(1 / delta - 2) (theta (delta - 1) + (theta delta + 1) T)
+  #     (x y)^(delta - 1) (u v)^(-theta - 1)
+  logc <- function(u, v) {
+    lS <- lsum(u, v); lT <- lS / delta
+    -(1 / theta + 2) * logspace_add(0 * lT, lT) + (1 / delta - 2) * lS + (delta - 1) * (lx(u) + lx(v)) -
+      (theta + 1) * (log(u) + log(v)) + lT + log(theta * delta + 1 + theta * (delta - 1) * exp(-lT))
+  }
+  C <- function(u, v) {
+    lT <- lsum(u, v) / delta
+    exp(-logspace_add(0 * lT, lT) / theta)
+  }
+  h1 <- function(u, v) { # (1 + T)^(-1 / theta - 1) S^(1 / delta - 1) x^(delta - 1) u^(-theta - 1)
+    lS <- lsum(u, v); lT <- lS / delta
+    exp(-(1 / theta + 1) * logspace_add(0 * lT, lT) + (1 / delta - 1) * lS + (delta - 1) * lx(u) -
+          (theta + 1) * log(u))
+  }
+  new_archimedean("BB1", list(theta = theta, delta = delta), logc, C, h1, rotation)
 }
 
 #' BB6 copula constructor
@@ -203,26 +215,27 @@ cbb1 <- function(theta, delta, rotation = 0) {
 #' cop <- cbb6(1.5, 1.2)
 #' cop$C(0.9, 0.95)
 cbb6 <- function(theta, delta, rotation = 0) {
-  # with w = (1 - t)^theta and m = -log(1 - w), the generator is phi(t) = m^delta
-  lub <- function(lt) log1mexp(-lt)              # log(1 - t)
-  lw <- function(lt) theta * lub(lt)             # log w
-  lm <- function(lt) log_neglog1mexp(-lw(lt))    # log m
-  cop <- new_archimedean("BB6", list(theta = theta, delta = delta),
-    lphi = function(lt) delta * lm(lt),
-    # -phi'(t) = delta m^(delta - 1) theta (1 - t)^(theta - 1) / (1 - w)
-    ldphi = function(lt) {
-      log(delta * theta) + (delta - 1) * lm(lt) + (theta - 1) * lub(lt) - log1mexp(-lw(lt))
-    },
-    # phi''(t) = delta theta m^(delta - 2) (1 - t)^(theta - 2) / (1 - w)^2 B with
-    # B = (delta - 1) theta w + m (theta - 1 + w) = w ((delta - 1) theta + (m / w)(theta - 1 + w))
-    ld2phi = function(lt) {
-      l_w <- lw(lt); l_m <- lm(lt)
-      log(delta * theta) + (delta - 2) * l_m + (theta - 2) * lub(lt) - 2 * log1mexp(-l_w) +
-        l_w + log((delta - 1) * theta + exp(l_m - l_w) * (theta - 1 + exp(l_w)))
-    },
-    # psi(s) = 1 - (1 - exp(-s^(1 / delta)))^(1 / theta), the Joe inverse generator at s^(1 / delta)
-    lpsi = function(ls) log1mexp(-log1mexp_exp(ls / delta) / theta))
-  rotate_bicopula(cop, rotation)
+  # with m = -log(1 - (1 - u)^theta), n likewise for v and M = (m^delta + n^delta)^(1 / delta):
+  # C = 1 - (1 - e^-M)^(1 / theta)
+  lm <- function(u) log_neglog1mexp(-theta * log1p(-u)) # log m
+  lbig <- function(u, v) logspace_add(delta * lm(u), delta * lm(v)) / delta # log M
+  # c = (1 - e^-M)^(1 / theta - 1) e^-M (m n)^(delta - 1) M^(1 - 2 delta) e^(m + n) ((1 - u) (1 - v))^(theta - 1)
+  #     (theta (delta - 1) + theta M + (theta - 1) M / (e^M - 1))
+  logc <- function(u, v) {
+    l_m <- lm(u); l_n <- lm(v); lM <- lbig(u, v); M <- exp(lM)
+    lw <- log1mexp_exp(lM) # log(1 - e^-M), finite also where M underflows
+    (1 / theta - 1) * lw - M + (delta - 1) * (l_m + l_n) - (2 * delta - 1) * lM + exp(l_m) + exp(l_n) +
+      (theta - 1) * (log1p(-u) + log1p(-v)) +
+      log(theta * (delta - 1) + theta * M + (theta - 1) * exp(lM - M - lw))
+  }
+  C <- function(u, v) -expm1(log1mexp_exp(lbig(u, v)) / theta)
+  # h1 = (1 - e^-M)^(1 / theta - 1) e^(m - M) (m / M)^(delta - 1) (1 - u)^(theta - 1)
+  h1 <- function(u, v) {
+    l_m <- lm(u); lM <- lbig(u, v)
+    exp((1 / theta - 1) * log1mexp_exp(lM) - exp(lM) + exp(l_m) + (delta - 1) * (l_m - lM) +
+          (theta - 1) * log1p(-u))
+  }
+  new_archimedean("BB6", list(theta = theta, delta = delta), logc, C, h1, rotation)
 }
 
 #' BB7 copula constructor
@@ -267,32 +280,36 @@ cbb6 <- function(theta, delta, rotation = 0) {
 #' cop <- cbb7(1.5, 0.8)
 #' cop$C(c(0.05, 0.95), c(0.1, 0.9))
 cbb7 <- function(theta, delta, rotation = 0) {
-  # with w = (1 - t)^theta, the generator is phi(t) = (1 - w)^-delta - 1
-  lub <- function(lt) log1mexp(-lt)            # log(1 - t)
-  lw <- function(lt) theta * lub(lt)           # log w
-  l1w <- function(lt) log1mexp(-lw(lt))        # log(1 - w)
-  cop <- new_archimedean("BB7", list(theta = theta, delta = delta),
-    lphi = function(lt) {
-      # phi = e^y - 1 with y = -delta log(1 - w), so log phi = y + log(1 - e^-y); the second term is
-      # computed from log y, which stays finite where w underflows (theta above about 20, t near 1)
-      ly <- log(delta) + log_neglog1mexp(-lw(lt))
-      -delta * l1w(lt) + log1mexp_exp(ly)
-    },
-    # -phi'(t) = delta theta (1 - t)^(theta - 1) (1 - w)^(-delta - 1)
-    ldphi = function(lt) log(delta * theta) + (theta - 1) * lub(lt) - (delta + 1) * l1w(lt),
-    # phi''(t) = delta theta (1 - t)^(theta - 2) (1 - w)^(-delta - 2) (theta - 1 + (delta theta + 1) w)
-    ld2phi = function(lt) {
-      log(delta * theta) + (theta - 2) * lub(lt) - (delta + 2) * l1w(lt) +
-        log(theta - 1 + (delta * theta + 1) * exp(lw(lt)))
-    },
-    # psi(s) = 1 - (1 - (1 + s)^(-1 / delta))^(1 / theta)
-    lpsi = function(ls) {
-      # log(log(1 + s)), equal to log s for log s < -40, where s may underflow (l first once, see log1mexp())
-      ll1p <- log(logspace_add(0 * ls, pmax.ad(ls, -40))) + (pmin.ad(-40, ls) + 40)
-      lw_s <- log1mexp_exp(ll1p - log(delta)) # log(1 - (1 + s)^(-1 / delta))
-      log1mexp(-lw_s / theta)
-    })
-  rotate_bicopula(cop, rotation)
+  # with p = 1 - (1 - u)^theta, x = p^-delta - 1, y likewise for v and S = x + y:
+  # C = 1 - q^(1 / theta) with q = 1 - (1 + S)^(-1 / delta)
+  lp <- function(u) log1mexp(-theta * log1p(-u)) # log p
+  lx <- function(u) {
+    # x = e^z - 1 with z = -delta log p, so log x = z + log(1 - e^-z); the second term is computed
+    # from log z, which stays finite where (1 - u)^theta underflows (theta above about 20, u near 1)
+    lz <- log(delta) + log_neglog1mexp(-theta * log1p(-u))
+    -delta * lp(u) + log1mexp_exp(lz)
+  }
+  parts <- function(u, v) { # L = log(1 + S) and lq = log q
+    lS <- logspace_add(lx(u), lx(v))
+    L <- logspace_add(0 * lS, lS)
+    # log L, equal to log S for log S < -40, where S may underflow (lS first once, see log1mexp_exp())
+    lL <- log(logspace_add(0 * lS, pmax.ad(lS, -40))) + (pmin.ad(-40, lS) + 40)
+    list(L = L, lq = log1mexp_exp(lL - log(delta)))
+  }
+  # c = q^(1 / theta - 2) (1 + S)^(-1 / delta - 2) (p_u p_v)^(-delta - 1) ((1 - u) (1 - v))^(theta - 1)
+  #     (theta (delta + 1) q + (theta - 1) (1 + S)^(-1 / delta))
+  logc <- function(u, v) {
+    a <- parts(u, v)
+    (1 / theta - 2) * a$lq - (1 / delta + 2) * a$L - (delta + 1) * (lp(u) + lp(v)) +
+      (theta - 1) * (log1p(-u) + log1p(-v)) +
+      log(theta * (delta + 1) * exp(a$lq) + (theta - 1) * exp(-a$L / delta))
+  }
+  C <- function(u, v) -expm1(parts(u, v)$lq / theta)
+  h1 <- function(u, v) { # q^(1 / theta - 1) (1 + S)^(-1 / delta - 1) p_u^(-delta - 1) (1 - u)^(theta - 1)
+    a <- parts(u, v)
+    exp((1 / theta - 1) * a$lq - (1 / delta + 1) * a$L - (delta + 1) * lp(u) + (theta - 1) * log1p(-u))
+  }
+  new_archimedean("BB7", list(theta = theta, delta = delta), logc, C, h1, rotation)
 }
 
 #' BB8 copula constructor
@@ -337,33 +354,25 @@ cbb7 <- function(theta, delta, rotation = 0) {
 #' cop <- cbb8(3, 0.7)
 #' cop$C(0.5, 0.5)
 cbb8 <- function(theta, delta, rotation = 0) {
-  # with w = (1 - delta t)^theta and eta = 1 - (1 - delta)^theta, the generator is
-  # phi(t) = log(eta) - log(1 - w)
-  l_w1 <- theta * log1p(-delta)                           # log (1 - delta)^theta = log(1 - eta)
-  lq <- function(lt) log1mexp(-(log(delta) + lt))         # log(1 - delta t)
-  l1w <- function(lt) log1mexp(-theta * lq(lt))           # log(1 - w)
-  cop <- new_archimedean("BB8", list(theta = theta, delta = delta),
-    # phi = log(1 + r) with r = (w - (1 - delta)^theta) / (1 - w); the difference in r is
-    # w (1 - exp(-theta d)) with d = log((1 - delta t) / (1 - delta)) = log(1 + delta (1 - t) / (1 - delta)),
-    # which avoids the cancellation of log(eta) - log(1 - w) for t near 1
-    lphi = function(lt) {
-      d <- log1p(delta * exp(log1mexp(-lt)) / (1 - delta))
-      lr <- theta * lq(lt) + log1mexp(theta * d) - l1w(lt) # log r
-      log(logspace_add(0 * lr, lr))
-    },
-    # -phi'(t) = delta theta (1 - delta t)^(theta - 1) / (1 - w)
-    ldphi = function(lt) log(delta * theta) + (theta - 1) * lq(lt) - l1w(lt),
-    # phi''(t) = delta^2 theta (1 - delta t)^(theta - 2) (theta - 1 + w) / (1 - w)^2
-    ld2phi = function(lt) {
-      2 * log(delta) + log(theta) + (theta - 2) * lq(lt) +
-        log(theta - 1 + exp(theta * lq(lt))) - 2 * l1w(lt)
-    },
-    # psi(s) = (1 - (1 - eta e^-s)^(1 / theta)) / delta, with 1 - eta e^-s = 1 - e^-(s - log eta);
-    # log eta = log1mexp(-log (1 - delta)^theta) is accurate both for eta near 0 (small delta)
-    # and for eta near 1 (delta near 1), where eta itself could not be stored accurately
-    lpsi = function(ls) {
-      l_q <- log1mexp(exp(ls) - log1mexp(-l_w1)) / theta # log(1 - eta e^-s)^(1 / theta)
-      log1mexp(-l_q) - log(delta)
-    })
-  rotate_bicopula(cop, rotation)
+  # with q = 1 - delta u, g = 1 - q^theta, eta = 1 - (1 - delta)^theta and Z = 1 - g_u g_v / eta:
+  # C = (1 - Z^(1 / theta)) / delta
+  lq <- function(u) log1p(-delta * u)
+  lg <- function(u) log1mexp(-theta * lq(u))
+  leta <- function() log1mexp(-theta * log1p(-delta))
+  # eta Z = (q_u^theta - (1 - delta)^theta) + q_v^theta g_u, a sum of two non-negative terms, and the
+  # first is q_u^theta (1 - e^(-theta d)) with d = log(q_u / (1 - delta)), so nothing cancels near u = 1
+  lZ <- function(u, v) {
+    d <- log1p(delta * (1 - u) / (1 - delta))
+    logspace_add(theta * lq(u) + log1mexp(theta * d), theta * lq(v) + lg(u)) - leta()
+  }
+  # c = (delta / eta) (q_u q_v)^(theta - 1) Z^(1 / theta - 2) (theta - 1 + Z)
+  logc <- function(u, v) {
+    l_Z <- lZ(u, v)
+    log(delta) - leta() + (theta - 1) * (lq(u) + lq(v)) + (1 / theta - 2) * l_Z + log(theta - 1 + exp(l_Z))
+  }
+  C <- function(u, v) -expm1(log_compl(exp(lg(u) + lg(v) - leta()), lZ(u, v)) / theta) / delta
+  h1 <- function(u, v) { # Z^(1 / theta - 1) g_v q_u^(theta - 1) / eta
+    exp((1 / theta - 1) * lZ(u, v) + lg(v) + (theta - 1) * lq(u) - leta())
+  }
+  new_archimedean("BB8", list(theta = theta, delta = delta), logc, C, h1, rotation)
 }

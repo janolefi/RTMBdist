@@ -142,6 +142,22 @@ test_that("AD gradients with respect to the copula parameters are correct", {
   }
 })
 
+test_that("gradients are finite at 0 and 1, which the distribution functions of counts reach", {
+  u <- c(0, 0, 0.5, 1, 1, 0.3); v <- c(0, 0.5, 0, 1, 0.5, 1)
+  makers <- list(
+    function(p) cjoe(p[1]), function(p) cbb1(p[1], p[2]), function(p) cbb6(p[1], p[2]),
+    function(p) cbb7(p[1], p[2]), function(p) cbb8(p[1], p[2])
+  )
+  starts <- list(2.5, c(0.8, 1.7), c(1.6, 1.4), c(1.8, 0.9), c(3, 0.7))
+  for (k in seq_along(makers)) {
+    total <- function(p) {
+      cop <- makers[[k]](p)
+      sum(cop$logc(u, v) + cop$C(u, v) + cop$h1(u, v) + cop$h2(u, v))
+    }
+    expect_true(all(is.finite(RTMB::MakeTape(total, starts[[k]])$jacobian(starts[[k]]))))
+  }
+})
+
 test_that("the new copulas print their parameters", {
   expect_output(print(cbb1(0.8, 1.7, 90)), "BB1 copula, theta = 0.8, delta = 1.7, rotated by 90 degrees")
   expect_output(print(ctawn(2, 0.4, 0.9)), "Tawn copula, theta = 2, psi1 = 0.4, psi2 = 0.9")
