@@ -107,7 +107,10 @@
   [`pt()`](https://rdrr.io/r/stats/TDist.html) inside RTMBdist when an
   argument is an AD variable.
   [`pt.ad()`](https://janolefi.github.io/RTMBdist/reference/t2.md) has
-  the new arguments `lower.tail` and `log.p`.
+  the new arguments `lower.tail` and `log.p`. With `log.p = TRUE`, the
+  log probability below `1e-100` is computed directly, by a continued
+  fraction of the incomplete beta function, so it stays finite and
+  accurate (to about 1e-13) where the probability itself underflows.
 
 - New [`qt.ad()`](https://janolefi.github.io/RTMBdist/reference/t2.md),
   an AD-compatible quantile function of the t distribution, with exact
@@ -243,7 +246,8 @@
   [`qskewt2()`](https://janolefi.github.io/RTMBdist/reference/skewt2.md).
   The `method` and `tol` arguments are now ignored, and `sn` is no
   longer imported. `root_quantile()` now searches up to `|z| = 5e303`,
-  so that heavy tails reach `p = 1e-300`.
+  so that heavy tails reach `p = 1e-300`. `pskewt(log.p = TRUE)` stays
+  accurate in both tails also where the probability is below `1e-308`.
 
 - [`pexgauss()`](https://janolefi.github.io/RTMBdist/reference/exgauss.md)
   no longer returns `NaN` far in the lower tail, where an exponential
