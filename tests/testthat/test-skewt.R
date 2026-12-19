@@ -128,6 +128,25 @@ test_that("pskewt keeps its relative accuracy far out in both tails", {
                tolerance = 1e-14)
 })
 
+test_that("pskewt(log.p = TRUE) stays accurate where T_nu(z) underflows", {
+  z <- -1000
+  nu <- 200
+  logP <- stats::pt(z, nu, log.p = TRUE) # about -850
+  # skew 0 is the t distribution itself
+  expect_equal(pskewt(z, 0, 1, 0, nu, log.p = TRUE), logP, tolerance = 1e-13)
+  # heavy far tail: 2 T_nu(z) minus a light tail that is smaller by a factor of about 5^-100
+  expect_equal(pskewt(z, 0, 1, -2, nu, log.p = TRUE), log(2) + logP, tolerance = 1e-13)
+  # near regime: T_nu(z) + 1 / pi int_c^0 S(z^2 (1 + x^2)) / (1 + x^2) dx, S scaled by S(z^2)
+  c <- -1e-4
+  lS <- function(x) -nu / 2 * log1p(z^2 * (1 + x^2) / nu)
+  I <- integrate(function(x) exp(lS(x) - lS(0)) / (1 + x^2), c, 0, rel.tol = 1e-13)$value
+  expect_equal(pskewt(z, 0, 1, c, nu, log.p = TRUE), logP + log1p(exp(lS(0) - logP) * I / pi),
+               tolerance = 1e-12)
+  # and under AD
+  F <- RTMB::MakeTape(function(s) pskewt(z, 0, 1, s, nu, log.p = TRUE), -2)
+  expect_equal(F(-2), log(2) + logP, tolerance = 1e-13)
+})
+
 test_that("qskewt inverts pskewt in both tails", {
   p <- 10^-c(300, 100, 20, 5, 1, 0.3)
   for (pr in list(c(3, 4), c(-5, 2.5), c(1, 30), c(50, 200))) {

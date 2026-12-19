@@ -60,6 +60,25 @@ test_that("the upper tail of pt.ad and pt2 is accurate far out", {
   }
 })
 
+test_that("pt.ad(log.p = TRUE) is accurate where the probability underflows", {
+  q <- -c(20, 1e3, 1e10, 1e100)
+  for (df in c(0.7, 4, 30, 1e3, 1e5)) {
+    ref <- stats::pt(q, df, log.p = TRUE)
+    F <- RTMB::MakeTape(function(x) pt.ad(x, df, log.p = TRUE), q)
+    expect_equal(F(q), ref, tolerance = 1e-13)
+    # d/dq log T(q) = f(q) / T(q)
+    expect_equal(diag(F$jacobian(q)), exp(stats::dt(q, df, log = TRUE) - ref), tolerance = 1e-10)
+    # the upper tail by symmetry
+    G <- RTMB::MakeTape(function(x) pt.ad(x, df, lower.tail = FALSE, log.p = TRUE), -q)
+    expect_equal(G(-q), ref, tolerance = 1e-13)
+    # derivative in df, against central differences of stats::pt
+    H <- RTMB::MakeTape(function(d) pt.ad(q, d, log.p = TRUE), df)
+    h <- 1e-5 * df
+    fd <- (stats::pt(q, df + h, log.p = TRUE) - stats::pt(q, df - h, log.p = TRUE)) / (2 * h)
+    expect_equal(as.vector(H$jacobian(df)), fd, tolerance = 1e-7)
+  }
+})
+
 test_that("qt.ad matches stats::qt, with derivatives in p and df", {
   p <- c(1e-12, 1e-4, 0.03, 0.5, 0.8, 1 - 1e-9)
   for (df in c(0.7, 1, 4, 30, 1e4)) {

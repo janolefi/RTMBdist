@@ -94,9 +94,7 @@ skewt_logtail <- function(z, alpha, nu) {
   near <- smaller(a * b, 1)
   far <- 1 - near
   aa <- a * a
-  logP <- pt.ad(-a, nu, log.p = TRUE)  # -Inf where the t tail underflows (below 1e-308)
-  under <- smaller(logP, -700)
-  logP <- pmax.ad(logP, -700)          # keeps the terms below finite, such tails are set to -Inf at the end
+  logP <- pt.ad(-a, nu, log.p = TRUE)  # log T_nu(-a), finite also where T_nu(-a) underflows
 
   # far: rate k of the map, the average decay rate of the integrand until it has fallen by e^-5
   bf <- far * b + near                 # 1 when near, keeps the far quantities finite
@@ -127,8 +125,7 @@ skewt_logtail <- function(z, alpha, nu) {
   W <- (near * exp(lS0 - logP) * (atan(near * c) + Q) + far * exp((1 - light) * (lS0 - logP)) * Q) / pi
   # pmax.ad() as rounding can make 1 - W slightly negative where the tail is 0 (alpha = +-Inf)
   out <- (1 - lf) * logP + lf * lS0 + log(pmax.ad(near + 2 * far * (1 - light) + (2 * lf - 1) * W, 0))
-  # -Inf where P underflows (the light far tail does not need P) and for infinite z
-  out + log(1 - (1 - lf) * under) + log(1 - inf)
+  out + log(1 - inf)                   # -Inf for infinite z
 }
 
 gauss_legendre_28 <- gauss_legendre(28)

@@ -177,6 +177,37 @@ pt.ad <- function(q, df, lower.tail = TRUE, log.p = FALSE) {
     (qn - (df + 1) / (6 * df) * qn^3 + (df + 1) * (df + 3) / (40 * df^2) * qn^5)
 
   p <- near * series + (1 - near) * far
-  if (log.p) p <- log(p)
+  if (log.p) {
+    # Deep in the lower tail p underflows (below 1e-308), so log(p) would be -Inf. Below
+    # 1e-100, log p comes from pt_logtail() instead, which is computed in logs throughout.
+    tail <- smaller(p, 1e-100)              # 1 deep in the lower tail
+    a <- tail * (-q) + (1 - tail) * 1e100   # a harmless value where the fraction is not used
+    p <- (1 - tail) * log(p + tail) + tail * pt_logtail(a, df)
+  }
   p
+}
+
+# log T_nu(-a) for large a > 0. With x = nu / (nu + a^2), T_nu(-a) = I_x(nu / 2, 1 / 2) / 2,
+# and the incomplete beta function is I_x(p, q) = x^p (1 - x)^q / (p B(p, q)) / f, with the
+# continued fraction f = 1 + d1 / (1 + d2 / (1 + ...)) (Numerical Recipes, betacf), evaluated
+# here bottom-up with 10 terms. Where I_x is below 1e-100 this is accurate to about 1e-14
+# for all df (6 to 8 terms already suffice). r = nu / a^2 is used so that a^2 cannot overflow.
+pt_logtail <- function(a, nu) {
+  p <- nu / 2
+  q <- 0.5
+  r <- nu / a / a
+  x <- r / (1 + r)
+  f <- 1
+  for (n in 10:1) {
+    m <- n %/% 2
+    if (n %% 2 == 1) {
+      d <- -(p + m) * (p + q + m) * x / ((p + 2 * m) * (p + 2 * m + 1))
+    } else {
+      d <- m * (q - m) * x / ((p + 2 * m - 1) * (p + 2 * m))
+    }
+    f <- 1 + d / f
+  }
+  # log x = log(r) - log1p(r) and log(1 - x) = -log1p(r)
+  -log(2) + p * (log(nu) - 2 * log(a) - log1p(r)) - q * log1p(r) - log(p) -
+    (lgamma(p) + lgamma(q) - lgamma(p + q)) - log(f)
 }
