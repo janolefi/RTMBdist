@@ -25,6 +25,7 @@ test_that("skewnorm AD gradient has no NaN", {
 })
 
 test_that("pskewnorm under AD matches sn::psn in value and gradient", {
+  skip_if_not_installed("sn")
   q   <- c(-3, -1, 0, 0.5, 2, 6)
   par <- c(xi = 0.3, omega = 1.5, alpha = 3)
 
@@ -48,6 +49,7 @@ test_that("pskewnorm under AD matches sn::psn in value and gradient", {
 })
 
 test_that("pskewnorm under AD handles tails, log.p and recycling", {
+  skip_if_not_installed("sn")
   par <- c(xi = 0.3, omega = 1.5, alpha = 3)
 
   F <- RTMB::MakeTape(function(p)
@@ -66,6 +68,7 @@ test_that("pskewnorm under AD handles tails, log.p and recycling", {
 })
 
 test_that("pskewnorm under AD is accurate for a narrow density far from zero", {
+  skip_if_not_installed("sn")
   xi <- 100; omega <- 0.002; alpha <- 4
   q <- xi + omega * c(-5, 0, 0.5, 1.5, 5)
   z <- (q - xi) / omega
@@ -91,6 +94,7 @@ test_that("pskewnorm under AD has correct second derivatives", {
 })
 
 test_that("dskewnorm is accurate far in the tail, where it used to be floored", {
+  skip_if_not_installed("sn")
   x <- c(-40, -100, -300)
   for (alpha in c(1, 3)) {
     expect_equal(dskewnorm(x, 0, 1, alpha, log = TRUE), sn::dsn(x, 0, 1, alpha, log = TRUE),
@@ -111,6 +115,7 @@ test_that("dskewnorm is accurate far in the tail, where it used to be floored", 
 })
 
 test_that("rskewnorm recycles vector parameters and matches pskewnorm", {
+  skip_if_not_installed("sn")
   set.seed(1)
   s <- rep(1:2, 5000)
   x <- rskewnorm(length(s), c(-3, 3)[s], c(1, 2)[s], c(-2, 4)[s])
@@ -121,6 +126,7 @@ test_that("rskewnorm recycles vector parameters and matches pskewnorm", {
 })
 
 test_that("pskewnorm is accurate in both tails", {
+  skip_if_not_installed("sn")
   # sn::psn was inaccurate in the light tail, e.g. 7e-22 instead of 9e-31 at z = -5, alpha = 2
   tail_int <- function(a, b, alpha) {
     integrate(function(x) sn::dsn(x, 0, 1, alpha), a, b, rel.tol = 1e-13)$value
@@ -133,4 +139,43 @@ test_that("pskewnorm is accurate in both tails", {
   # log(2) + log(Phi(z)) to leading order
   expect_equal(pskewnorm(-1000, 0, 1, -2, log.p = TRUE), log(2) + pnorm(-1000, log.p = TRUE),
                tolerance = 1e-6)
+})
+
+test_that("pskewnorm agrees with sn::psn, also for alpha = +-Inf", {
+  skip_if_not_installed("sn")
+  g <- expand.grid(z = c(-8, -2, -0.3, -1e-8, 0, 1e-8, 0.5, 3, 9), alpha = c(-Inf, -50, -3, -0.1, 0, 0.1, 3, 50, Inf))
+  expect_equal(pskewnorm(g$z, 0, 1, g$alpha), sn::psn(g$z, 0, 1, g$alpha), tolerance = 1e-12)
+  expect_equal(pskewnorm(g$z, 0, 1, g$alpha, lower.tail = FALSE), 1 - sn::psn(g$z, 0, 1, g$alpha),
+               tolerance = 1e-12)
+})
+
+test_that("qskewnorm inverts pskewnorm in both tails, where sn::qsn failed", {
+  skip_if_not_installed("sn")
+  p <- 10^-c(300, 100, 20, 5, 1, 0.3)
+  for (alpha in c(-50, -0.5, 0, 5)) {
+    expect_equal(pskewnorm(qskewnorm(p, 1, 2, alpha), 1, 2, alpha), p, tolerance = 1e-10)
+    expect_equal(pskewnorm(qskewnorm(p, 1, 2, alpha, lower.tail = FALSE), 1, 2, alpha, lower.tail = FALSE),
+                 p, tolerance = 1e-10)
+  }
+  # sn::qsn gave -1.99e13 here
+  expect_equal(pskewnorm(qskewnorm(1e-20, 0, 1, 5), 0, 1, 5), 1e-20, tolerance = 1e-10)
+  # alpha = Inf is the half normal
+  expect_equal(qskewnorm(c(0.1, 0.5, 0.9), 0, 1, Inf), qnorm((1 + c(0.1, 0.5, 0.9)) / 2), tolerance = 1e-12)
+})
+
+test_that("qskewnorm under AD has exact first and second derivatives", {
+  p <- c(1e-20, 0.3, 0.5, 0.99)
+  a <- 3
+  F <- RTMB::MakeTape(function(x) qskewnorm(x, 0, 1, a), p)
+  q <- F(p)
+  f <- dskewnorm(q, 0, 1, a)
+  expect_equal(diag(F$jacobian(p)), 1 / f, tolerance = 1e-10)
+  # d2q/dp2 = -f'(q) / f(q)^3 with f'(q) = f(q) (-q + a phi(a q) / Phi(a q))
+  fp <- f * (-q + a * exp(dnorm(a * q, log = TRUE) - pnorm(a * q, log.p = TRUE)))
+  H <- sapply(seq_along(p), function(i)
+    RTMB::MakeTape(function(x) qskewnorm(x, 0, 1, a), p[i])$jacfun()$jacobian(p[i]))
+  expect_equal(H, -fp / f^3, tolerance = 1e-10)
+  # in alpha: dq/dalpha = -(dF/dalpha) / f, with dF/dalpha = -exp(-q^2 (1 + a^2) / 2) / (pi (1 + a^2))
+  G <- RTMB::MakeTape(function(x) qskewnorm(p, 0, 1, x), a)
+  expect_equal(G$jacobian(a)[, 1], exp(-q^2 * (1 + a^2) / 2) / (pi * (1 + a^2)) / f, tolerance = 1e-10)
 })

@@ -455,12 +455,6 @@ importFrom(methods,
   signature
 )
 importFrom(movMF,rmovMF)
-importFrom(sn,
-  psn,
-  pst,
-  qsn,
-  qst
-)
 importFrom(statmod,
   qinvgauss,
   rinvgauss

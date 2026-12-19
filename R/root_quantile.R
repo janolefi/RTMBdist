@@ -24,7 +24,7 @@ root_quantile <- function(p, cdf, location = 0, scale = 1, shape1 = 0, shape2 = 
   # covers the whole support, and z is found to a relative accuracy of about 1e-13
   if (support == "real") {
     to_z <- sinh
-    interval <- c(-50, 50)   # |z| up to 2.6e21
+    interval <- c(-700, 700) # |z| up to 5e303, for heavy tails such as the t with small df
     z_low <- -Inf            # quantile for p = 0
   } else {
     to_z <- exp

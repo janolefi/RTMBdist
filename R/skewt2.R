@@ -8,8 +8,7 @@
 #'
 #' This corresponds to the skew t type 2 distribution in GAMLSS (\code{ST2}), see pp. 411-412 of Rigby et al. (2019) and the version implemented in the \code{sn} package.
 #' However, it is reparameterised in terms of a standard deviation parameter \code{sd} rather than just a scale parameter \code{sigma}. Details of this reparameterisation are given below.
-#' This implementation of \code{dskewt2} allows for automatic differentiation with \code{RTMB} while the other functions are imported from the \code{sn} package.
-#' When called during AD taping, \code{pskewt2} instead integrates the density numerically with the AD-compatible \code{\link[RTMB:ADintegrate]{integrate}} of \code{RTMB}, which makes it AD-compatible as well. The \code{method} argument is then ignored.
+#' This implementation of \code{dskewt2}, \code{pskewt2} and \code{qskewt2} allows for automatic differentiation with \code{RTMB}, see \code{\link{skewt}}.
 #' See \code{sn::\link[sn]{dst}} for more details.
 #'
 #' For given \code{skew} \eqn{= \alpha} and \code{df} = \eqn{\nu}, define
@@ -34,8 +33,7 @@
 #' @param df degrees of freedom, must be positive.
 #' @param lower.tail logical; if \code{TRUE}, probabilities are \eqn{P[X \le x]}, otherwise, \eqn{P[X > x]}.
 #' @param log,log.p logical; if \code{TRUE}, probabilities/ densities \eqn{p} are returned as \eqn{\log(p)}.
-#' @param tol a scalar value which regulates the accuracy of the result of qsn, measured on the probability scale.
-#' @param method an integer value between 0 and 5 which selects the computing method; see ‘Details’ in the \code{\link[sn]{pst}} documentation below for the meaning of these values. If method=0 (default value), an automatic choice is made among the four actual computing methods, depending on the other arguments.
+#' @param tol,method ignored; kept so that code written for earlier versions, which used \code{sn::pst} and \code{sn::qst}, still runs.
 #'
 #' @return
 #' \code{dskewt2} gives the density, \code{pskewt2} gives the distribution function, \code{qskewt2} gives the quantile function, and \code{rskewt2} generates random deviates.

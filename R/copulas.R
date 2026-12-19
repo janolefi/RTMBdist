@@ -381,7 +381,8 @@ cgaussian <- function(rho = 0, rotation = 0) {
 #' # a count as the second margin
 #' y <- c(0, 3)
 #' d2 <- dpois(y, 2, log = TRUE); p2 <- ppois(y, 2)
-#' dcopula_custom(d1, d2, p1, p2, copula = cstudent(0.5, df = 4), discrete = c(FALSE, TRUE), log = TRUE)
+#' dcopula_custom(d1, d2, p1, p2, copula = cstudent(0.5, df = 4),
+#'                discrete = c(FALSE, TRUE), log = TRUE)
 cstudent <- function(rho = 0, df, rotation = 0) {
   r2 <- 1 - rho * rho
   # y given x is t with df + 1 degrees of freedom, location rho x and scale^2 (df + x^2) r2 / (df + 1)

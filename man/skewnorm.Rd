@@ -41,8 +41,10 @@ Density, distribution function, quantile function, and random generation for
 the skew normal distribution.
 }
 \details{
-This implementation of \code{dskewnorm} allows for automatic differentiation with \code{RTMB} while the other functions are imported from the \code{sn} package.
-When called during AD taping, \code{pskewnorm} instead integrates the density numerically with the AD-compatible \code{\link[RTMB:ADintegrate]{integrate}} of \code{RTMB}, which makes it AD-compatible as well.
+This implementation of \code{dskewnorm}, \code{pskewnorm} and \code{qskewnorm} allows for automatic differentiation with \code{RTMB}.
+\code{pskewnorm} writes the distribution function with Owen's T function, which is computed by
+Gauss-Legendre quadrature such that both tails keep their relative accuracy far out, and
+\code{qskewnorm} inverts \code{pskewnorm} numerically.
 See \code{sn::\link[sn]{dsn}} for more details.
 
 \deqn{f(x;\,\xi,\omega,\alpha) = \frac{2}{\omega}\,\phi\!\left(\frac{x-\xi}{\omega}\right)\Phi\!\left(\alpha\frac{x-\xi}{\omega}\right),}

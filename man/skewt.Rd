@@ -31,13 +31,11 @@ rskewt(n, mu = 0, sigma = 1, skew = 0, df = 100)
 
 \item{log, log.p}{logical; if \code{TRUE}, probabilities/ densities \eqn{p} are returned as \eqn{\log(p)}.}
 
-\item{method}{an integer value between 0 and 5 which selects the computing method; see ‘Details’ in the \code{\link[sn]{pst}} documentation below for the meaning of these values. If method=0 (default value), an automatic choice is made among the four actual computing methods, depending on the other arguments.}
-
 \item{lower.tail}{logical; if \code{TRUE}, probabilities are \eqn{P[X \le x]}, otherwise, \eqn{P[X > x]}.}
 
 \item{p}{vector of probabilities}
 
-\item{tol}{a scalar value which regulates the accuracy of the result of qsn, measured on the probability scale.}
+\item{tol, method}{ignored; kept so that code written for earlier versions, which used \code{sn::pst} and \code{sn::qst}, still runs.}
 
 \item{n}{number of random values to return.}
 }
@@ -50,8 +48,8 @@ the skew t distribution (type 2).
 }
 \details{
 This corresponds to the skew t type 2 distribution in GAMLSS (\code{ST2}), see pp. 411-412 of Rigby et al. (2019) and the version implemented in the \code{sn} package.
-This implementation of \code{dskewt} allows for automatic differentiation with \code{RTMB} while the other functions are imported from the \code{sn} package.
-When called during AD taping, \code{pskewt} instead integrates the density numerically with the AD-compatible \code{\link[RTMB:ADintegrate]{integrate}} of \code{RTMB}, which makes it AD-compatible as well. The \code{method} argument is then ignored.
+This implementation of \code{dskewt}, \code{pskewt} and \code{qskewt} allows for automatic differentiation with \code{RTMB}.
+\code{pskewt} writes the distribution function as a one-dimensional integral (the skew t analogue of Owen's T function), which is computed by Gauss-Legendre quadrature such that both tails keep their relative accuracy far out, and \code{qskewt} inverts \code{pskewt} numerically.
 See \code{sn::\link[sn]{dst}} for more details.
 
 \deqn{f(x;\,\mu,\sigma,\lambda,\nu) = \frac{2}{\sigma}\, f_t\!\left(\frac{x-\mu}{\sigma};\,\nu\right) F_t\!\left(\lambda\sqrt{\frac{\nu+1}{\nu + z^2}}\cdot z;\,\nu+1\right),}
