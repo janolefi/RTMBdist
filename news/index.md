@@ -187,7 +187,12 @@
   take about 0.2 s, also with parameters per element; Waring and Yule
   search their closed-form distribution function. They take numbers
   only, as a count’s quantile is a step function without a useful
-  derivative.
+  derivative. The closed forms work from whichever tail is smaller, so
+  far upper tails (`lower.tail = FALSE`) and base distributions with
+  almost all mass at zero stay accurate; the searches give an error for
+  upper-tail probabilities below 1e-15 rather than a wrong `Inf`. As in
+  stats, missing parameters give `NA` and zero-length input gives
+  zero-length output.
   [`dcopula()`](https://janolefi.github.io/RTMBdist/reference/dcopula.md)
   uses them when simulating.
 
