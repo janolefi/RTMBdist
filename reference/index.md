@@ -131,6 +131,7 @@
   : Exponentially modified Gaussian distribution
 - [`dfoldnorm()`](https://janolefi.github.io/RTMBdist/reference/foldnorm.md)
   [`pfoldnorm()`](https://janolefi.github.io/RTMBdist/reference/foldnorm.md)
+  [`qfoldnorm()`](https://janolefi.github.io/RTMBdist/reference/foldnorm.md)
   [`rfoldnorm()`](https://janolefi.github.io/RTMBdist/reference/foldnorm.md)
   : Folded normal distribution
 - [`dfrechet()`](https://janolefi.github.io/RTMBdist/reference/frechet.md)

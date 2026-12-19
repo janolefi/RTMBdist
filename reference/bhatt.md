@@ -60,9 +60,9 @@ deviates.
 
 ## Details
 
-`dbhatt` and `pbhatt` allow for automatic differentiation with `RTMB`.
-`qbhatt` inverts `pbhatt` numerically, as there is no closed-form
-quantile function.
+`dbhatt`, `pbhatt` and `qbhatt` allow for automatic differentiation with
+`RTMB`. `qbhatt` inverts `pbhatt` numerically, as there is no
+closed-form quantile function.
 
 If \\U \sim \text{Unif}(\mu - a, \mu + a)\\ and \\E \sim N(0,
 \sigma^2)\\ are independent, then \\X = U + E\\ follows the

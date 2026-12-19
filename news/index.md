@@ -131,6 +131,33 @@
   2.09e30); [`stats::qt()`](https://rdrr.io/r/stats/TDist.html) itself
   is untouched.
 
+- New
+  [`qfoldnorm()`](https://janolefi.github.io/RTMBdist/reference/foldnorm.md),
+  and
+  [`qexgauss()`](https://janolefi.github.io/RTMBdist/reference/exgauss.md)
+  and
+  [`qbhatt()`](https://janolefi.github.io/RTMBdist/reference/bhatt.md)
+  now work under AD, with exact first and second derivatives in `p` and
+  all parameters. All three invert the distribution function with RTMB’s
+  differentiable [`uniroot()`](https://rdrr.io/r/stats/uniroot.html),
+  through a new internal helper `root_quantile()` that later
+  distributions without a closed-form quantile can use too. For many
+  numbers the vectorised solver is taped and evaluated once, which is
+  about 20 times faster than the previous loops over
+  [`stats::uniroot()`](https://rdrr.io/r/stats/uniroot.html) (10,000
+  quantiles in 0.05 s). The upper tail is found from the upper tail
+  probability, so quantiles near `p = 1` are accurate, and `p` outside
+  \[0, 1\] gives `NaN` instead of an error.
+
+- [`pexgauss()`](https://janolefi.github.io/RTMBdist/reference/exgauss.md)
+  no longer returns `NaN` far in the lower tail, where an exponential
+  term overflowed (`Inf * 0`), and
+  [`pexgauss()`](https://janolefi.github.io/RTMBdist/reference/exgauss.md)
+  and
+  [`pfoldnorm()`](https://janolefi.github.io/RTMBdist/reference/foldnorm.md)
+  with `lower.tail = FALSE` compute the upper tail directly, so it stays
+  accurate far out instead of rounding to 0 as `1 - p` did.
+
 - New `pbvnorm(x, y, rho)`, the distribution function of the standard
   bivariate normal distribution, following Genz (2004), accurate to
   about 1e-15 and differentiable in all three arguments, also when `rho`

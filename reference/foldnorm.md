@@ -1,7 +1,7 @@
 # Folded normal distribution
 
-Density, distribution function, and random generation for the folded
-normal distribution.
+Density, distribution function, quantile function, and random generation
+for the folded normal distribution.
 
 ## Usage
 
@@ -9,6 +9,8 @@ normal distribution.
 dfoldnorm(x, mu = 0, sigma = 1, log = FALSE)
 
 pfoldnorm(q, mu = 0, sigma = 1, lower.tail = TRUE, log.p = FALSE)
+
+qfoldnorm(p, mu = 0, sigma = 1, lower.tail = TRUE, log.p = FALSE)
 
 rfoldnorm(n, mu = 0, sigma = 1)
 ```
@@ -37,23 +39,25 @@ rfoldnorm(n, mu = 0, sigma = 1)
   logical; if `TRUE`, probabilities are \\P\[X \le x\]\\, otherwise,
   \\P\[X \> x\]\\.
 
-- n:
-
-  number of random values to return
-
 - p:
 
   vector of probabilities
 
+- n:
+
+  number of random values to return
+
 ## Value
 
 `dfoldnorm` gives the density, `pfoldnorm` gives the distribution
-function, and `rfoldnorm` generates random deviates.
+function, `qfoldnorm` gives the quantile function, and `rfoldnorm`
+generates random deviates.
 
 ## Details
 
-This implementation of `dfoldnorm` allows for automatic differentiation
-with `RTMB`.
+This implementation of `dfoldnorm`, `pfoldnorm` and `qfoldnorm` allows
+for automatic differentiation with `RTMB`. `qfoldnorm` inverts
+`pfoldnorm` numerically, as there is no closed-form quantile function.
 
 \$\$f(x;\\\mu,\sigma) =
 \frac{1}{\sigma\sqrt{2\pi}}\left\[\exp\\\left(-\frac{(x-\mu)^2}{2\sigma^2}\right) +
@@ -75,4 +79,5 @@ as its degrees of freedom grow.
 x <- rfoldnorm(1, 1, 2)
 d <- dfoldnorm(x, 1, 2)
 p <- pfoldnorm(x, 1, 2)
+q <- qfoldnorm(p, 1, 2)
 ```
