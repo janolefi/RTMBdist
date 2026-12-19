@@ -10,6 +10,8 @@ dzibinom(x, size, prob, zeroprob = 0, log = FALSE)
 
 pzibinom(q, size, prob, zeroprob = 0, lower.tail = TRUE, log.p = FALSE)
 
+qzibinom(p, size, prob, zeroprob = 0, lower.tail = TRUE, log.p = FALSE)
+
 rzibinom(n, size, prob, zeroprob = 0)
 ```
 
@@ -40,6 +42,10 @@ rzibinom(n, size, prob, zeroprob = 0)
   logical; if `TRUE`, probabilities are \\P\[X \le x\]\\, otherwise,
   \\P\[X \> x\]\\.
 
+- p:
+
+  vector of probabilities.
+
 - n:
 
   number of random values to return.
@@ -48,6 +54,8 @@ rzibinom(n, size, prob, zeroprob = 0)
 
 `dzibinom` gives the probability mass function, `pzibinom` gives the
 distribution function, and `rzibinom` generates random deviates.
+`qzibinom` gives the quantile function, for numbers only (not for
+automatic differentiation).
 
 ## Details
 
@@ -63,4 +71,5 @@ set.seed(123)
 x <- rzibinom(1, size = 10, prob = 0.5, zeroprob = 0.5)
 d <- dzibinom(x, size = 10, prob = 0.5, zeroprob = 0.5)
 p <- pzibinom(x, size = 10, prob = 0.5, zeroprob = 0.5)
+q <- qzibinom(p, size = 10, prob = 0.5, zeroprob = 0.5)
 ```

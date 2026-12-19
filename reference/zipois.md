@@ -10,6 +10,8 @@ dzipois(x, lambda, zeroprob = 0, log = FALSE)
 
 pzipois(q, lambda, zeroprob = 0, lower.tail = TRUE, log.p = FALSE)
 
+qzipois(p, lambda, zeroprob = 0, lower.tail = TRUE, log.p = FALSE)
+
 rzipois(n, lambda, zeroprob = 0)
 ```
 
@@ -36,6 +38,10 @@ rzipois(n, lambda, zeroprob = 0)
   logical; if `TRUE`, probabilities are \\P\[X \le x\]\\, otherwise,
   \\P\[X \> x\]\\.
 
+- p:
+
+  vector of probabilities.
+
 - n:
 
   number of random values to return.
@@ -44,6 +50,8 @@ rzipois(n, lambda, zeroprob = 0)
 
 `dzipois` gives the probability mass function, `pzipois` gives the
 distribution function, and `rzipois` generates random deviates.
+`qzipois` gives the quantile function, for numbers only (not for
+automatic differentiation).
 
 ## Details
 
@@ -60,4 +68,5 @@ set.seed(123)
 x <- rzipois(1, 0.5, 1)
 d <- dzipois(x, 0.5, 1)
 p <- pzipois(x, 0.5, 1)
+q <- qzipois(p, 0.5, 1)
 ```

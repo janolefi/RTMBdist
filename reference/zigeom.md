@@ -10,6 +10,8 @@ dzigeom(x, prob, zeroprob = 0, log = FALSE)
 
 pzigeom(q, prob, zeroprob = 0, lower.tail = TRUE, log.p = FALSE)
 
+qzigeom(p, prob, zeroprob = 0, lower.tail = TRUE, log.p = FALSE)
+
 rzigeom(n, prob, zeroprob = 0)
 ```
 
@@ -36,6 +38,10 @@ rzigeom(n, prob, zeroprob = 0)
   logical; if `TRUE`, probabilities are \\P\[X \le x\]\\, otherwise,
   \\P\[X \> x\]\\.
 
+- p:
+
+  vector of probabilities.
+
 - n:
 
   number of random values to return.
@@ -44,6 +50,8 @@ rzigeom(n, prob, zeroprob = 0)
 
 `dzigeom` gives the probability mass function, `pzigeom` gives the
 distribution function, and `rzigeom` generates random deviates.
+`qzigeom` gives the quantile function, for numbers only (not for
+automatic differentiation).
 
 ## Details
 
@@ -71,4 +79,5 @@ set.seed(123)
 x <- rzigeom(5, prob = 0.3, zeroprob = 0.4)
 d <- dzigeom(x, prob = 0.3, zeroprob = 0.4)
 p <- pzigeom(x, prob = 0.3, zeroprob = 0.4)
+q <- qzigeom(p, prob = 0.3, zeroprob = 0.4)
 ```

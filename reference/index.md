@@ -37,6 +37,7 @@
   Reparameterised beta distribution
 - [`dbetabinom()`](https://janolefi.github.io/RTMBdist/reference/betabinom.md)
   [`pbetabinom()`](https://janolefi.github.io/RTMBdist/reference/betabinom.md)
+  [`qbetabinom()`](https://janolefi.github.io/RTMBdist/reference/betabinom.md)
   [`rbetabinom()`](https://janolefi.github.io/RTMBdist/reference/betabinom.md)
   : Beta-binomial distribution
 - [`dbetaprime()`](https://janolefi.github.io/RTMBdist/reference/betaprime.md)
@@ -56,10 +57,12 @@
   Birnbaum-Saunders distribution
 - [`dbnbinom()`](https://janolefi.github.io/RTMBdist/reference/bnbinom.md)
   [`pbnbinom()`](https://janolefi.github.io/RTMBdist/reference/bnbinom.md)
+  [`qbnbinom()`](https://janolefi.github.io/RTMBdist/reference/bnbinom.md)
   [`rbnbinom()`](https://janolefi.github.io/RTMBdist/reference/bnbinom.md)
   : Beta-negative binomial distribution
 - [`dbnbinom2()`](https://janolefi.github.io/RTMBdist/reference/bnbinom2.md)
   [`pbnbinom2()`](https://janolefi.github.io/RTMBdist/reference/bnbinom2.md)
+  [`qbnbinom2()`](https://janolefi.github.io/RTMBdist/reference/bnbinom2.md)
   [`rbnbinom2()`](https://janolefi.github.io/RTMBdist/reference/bnbinom2.md)
   : Reparameterised beta-negative binomial distribution
 - [`dcard()`](https://janolefi.github.io/RTMBdist/reference/card.md)
@@ -216,26 +219,32 @@
   Half-t distribution
 - [`dhbetabinom()`](https://janolefi.github.io/RTMBdist/reference/hbetabinom.md)
   [`phbetabinom()`](https://janolefi.github.io/RTMBdist/reference/hbetabinom.md)
+  [`qhbetabinom()`](https://janolefi.github.io/RTMBdist/reference/hbetabinom.md)
   [`rhbetabinom()`](https://janolefi.github.io/RTMBdist/reference/hbetabinom.md)
   : Hurdle beta-binomial distribution
 - [`dhbinom()`](https://janolefi.github.io/RTMBdist/reference/hbinom.md)
   [`phbinom()`](https://janolefi.github.io/RTMBdist/reference/hbinom.md)
+  [`qhbinom()`](https://janolefi.github.io/RTMBdist/reference/hbinom.md)
   [`rhbinom()`](https://janolefi.github.io/RTMBdist/reference/hbinom.md)
   : Hurdle binomial distribution
 - [`dhgeom()`](https://janolefi.github.io/RTMBdist/reference/hgeom.md)
   [`phgeom()`](https://janolefi.github.io/RTMBdist/reference/hgeom.md)
+  [`qhgeom()`](https://janolefi.github.io/RTMBdist/reference/hgeom.md)
   [`rhgeom()`](https://janolefi.github.io/RTMBdist/reference/hgeom.md) :
   Hurdle geometric distribution
 - [`dhnbinom()`](https://janolefi.github.io/RTMBdist/reference/hnbinom.md)
   [`phnbinom()`](https://janolefi.github.io/RTMBdist/reference/hnbinom.md)
+  [`qhnbinom()`](https://janolefi.github.io/RTMBdist/reference/hnbinom.md)
   [`rhnbinom()`](https://janolefi.github.io/RTMBdist/reference/hnbinom.md)
   : Hurdle negative binomial distribution
 - [`dhnbinom2()`](https://janolefi.github.io/RTMBdist/reference/hnbinom2.md)
   [`phnbinom2()`](https://janolefi.github.io/RTMBdist/reference/hnbinom2.md)
+  [`qhnbinom2()`](https://janolefi.github.io/RTMBdist/reference/hnbinom2.md)
   [`rhnbinom2()`](https://janolefi.github.io/RTMBdist/reference/hnbinom2.md)
   : Reparameterised hurdle negative binomial distribution
 - [`dhpois()`](https://janolefi.github.io/RTMBdist/reference/hpois.md)
   [`phpois()`](https://janolefi.github.io/RTMBdist/reference/hpois.md)
+  [`qhpois()`](https://janolefi.github.io/RTMBdist/reference/hpois.md)
   [`rhpois()`](https://janolefi.github.io/RTMBdist/reference/hpois.md) :
   Hurdle Poisson distribution
 - [`dinvchisq()`](https://janolefi.github.io/RTMBdist/reference/invchisq.md)
@@ -324,6 +333,7 @@
   : Power generalized Weibull distribution
 - [`dpig()`](https://janolefi.github.io/RTMBdist/reference/pig.md)
   [`ppig()`](https://janolefi.github.io/RTMBdist/reference/pig.md)
+  [`qpig()`](https://janolefi.github.io/RTMBdist/reference/pig.md)
   [`rpig()`](https://janolefi.github.io/RTMBdist/reference/pig.md) :
   Poisson-inverse Gaussian distribution
 - [`plot(`*`<bicopula>`*`)`](https://janolefi.github.io/RTMBdist/reference/plot.bicopula.md)
@@ -341,10 +351,12 @@
   Sample from a multivariate Gaussian with a sparse precision matrix
 - [`dsichel()`](https://janolefi.github.io/RTMBdist/reference/sichel.md)
   [`psichel()`](https://janolefi.github.io/RTMBdist/reference/sichel.md)
+  [`qsichel()`](https://janolefi.github.io/RTMBdist/reference/sichel.md)
   [`rsichel()`](https://janolefi.github.io/RTMBdist/reference/sichel.md)
   : Sichel distribution
 - [`dskellam()`](https://janolefi.github.io/RTMBdist/reference/skellam.md)
   [`pskellam()`](https://janolefi.github.io/RTMBdist/reference/skellam.md)
+  [`qskellam()`](https://janolefi.github.io/RTMBdist/reference/skellam.md)
   [`rskellam()`](https://janolefi.github.io/RTMBdist/reference/skellam.md)
   : Skellam distribution
 - [`dskewnorm()`](https://janolefi.github.io/RTMBdist/reference/skewnorm.md)
@@ -401,6 +413,7 @@
   Reparameterised von Mises-Fisher distribution
 - [`dwaring()`](https://janolefi.github.io/RTMBdist/reference/waring.md)
   [`pwaring()`](https://janolefi.github.io/RTMBdist/reference/waring.md)
+  [`qwaring()`](https://janolefi.github.io/RTMBdist/reference/waring.md)
   [`rwaring()`](https://janolefi.github.io/RTMBdist/reference/waring.md)
   : Waring distribution
 - [`dwishart()`](https://janolefi.github.io/RTMBdist/reference/wishart.md)
@@ -417,6 +430,7 @@
   : Wrapped normal distribution
 - [`dyules()`](https://janolefi.github.io/RTMBdist/reference/yules.md)
   [`pyules()`](https://janolefi.github.io/RTMBdist/reference/yules.md)
+  [`qyules()`](https://janolefi.github.io/RTMBdist/reference/yules.md)
   [`ryules()`](https://janolefi.github.io/RTMBdist/reference/yules.md) :
   Yule-Simon distribution
 - [`zero_inflate()`](https://janolefi.github.io/RTMBdist/reference/zero_inflate.md)
@@ -431,10 +445,12 @@
   : Reparameterised zero-inflated beta distribution
 - [`dzibetabinom()`](https://janolefi.github.io/RTMBdist/reference/zibetabinom.md)
   [`pzibetabinom()`](https://janolefi.github.io/RTMBdist/reference/zibetabinom.md)
+  [`qzibetabinom()`](https://janolefi.github.io/RTMBdist/reference/zibetabinom.md)
   [`rzibetabinom()`](https://janolefi.github.io/RTMBdist/reference/zibetabinom.md)
   : Zero-inflated beta-binomial distribution
 - [`dzibinom()`](https://janolefi.github.io/RTMBdist/reference/zibinom.md)
   [`pzibinom()`](https://janolefi.github.io/RTMBdist/reference/zibinom.md)
+  [`qzibinom()`](https://janolefi.github.io/RTMBdist/reference/zibinom.md)
   [`rzibinom()`](https://janolefi.github.io/RTMBdist/reference/zibinom.md)
   : Zero-inflated binomial distribution
 - [`dzigamma()`](https://janolefi.github.io/RTMBdist/reference/zigamma.md)
@@ -447,6 +463,7 @@
   : Zero-inflated and reparameterised gamma distribution
 - [`dzigeom()`](https://janolefi.github.io/RTMBdist/reference/zigeom.md)
   [`pzigeom()`](https://janolefi.github.io/RTMBdist/reference/zigeom.md)
+  [`qzigeom()`](https://janolefi.github.io/RTMBdist/reference/zigeom.md)
   [`rzigeom()`](https://janolefi.github.io/RTMBdist/reference/zigeom.md)
   : Zero-inflated geometric distribution
 - [`dziinvgauss()`](https://janolefi.github.io/RTMBdist/reference/ziinvgauss.md)
@@ -460,14 +477,17 @@
   : Zero-inflated log normal distribution
 - [`dzinbinom()`](https://janolefi.github.io/RTMBdist/reference/zinbinom.md)
   [`pzinbinom()`](https://janolefi.github.io/RTMBdist/reference/zinbinom.md)
+  [`qzinbinom()`](https://janolefi.github.io/RTMBdist/reference/zinbinom.md)
   [`rzinbinom()`](https://janolefi.github.io/RTMBdist/reference/zinbinom.md)
   : Zero-inflated negative binomial distribution
 - [`dzinbinom2()`](https://janolefi.github.io/RTMBdist/reference/zinbinom2.md)
   [`pzinbinom2()`](https://janolefi.github.io/RTMBdist/reference/zinbinom2.md)
+  [`qzinbinom2()`](https://janolefi.github.io/RTMBdist/reference/zinbinom2.md)
   [`rzinbinom2()`](https://janolefi.github.io/RTMBdist/reference/zinbinom2.md)
   : Zero-inflated and reparameterised negative binomial distribution
 - [`dzipois()`](https://janolefi.github.io/RTMBdist/reference/zipois.md)
   [`pzipois()`](https://janolefi.github.io/RTMBdist/reference/zipois.md)
+  [`qzipois()`](https://janolefi.github.io/RTMBdist/reference/zipois.md)
   [`rzipois()`](https://janolefi.github.io/RTMBdist/reference/zipois.md)
   : Zero-inflated Poisson distribution
 - [`dziweibull()`](https://janolefi.github.io/RTMBdist/reference/ziweibull.md)
@@ -484,25 +504,31 @@
   : Reparameterised zero- and one-inflated beta distribution
 - [`dztbetabinom()`](https://janolefi.github.io/RTMBdist/reference/ztbetabinom.md)
   [`pztbetabinom()`](https://janolefi.github.io/RTMBdist/reference/ztbetabinom.md)
+  [`qztbetabinom()`](https://janolefi.github.io/RTMBdist/reference/ztbetabinom.md)
   [`rztbetabinom()`](https://janolefi.github.io/RTMBdist/reference/ztbetabinom.md)
   : Zero-truncated beta-binomial distribution
 - [`dztbinom()`](https://janolefi.github.io/RTMBdist/reference/ztbinom.md)
   [`pztbinom()`](https://janolefi.github.io/RTMBdist/reference/ztbinom.md)
+  [`qztbinom()`](https://janolefi.github.io/RTMBdist/reference/ztbinom.md)
   [`rztbinom()`](https://janolefi.github.io/RTMBdist/reference/ztbinom.md)
   : Zero-truncated Binomial distribution
 - [`dztgeom()`](https://janolefi.github.io/RTMBdist/reference/ztgeom.md)
   [`pztgeom()`](https://janolefi.github.io/RTMBdist/reference/ztgeom.md)
+  [`qztgeom()`](https://janolefi.github.io/RTMBdist/reference/ztgeom.md)
   [`rztgeom()`](https://janolefi.github.io/RTMBdist/reference/ztgeom.md)
   : Zero-truncated geometric distribution
 - [`dztnbinom()`](https://janolefi.github.io/RTMBdist/reference/ztnbinom.md)
   [`pztnbinom()`](https://janolefi.github.io/RTMBdist/reference/ztnbinom.md)
+  [`qztnbinom()`](https://janolefi.github.io/RTMBdist/reference/ztnbinom.md)
   [`rztnbinom()`](https://janolefi.github.io/RTMBdist/reference/ztnbinom.md)
   : Zero-truncated Negative Binomial distribution
 - [`dztnbinom2()`](https://janolefi.github.io/RTMBdist/reference/ztnbinom2.md)
   [`pztnbinom2()`](https://janolefi.github.io/RTMBdist/reference/ztnbinom2.md)
+  [`qztnbinom2()`](https://janolefi.github.io/RTMBdist/reference/ztnbinom2.md)
   [`rztnbinom2()`](https://janolefi.github.io/RTMBdist/reference/ztnbinom2.md)
   : Reparameterised zero-truncated negative binomial distribution
 - [`dztpois()`](https://janolefi.github.io/RTMBdist/reference/ztpois.md)
   [`pztpois()`](https://janolefi.github.io/RTMBdist/reference/ztpois.md)
+  [`qztpois()`](https://janolefi.github.io/RTMBdist/reference/ztpois.md)
   [`rztpois()`](https://janolefi.github.io/RTMBdist/reference/ztpois.md)
   : Zero-truncated Poisson distribution

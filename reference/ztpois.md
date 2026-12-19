@@ -10,6 +10,8 @@ dztpois(x, lambda, log = FALSE)
 
 pztpois(q, lambda, lower.tail = TRUE, log.p = FALSE)
 
+qztpois(p, lambda, lower.tail = TRUE, log.p = FALSE)
+
 rztpois(n, lambda)
 ```
 
@@ -32,6 +34,10 @@ rztpois(n, lambda)
   logical; if `TRUE`, probabilities are \\P\[X \le x\]\\, otherwise,
   \\P\[X \> x\]\\.
 
+- p:
+
+  vector of probabilities.
+
 - n:
 
   number of random values to return.
@@ -40,6 +46,8 @@ rztpois(n, lambda)
 
 `dztpois` gives the probability mass function, `pztpois` gives the
 distribution function, and `rztpois` generates random deviates.
+`qztpois` gives the quantile function, for numbers only (not for
+automatic differentiation).
 
 ## Details
 
@@ -57,4 +65,5 @@ set.seed(123)
 x <- rztpois(1, 0.5)
 d <- dztpois(x, 0.5)
 p <- pztpois(x, 0.5)
+q <- qztpois(p, 0.5)
 ```

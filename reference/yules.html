@@ -51,6 +51,8 @@ the Yule-Simon distribution.</p>
 <span></span>
 <span><span class="fu">pyules</span><span class="op">(</span><span class="va">q</span>, shape <span class="op">=</span> <span class="fl">1</span>, lower.tail <span class="op">=</span> <span class="cn">TRUE</span>, log.p <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
+<span><span class="fu">qyules</span><span class="op">(</span><span class="va">p</span>, shape <span class="op">=</span> <span class="fl">1</span>, lower.tail <span class="op">=</span> <span class="cn">TRUE</span>, log.p <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span></span>
 <span><span class="fu">ryules</span><span class="op">(</span><span class="va">n</span>, shape <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -74,13 +76,18 @@ the Yule-Simon distribution.</p>
 <dd><p>logical; if <code>TRUE</code> (default), probabilities are \(P[X \le x]\), otherwise \(P[X &gt; x]\).</p></dd>
 
 
+<dt id="arg-p">p<a class="anchor" aria-label="anchor" href="#arg-p"></a></dt>
+<dd><p>vector of probabilities.</p></dd>
+
+
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
 <dd><p>number of random values to return (for <code>ryules</code>).</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p><code>dyules</code> gives the probability mass function, <code>pyules</code> gives the distribution function, and <code>ryules</code> generates random deviates.</p>
+    <p><code>dyules</code> gives the probability mass function, <code>pyules</code> gives the distribution function, and <code>ryules</code> generates random deviates.
+<code>qyules</code> gives the quantile function, for numbers only (not for automatic differentiation).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -117,6 +124,7 @@ which the beta-negative binomial does not have in general.</p>
 <span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu">ryules</span><span class="op">(</span><span class="fl">5</span>, shape <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">dyules</span><span class="op">(</span><span class="va">x</span>, shape <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu">pyules</span><span class="op">(</span><span class="va">x</span>, shape <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">q</span> <span class="op">&lt;-</span> <span class="fu">qyules</span><span class="op">(</span><span class="va">p</span>, shape <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -10,6 +10,8 @@ dhgeom(x, prob, zeroprob = 0.5, log = FALSE)
 
 phgeom(q, prob, zeroprob = 0.5, lower.tail = TRUE, log.p = FALSE)
 
+qhgeom(p, prob, zeroprob = 0.5, lower.tail = TRUE, log.p = FALSE)
+
 rhgeom(n, prob, zeroprob = 0.5)
 ```
 
@@ -36,6 +38,10 @@ rhgeom(n, prob, zeroprob = 0.5)
   logical; if `TRUE`, probabilities are \\P\[X \le x\]\\, otherwise,
   \\P\[X \> x\]\\.
 
+- p:
+
+  vector of probabilities.
+
 - n:
 
   number of random values to return.
@@ -43,7 +49,9 @@ rhgeom(n, prob, zeroprob = 0.5)
 ## Value
 
 `dhgeom` gives the probability mass function, `phgeom` gives the
-distribution function, and `rhgeom` generates random deviates.
+distribution function, and `rhgeom` generates random deviates. `qhgeom`
+gives the quantile function, for numbers only (not for automatic
+differentiation).
 
 ## Details
 
@@ -81,4 +89,5 @@ set.seed(123)
 x <- rhgeom(5, prob = 0.3, zeroprob = 0.4)
 d <- dhgeom(x, prob = 0.3, zeroprob = 0.4)
 p <- phgeom(x, prob = 0.3, zeroprob = 0.4)
+q <- qhgeom(p, prob = 0.3, zeroprob = 0.4)
 ```

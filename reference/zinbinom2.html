@@ -51,6 +51,8 @@ the zero-inflated negative binomial distribution reparameterised in terms of mea
 <span></span>
 <span><span class="fu">pzinbinom2</span><span class="op">(</span><span class="va">q</span>, <span class="va">mu</span>, <span class="va">size</span>, zeroprob <span class="op">=</span> <span class="fl">0</span>, lower.tail <span class="op">=</span> <span class="cn">TRUE</span>, log.p <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
+<span><span class="fu">qzinbinom2</span><span class="op">(</span><span class="va">p</span>, <span class="va">mu</span>, <span class="va">size</span>, zeroprob <span class="op">=</span> <span class="fl">0</span>, lower.tail <span class="op">=</span> <span class="cn">TRUE</span>, log.p <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span></span>
 <span><span class="fu">rzinbinom2</span><span class="op">(</span><span class="va">n</span>, <span class="va">mu</span>, <span class="va">size</span>, zeroprob <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -82,17 +84,18 @@ the zero-inflated negative binomial distribution reparameterised in terms of mea
 <dd><p>logical; if <code>TRUE</code>, probabilities are \(P[X \le x]\), otherwise, \(P[X &gt; x]\).</p></dd>
 
 
-<dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
-<dd><p>number of random values to return.</p></dd>
-
-
 <dt id="arg-p">p<a class="anchor" aria-label="anchor" href="#arg-p"></a></dt>
 <dd><p>vector of probabilities</p></dd>
+
+
+<dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
+<dd><p>number of random values to return.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p><code>dzinbinom2</code> gives the density, <code>pzinbinom2</code> gives the distribution function, and <code>rzinbinom2</code> generates random deviates.</p>
+    <p><code>dzinbinom2</code> gives the density, <code>pzinbinom2</code> gives the distribution function, and <code>rzinbinom2</code> generates random deviates.
+<code>qzinbinom2</code> gives the quantile function, for numbers only (not for automatic differentiation).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -107,6 +110,7 @@ $$P(X=k;\,\mu,r,p_0) = p_0\,\mathbf{1}[k=0] + (1-p_0)\,P_{\mathrm{NB}}\!\left(k;
 <span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu">rzinbinom2</span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">1</span>, zeroprob <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">dzinbinom2</span><span class="op">(</span><span class="va">x</span>, <span class="fl">2</span>, <span class="fl">1</span>, zeroprob <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu">pzinbinom2</span><span class="op">(</span><span class="va">x</span>, <span class="fl">2</span>, <span class="fl">1</span>, zeroprob <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">q</span> <span class="op">&lt;-</span> <span class="fu">qzinbinom2</span><span class="op">(</span><span class="va">p</span>, <span class="fl">2</span>, <span class="fl">1</span>, zeroprob <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

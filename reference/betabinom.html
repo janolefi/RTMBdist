@@ -48,6 +48,8 @@
 <span></span>
 <span><span class="fu">pbetabinom</span><span class="op">(</span><span class="va">q</span>, <span class="va">size</span>, <span class="va">shape1</span>, <span class="va">shape2</span>, lower.tail <span class="op">=</span> <span class="cn">TRUE</span>, log.p <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
+<span><span class="fu">qbetabinom</span><span class="op">(</span><span class="va">p</span>, <span class="va">size</span>, <span class="va">shape1</span>, <span class="va">shape2</span>, lower.tail <span class="op">=</span> <span class="cn">TRUE</span>, log.p <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span></span>
 <span><span class="fu">rbetabinom</span><span class="op">(</span><span class="va">n</span>, <span class="va">size</span>, <span class="va">shape1</span>, <span class="va">shape2</span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -87,13 +89,18 @@
 <dd><p>logical; if <code>TRUE</code>, probabilities are returned on the log scale.</p></dd>
 
 
+<dt id="arg-p">p<a class="anchor" aria-label="anchor" href="#arg-p"></a></dt>
+<dd><p>vector of probabilities.</p></dd>
+
+
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
 <dd><p>number of random values to return (for <code>rbetabinom</code>).</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p><code>dbetabinom</code> gives the density, <code>pbetabinom</code> gives the distribution function, and <code>rbetabinom</code> generates random samples.</p>
+    <p><code>dbetabinom</code> gives the density, <code>pbetabinom</code> gives the distribution function, and <code>rbetabinom</code> generates random samples.
+<code>qbetabinom</code> gives the quantile function, for numbers only (not for automatic differentiation).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -112,6 +119,7 @@ so these are supported, e.g. with <code>method = "cdf"</code> and <code>discrete
 <span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu">rbetabinom</span><span class="op">(</span><span class="fl">1</span>, <span class="fl">10</span>, <span class="fl">2</span>, <span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">dbetabinom</span><span class="op">(</span><span class="va">x</span>, <span class="fl">10</span>, <span class="fl">2</span>, <span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu">pbetabinom</span><span class="op">(</span><span class="va">x</span>, <span class="fl">10</span>, <span class="fl">2</span>, <span class="fl">5</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">q</span> <span class="op">&lt;-</span> <span class="fu">qbetabinom</span><span class="op">(</span><span class="va">p</span>, <span class="fl">10</span>, <span class="fl">2</span>, <span class="fl">5</span><span class="op">)</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

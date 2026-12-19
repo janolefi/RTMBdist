@@ -10,6 +10,8 @@ dwaring(x, mu = 2, sigma = 2, log = FALSE)
 
 pwaring(q, mu = 2, sigma = 2, lower.tail = TRUE, log.p = FALSE)
 
+qwaring(p, mu = 2, sigma = 2, lower.tail = TRUE, log.p = FALSE)
+
 rwaring(n, mu = 2, sigma = 2)
 ```
 
@@ -37,6 +39,10 @@ rwaring(n, mu = 2, sigma = 2)
   logical; if `TRUE` (default), probabilities are \\P\[X \le x\]\\,
   otherwise \\P\[X \> x\]\\.
 
+- p:
+
+  vector of probabilities.
+
 - n:
 
   number of random values to return (for `rwaring`).
@@ -45,6 +51,8 @@ rwaring(n, mu = 2, sigma = 2)
 
 `dwaring` gives the probability mass function, `pwaring` gives the
 distribution function, and `rwaring` generates random deviates.
+`qwaring` gives the quantile function, for numbers only (not for
+automatic differentiation).
 
 ## Details
 
@@ -96,4 +104,5 @@ set.seed(123)
 x <- rwaring(5, mu = 2, sigma = 0.5)
 d <- dwaring(x, mu = 2, sigma = 0.5)
 p <- pwaring(x, mu = 2, sigma = 0.5)
+q <- qwaring(p, mu = 2, sigma = 0.5)
 ```

@@ -11,6 +11,8 @@ dbnbinom2(x, mu, sigma, nu, log = FALSE)
 
 pbnbinom2(q, mu, sigma, nu, lower.tail = TRUE, log.p = FALSE)
 
+qbnbinom2(p, mu, sigma, nu, lower.tail = TRUE, log.p = FALSE)
+
 rbnbinom2(n, mu, sigma, nu)
 ```
 
@@ -50,6 +52,10 @@ rbnbinom2(n, mu, sigma, nu)
 
   logical; if `TRUE`, probabilities are returned on the log scale.
 
+- p:
+
+  vector of probabilities.
+
 - n:
 
   number of random values to return (for `rbnbinom2`).
@@ -58,6 +64,8 @@ rbnbinom2(n, mu, sigma, nu)
 
 `dbnbinom2` gives the probability mass function, `pbnbinom2` gives the
 distribution function, and `rbnbinom2` generates random deviates.
+`qbnbinom2` gives the quantile function, for numbers only (not for
+automatic differentiation).
 
 ## Details
 
@@ -114,4 +122,5 @@ set.seed(123)
 x <- rbnbinom2(5, mu = 4, sigma = 0.4, nu = 0.5)
 d <- dbnbinom2(x, mu = 4, sigma = 0.4, nu = 0.5)
 p <- pbnbinom2(x, mu = 4, sigma = 0.4, nu = 0.5)
+q <- qbnbinom2(p, mu = 4, sigma = 0.4, nu = 0.5)
 ```

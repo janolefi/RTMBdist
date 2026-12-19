@@ -10,6 +10,8 @@ dpig(x, mu, sigma, log = FALSE)
 
 ppig(q, mu, sigma, lower.tail = TRUE, log.p = FALSE)
 
+qpig(p, mu, sigma, lower.tail = TRUE, log.p = FALSE)
+
 rpig(n, mu, sigma)
 ```
 
@@ -44,6 +46,10 @@ rpig(n, mu, sigma)
 
   logical; if `TRUE`, probabilities are returned on the log scale.
 
+- p:
+
+  vector of probabilities.
+
 - n:
 
   number of random values to return (for `rpig`).
@@ -51,7 +57,9 @@ rpig(n, mu, sigma)
 ## Value
 
 `dpig` gives the probability mass function, `ppig` gives the
-distribution function, and `rpig` generates random deviates.
+distribution function, and `rpig` generates random deviates. `qpig`
+gives the quantile function, for numbers only (not for automatic
+differentiation).
 
 ## Details
 
@@ -105,4 +113,5 @@ set.seed(123)
 x <- rpig(5, mu = 4, sigma = 0.5)
 d <- dpig(x, mu = 4, sigma = 0.5)
 p <- ppig(x, mu = 4, sigma = 0.5)
+q <- qpig(p, mu = 4, sigma = 0.5)
 ```

@@ -18,6 +18,16 @@ phbetabinom(
   log.p = FALSE
 )
 
+qhbetabinom(
+  p,
+  size,
+  shape1,
+  shape2,
+  zeroprob = 0.5,
+  lower.tail = TRUE,
+  log.p = FALSE
+)
+
 rhbetabinom(n, size, shape1, shape2, zeroprob = 0.5)
 ```
 
@@ -56,6 +66,10 @@ rhbetabinom(n, size, shape1, shape2, zeroprob = 0.5)
 
   logical; if `TRUE`, probabilities are returned on the log scale.
 
+- p:
+
+  vector of probabilities.
+
 - n:
 
   number of random values to return.
@@ -64,6 +78,8 @@ rhbetabinom(n, size, shape1, shape2, zeroprob = 0.5)
 
 `dhbetabinom` gives the probability mass function, `phbetabinom` gives
 the distribution function, and `rhbetabinom` generates random deviates.
+`qhbetabinom` gives the quantile function, for numbers only (not for
+automatic differentiation).
 
 ## Details
 
@@ -104,4 +120,5 @@ set.seed(123)
 x <- rhbetabinom(5, size = 10, shape1 = 2, shape2 = 3, zeroprob = 0.4)
 d <- dhbetabinom(x, size = 10, shape1 = 2, shape2 = 3, zeroprob = 0.4)
 p <- phbetabinom(x, size = 10, shape1 = 2, shape2 = 3, zeroprob = 0.4)
+q <- qhbetabinom(p, size = 10, shape1 = 2, shape2 = 3, zeroprob = 0.4)
 ```

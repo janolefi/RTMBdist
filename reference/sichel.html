@@ -51,6 +51,8 @@ the Sichel distribution.</p>
 <span></span>
 <span><span class="fu">psichel</span><span class="op">(</span><span class="va">q</span>, <span class="va">mu</span>, <span class="va">sigma</span>, <span class="va">nu</span>, lower.tail <span class="op">=</span> <span class="cn">TRUE</span>, log.p <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
+<span><span class="fu">qsichel</span><span class="op">(</span><span class="va">p</span>, <span class="va">mu</span>, <span class="va">sigma</span>, <span class="va">nu</span>, lower.tail <span class="op">=</span> <span class="cn">TRUE</span>, log.p <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span></span>
 <span><span class="fu">rsichel</span><span class="op">(</span><span class="va">n</span>, <span class="va">mu</span>, <span class="va">sigma</span>, <span class="va">nu</span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -90,13 +92,18 @@ the Sichel distribution.</p>
 <dd><p>logical; if <code>TRUE</code>, probabilities are returned on the log scale.</p></dd>
 
 
+<dt id="arg-p">p<a class="anchor" aria-label="anchor" href="#arg-p"></a></dt>
+<dd><p>vector of probabilities.</p></dd>
+
+
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
 <dd><p>number of random values to return (for <code>rsichel</code>).</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p><code>dsichel</code> gives the probability mass function, <code>psichel</code> gives the distribution function, and <code>rsichel</code> generates random deviates.</p>
+    <p><code>dsichel</code> gives the probability mass function, <code>psichel</code> gives the distribution function, and <code>rsichel</code> generates random deviates.
+<code>qsichel</code> gives the quantile function, for numbers only (not for automatic differentiation).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -146,6 +153,7 @@ equation 10.41.4, https://dlmf.nist.gov/10.41.</p>
 <span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu">rsichel</span><span class="op">(</span><span class="fl">5</span>, mu <span class="op">=</span> <span class="fl">4</span>, sigma <span class="op">=</span> <span class="fl">0.5</span>, nu <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">dsichel</span><span class="op">(</span><span class="va">x</span>, mu <span class="op">=</span> <span class="fl">4</span>, sigma <span class="op">=</span> <span class="fl">0.5</span>, nu <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu">psichel</span><span class="op">(</span><span class="va">x</span>, mu <span class="op">=</span> <span class="fl">4</span>, sigma <span class="op">=</span> <span class="fl">0.5</span>, nu <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">q</span> <span class="op">&lt;-</span> <span class="fu">qsichel</span><span class="op">(</span><span class="va">p</span>, mu <span class="op">=</span> <span class="fl">4</span>, sigma <span class="op">=</span> <span class="fl">0.5</span>, nu <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

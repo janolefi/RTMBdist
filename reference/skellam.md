@@ -10,6 +10,8 @@ dskellam(x, mu1, mu2, log = FALSE)
 
 pskellam(q, mu1, mu2, lower.tail = TRUE, log.p = FALSE)
 
+qskellam(p, mu1, mu2, lower.tail = TRUE, log.p = FALSE)
+
 rskellam(n, mu1, mu2)
 ```
 
@@ -40,6 +42,10 @@ rskellam(n, mu1, mu2)
 
   logical; if `TRUE`, probabilities are returned on the log scale.
 
+- p:
+
+  vector of probabilities.
+
 - n:
 
   number of random values to return.
@@ -48,6 +54,8 @@ rskellam(n, mu1, mu2)
 
 `dskellam` gives the probability mass function, `pskellam` gives the
 distribution function, and `rskellam` generates random deviates.
+`qskellam` gives the quantile function, for numbers only (not for
+automatic differentiation).
 
 ## Details
 
@@ -82,4 +90,5 @@ need, so these are supported, e.g. with `method = "cdf"` and
 x <- rskellam(1, 2, 3)
 d <- dskellam(x, 2, 3)
 p <- pskellam(x, 2, 3)
+q <- qskellam(p, 2, 3)
 ```

@@ -11,6 +11,8 @@ dhnbinom2(x, mu, size, zeroprob = 0.5, log = FALSE)
 
 phnbinom2(q, mu, size, zeroprob = 0.5, lower.tail = TRUE, log.p = FALSE)
 
+qhnbinom2(p, mu, size, zeroprob = 0.5, lower.tail = TRUE, log.p = FALSE)
+
 rhnbinom2(n, mu, size, zeroprob = 0.5)
 ```
 
@@ -41,6 +43,10 @@ rhnbinom2(n, mu, size, zeroprob = 0.5)
   logical; if `TRUE`, probabilities are \\P\[X \le x\]\\, otherwise,
   \\P\[X \> x\]\\.
 
+- p:
+
+  vector of probabilities.
+
 - n:
 
   number of random values to return.
@@ -49,6 +55,8 @@ rhnbinom2(n, mu, size, zeroprob = 0.5)
 
 `dhnbinom2` gives the probability mass function, `phnbinom2` gives the
 distribution function, and `rhnbinom2` generates random deviates.
+`qhnbinom2` gives the quantile function, for numbers only (not for
+automatic differentiation).
 
 ## Details
 
@@ -91,4 +99,5 @@ set.seed(123)
 x <- rhnbinom2(5, mu = 3, size = 2, zeroprob = 0.3)
 d <- dhnbinom2(x, mu = 3, size = 2, zeroprob = 0.3)
 p <- phnbinom2(x, mu = 3, size = 2, zeroprob = 0.3)
+q <- qhnbinom2(p, mu = 3, size = 2, zeroprob = 0.3)
 ```

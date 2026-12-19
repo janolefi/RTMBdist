@@ -59,6 +59,16 @@ distribution.</p>
 <span>  log.p <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
+<span><span class="fu">qhbetabinom</span><span class="op">(</span></span>
+<span>  <span class="va">p</span>,</span>
+<span>  <span class="va">size</span>,</span>
+<span>  <span class="va">shape1</span>,</span>
+<span>  <span class="va">shape2</span>,</span>
+<span>  zeroprob <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>  lower.tail <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  log.p <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span></span>
 <span><span class="fu">rhbetabinom</span><span class="op">(</span><span class="va">n</span>, <span class="va">size</span>, <span class="va">shape1</span>, <span class="va">shape2</span>, zeroprob <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -98,13 +108,18 @@ distribution.</p>
 <dd><p>logical; if <code>TRUE</code>, probabilities are returned on the log scale.</p></dd>
 
 
+<dt id="arg-p">p<a class="anchor" aria-label="anchor" href="#arg-p"></a></dt>
+<dd><p>vector of probabilities.</p></dd>
+
+
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
 <dd><p>number of random values to return.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p><code>dhbetabinom</code> gives the probability mass function, <code>phbetabinom</code> gives the distribution function, and <code>rhbetabinom</code> generates random deviates.</p>
+    <p><code>dhbetabinom</code> gives the probability mass function, <code>phbetabinom</code> gives the distribution function, and <code>rhbetabinom</code> generates random deviates.
+<code>qhbetabinom</code> gives the quantile function, for numbers only (not for automatic differentiation).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -138,6 +153,7 @@ so these are supported, e.g. with <code>method = "cdf"</code> and <code>discrete
 <span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu">rhbetabinom</span><span class="op">(</span><span class="fl">5</span>, size <span class="op">=</span> <span class="fl">10</span>, shape1 <span class="op">=</span> <span class="fl">2</span>, shape2 <span class="op">=</span> <span class="fl">3</span>, zeroprob <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">dhbetabinom</span><span class="op">(</span><span class="va">x</span>, size <span class="op">=</span> <span class="fl">10</span>, shape1 <span class="op">=</span> <span class="fl">2</span>, shape2 <span class="op">=</span> <span class="fl">3</span>, zeroprob <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu">phbetabinom</span><span class="op">(</span><span class="va">x</span>, size <span class="op">=</span> <span class="fl">10</span>, shape1 <span class="op">=</span> <span class="fl">2</span>, shape2 <span class="op">=</span> <span class="fl">3</span>, zeroprob <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">q</span> <span class="op">&lt;-</span> <span class="fu">qhbetabinom</span><span class="op">(</span><span class="va">p</span>, size <span class="op">=</span> <span class="fl">10</span>, shape1 <span class="op">=</span> <span class="fl">2</span>, shape2 <span class="op">=</span> <span class="fl">3</span>, zeroprob <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

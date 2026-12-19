@@ -10,6 +10,8 @@ dbetabinom(x, size, shape1, shape2, log = FALSE)
 
 pbetabinom(q, size, shape1, shape2, lower.tail = TRUE, log.p = FALSE)
 
+qbetabinom(p, size, shape1, shape2, lower.tail = TRUE, log.p = FALSE)
+
 rbetabinom(n, size, shape1, shape2)
 ```
 
@@ -48,6 +50,10 @@ rbetabinom(n, size, shape1, shape2)
 
   logical; if `TRUE`, probabilities are returned on the log scale.
 
+- p:
+
+  vector of probabilities.
+
 - n:
 
   number of random values to return (for `rbetabinom`).
@@ -55,7 +61,9 @@ rbetabinom(n, size, shape1, shape2)
 ## Value
 
 `dbetabinom` gives the density, `pbetabinom` gives the distribution
-function, and `rbetabinom` generates random samples.
+function, and `rbetabinom` generates random samples. `qbetabinom` gives
+the quantile function, for numbers only (not for automatic
+differentiation).
 
 ## Details
 
@@ -80,4 +88,5 @@ set.seed(123)
 x <- rbetabinom(1, 10, 2, 5)
 d <- dbetabinom(x, 10, 2, 5)
 p <- pbetabinom(x, 10, 2, 5)
+q <- qbetabinom(p, 10, 2, 5)
 ```

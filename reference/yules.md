@@ -10,6 +10,8 @@ dyules(x, shape = 1, log = FALSE)
 
 pyules(q, shape = 1, lower.tail = TRUE, log.p = FALSE)
 
+qyules(p, shape = 1, lower.tail = TRUE, log.p = FALSE)
+
 ryules(n, shape = 1)
 ```
 
@@ -32,6 +34,10 @@ ryules(n, shape = 1)
   logical; if `TRUE` (default), probabilities are \\P\[X \le x\]\\,
   otherwise \\P\[X \> x\]\\.
 
+- p:
+
+  vector of probabilities.
+
 - n:
 
   number of random values to return (for `ryules`).
@@ -39,7 +45,9 @@ ryules(n, shape = 1)
 ## Value
 
 `dyules` gives the probability mass function, `pyules` gives the
-distribution function, and `ryules` generates random deviates.
+distribution function, and `ryules` generates random deviates. `qyules`
+gives the quantile function, for numbers only (not for automatic
+differentiation).
 
 ## Details
 
@@ -86,4 +94,5 @@ set.seed(123)
 x <- ryules(5, shape = 2)
 d <- dyules(x, shape = 2)
 p <- pyules(x, shape = 2)
+q <- qyules(p, shape = 2)
 ```

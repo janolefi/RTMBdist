@@ -10,6 +10,8 @@ dbnbinom(x, size, shape1, shape2, log = FALSE)
 
 pbnbinom(q, size, shape1, shape2, lower.tail = TRUE, log.p = FALSE)
 
+qbnbinom(p, size, shape1, shape2, lower.tail = TRUE, log.p = FALSE)
+
 rbnbinom(n, size, shape1, shape2)
 ```
 
@@ -48,6 +50,10 @@ rbnbinom(n, size, shape1, shape2)
 
   logical; if `TRUE`, probabilities are returned on the log scale.
 
+- p:
+
+  vector of probabilities.
+
 - n:
 
   number of random values to return (for `rbnbinom`).
@@ -56,6 +62,8 @@ rbnbinom(n, size, shape1, shape2)
 
 `dbnbinom` gives the probability mass function, `pbnbinom` gives the
 distribution function, and `rbnbinom` generates random deviates.
+`qbnbinom` gives the quantile function, for numbers only (not for
+automatic differentiation).
 
 ## Details
 
@@ -108,4 +116,5 @@ set.seed(123)
 x <- rbnbinom(5, size = 3, shape1 = 4, shape2 = 2)
 d <- dbnbinom(x, size = 3, shape1 = 4, shape2 = 2)
 p <- pbnbinom(x, size = 3, shape1 = 4, shape2 = 2)
+q <- qbnbinom(p, size = 3, shape1 = 4, shape2 = 2)
 ```

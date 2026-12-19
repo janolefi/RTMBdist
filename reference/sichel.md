@@ -10,6 +10,8 @@ dsichel(x, mu, sigma, nu, log = FALSE)
 
 psichel(q, mu, sigma, nu, lower.tail = TRUE, log.p = FALSE)
 
+qsichel(p, mu, sigma, nu, lower.tail = TRUE, log.p = FALSE)
+
 rsichel(n, mu, sigma, nu)
 ```
 
@@ -48,6 +50,10 @@ rsichel(n, mu, sigma, nu)
 
   logical; if `TRUE`, probabilities are returned on the log scale.
 
+- p:
+
+  vector of probabilities.
+
 - n:
 
   number of random values to return (for `rsichel`).
@@ -56,6 +62,8 @@ rsichel(n, mu, sigma, nu)
 
 `dsichel` gives the probability mass function, `psichel` gives the
 distribution function, and `rsichel` generates random deviates.
+`qsichel` gives the quantile function, for numbers only (not for
+automatic differentiation).
 
 ## Details
 
@@ -120,4 +128,5 @@ set.seed(123)
 x <- rsichel(5, mu = 4, sigma = 0.5, nu = 1)
 d <- dsichel(x, mu = 4, sigma = 0.5, nu = 1)
 p <- psichel(x, mu = 4, sigma = 0.5, nu = 1)
+q <- qsichel(p, mu = 4, sigma = 0.5, nu = 1)
 ```

@@ -10,6 +10,8 @@ dhbinom(x, size, prob, zeroprob = 0.5, log = FALSE)
 
 phbinom(q, size, prob, zeroprob = 0.5, lower.tail = TRUE, log.p = FALSE)
 
+qhbinom(p, size, prob, zeroprob = 0.5, lower.tail = TRUE, log.p = FALSE)
+
 rhbinom(n, size, prob, zeroprob = 0.5)
 ```
 
@@ -40,6 +42,10 @@ rhbinom(n, size, prob, zeroprob = 0.5)
   logical; if `TRUE`, probabilities are \\P\[X \le x\]\\, otherwise,
   \\P\[X \> x\]\\.
 
+- p:
+
+  vector of probabilities.
+
 - n:
 
   number of random values to return.
@@ -48,6 +54,8 @@ rhbinom(n, size, prob, zeroprob = 0.5)
 
 `dhbinom` gives the probability mass function, `phbinom` gives the
 distribution function, and `rhbinom` generates random deviates.
+`qhbinom` gives the quantile function, for numbers only (not for
+automatic differentiation).
 
 ## Details
 
@@ -91,4 +99,5 @@ set.seed(123)
 x <- rhbinom(5, size = 10, prob = 0.3, zeroprob = 0.4)
 d <- dhbinom(x, size = 10, prob = 0.3, zeroprob = 0.4)
 p <- phbinom(x, size = 10, prob = 0.3, zeroprob = 0.4)
+q <- qhbinom(p, size = 10, prob = 0.3, zeroprob = 0.4)
 ```

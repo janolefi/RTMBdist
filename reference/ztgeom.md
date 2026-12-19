@@ -10,6 +10,8 @@ dztgeom(x, prob, log = FALSE)
 
 pztgeom(q, prob, lower.tail = TRUE, log.p = FALSE)
 
+qztgeom(p, prob, lower.tail = TRUE, log.p = FALSE)
+
 rztgeom(n, prob)
 ```
 
@@ -32,6 +34,10 @@ rztgeom(n, prob)
   logical; if `TRUE`, probabilities are \\P\[X \le x\]\\, otherwise,
   \\P\[X \> x\]\\.
 
+- p:
+
+  vector of probabilities.
+
 - n:
 
   number of random values to return.
@@ -40,6 +46,8 @@ rztgeom(n, prob)
 
 `dztgeom` gives the probability mass function, `pztgeom` gives the
 distribution function, and `rztgeom` generates random deviates.
+`qztgeom` gives the quantile function, for numbers only (not for
+automatic differentiation).
 
 ## Details
 
@@ -66,4 +74,5 @@ set.seed(123)
 x <- rztgeom(5, prob = 0.3)
 d <- dztgeom(x, prob = 0.3)
 p <- pztgeom(x, prob = 0.3)
+q <- qztgeom(p, prob = 0.3)
 ```

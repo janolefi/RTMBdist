@@ -10,6 +10,8 @@ dztbetabinom(x, size, shape1, shape2, log = FALSE)
 
 pztbetabinom(q, size, shape1, shape2, lower.tail = TRUE, log.p = FALSE)
 
+qztbetabinom(p, size, shape1, shape2, lower.tail = TRUE, log.p = FALSE)
+
 rztbetabinom(n, size, shape1, shape2)
 ```
 
@@ -44,6 +46,10 @@ rztbetabinom(n, size, shape1, shape2)
 
   logical; if `TRUE`, probabilities are returned on the log scale.
 
+- p:
+
+  vector of probabilities.
+
 - n:
 
   number of random values to return.
@@ -52,6 +58,8 @@ rztbetabinom(n, size, shape1, shape2)
 
 `dztbetabinom` gives the probability mass function, `pztbetabinom` gives
 the distribution function, and `rztbetabinom` generates random deviates.
+`qztbetabinom` gives the quantile function, for numbers only (not for
+automatic differentiation).
 
 ## Details
 
@@ -84,4 +92,5 @@ set.seed(123)
 x <- rztbetabinom(5, size = 10, shape1 = 2, shape2 = 3)
 d <- dztbetabinom(x, size = 10, shape1 = 2, shape2 = 3)
 p <- pztbetabinom(x, size = 10, shape1 = 2, shape2 = 3)
+q <- qztbetabinom(p, size = 10, shape1 = 2, shape2 = 3)
 ```

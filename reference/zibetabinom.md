@@ -18,6 +18,16 @@ pzibetabinom(
   log.p = FALSE
 )
 
+qzibetabinom(
+  p,
+  size,
+  shape1,
+  shape2,
+  zeroprob = 0,
+  lower.tail = TRUE,
+  log.p = FALSE
+)
+
 rzibetabinom(n, size, shape1, shape2, zeroprob = 0)
 ```
 
@@ -56,6 +66,10 @@ rzibetabinom(n, size, shape1, shape2, zeroprob = 0)
 
   logical; if `TRUE`, probabilities are returned on the log scale.
 
+- p:
+
+  vector of probabilities.
+
 - n:
 
   number of random values to return.
@@ -64,6 +78,8 @@ rzibetabinom(n, size, shape1, shape2, zeroprob = 0)
 
 `dzibetabinom` gives the probability mass function, `pzibetabinom` gives
 the distribution function, and `rzibetabinom` generates random deviates.
+`qzibetabinom` gives the quantile function, for numbers only (not for
+automatic differentiation).
 
 ## Details
 
@@ -99,4 +115,5 @@ set.seed(123)
 x <- rzibetabinom(5, size = 10, shape1 = 2, shape2 = 3, zeroprob = 0.3)
 d <- dzibetabinom(x, size = 10, shape1 = 2, shape2 = 3, zeroprob = 0.3)
 p <- pzibetabinom(x, size = 10, shape1 = 2, shape2 = 3, zeroprob = 0.3)
+q <- qzibetabinom(p, size = 10, shape1 = 2, shape2 = 3, zeroprob = 0.3)
 ```

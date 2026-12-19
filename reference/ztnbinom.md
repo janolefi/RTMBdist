@@ -10,6 +10,8 @@ dztnbinom(x, size, prob, log = FALSE)
 
 pztnbinom(q, size, prob, lower.tail = TRUE, log.p = FALSE)
 
+qztnbinom(p, size, prob, lower.tail = TRUE, log.p = FALSE)
+
 rztnbinom(n, size, prob)
 ```
 
@@ -38,6 +40,10 @@ rztnbinom(n, size, prob)
   logical; if `TRUE`, probabilities are \\P\[X \le x\]\\, otherwise,
   \\P\[X \> x\]\\.
 
+- p:
+
+  vector of probabilities.
+
 - n:
 
   number of random values to return.
@@ -46,6 +52,8 @@ rztnbinom(n, size, prob)
 
 `dztnbinom` gives the probability mass function, `pztnbinom` gives the
 distribution function, and `rztnbinom` generates random deviates.
+`qztnbinom` gives the quantile function, for numbers only (not for
+automatic differentiation).
 
 ## Details
 
@@ -63,4 +71,5 @@ set.seed(123)
 x <- rztnbinom(1, size = 2, prob = 0.5)
 d <- dztnbinom(x, size = 2, prob = 0.5)
 p <- pztnbinom(x, size = 2, prob = 0.5)
+q <- qztnbinom(p, size = 2, prob = 0.5)
 ```

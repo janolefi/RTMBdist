@@ -149,6 +149,48 @@
   probability, so quantiles near `p = 1` are accurate, and `p` outside
   \[0, 1\] gives `NaN` instead of an error.
 
+- Every count family now has a quantile function:
+  [`qbetabinom()`](https://janolefi.github.io/RTMBdist/reference/betabinom.md),
+  [`qbnbinom()`](https://janolefi.github.io/RTMBdist/reference/bnbinom.md),
+  [`qbnbinom2()`](https://janolefi.github.io/RTMBdist/reference/bnbinom2.md),
+  [`qpig()`](https://janolefi.github.io/RTMBdist/reference/pig.md),
+  [`qsichel()`](https://janolefi.github.io/RTMBdist/reference/sichel.md),
+  [`qskellam()`](https://janolefi.github.io/RTMBdist/reference/skellam.md),
+  [`qwaring()`](https://janolefi.github.io/RTMBdist/reference/waring.md),
+  [`qyules()`](https://janolefi.github.io/RTMBdist/reference/yules.md),
+  the zero-truncated
+  [`qztpois()`](https://janolefi.github.io/RTMBdist/reference/ztpois.md),
+  [`qztbinom()`](https://janolefi.github.io/RTMBdist/reference/ztbinom.md),
+  [`qztgeom()`](https://janolefi.github.io/RTMBdist/reference/ztgeom.md),
+  [`qztnbinom()`](https://janolefi.github.io/RTMBdist/reference/ztnbinom.md),
+  [`qztnbinom2()`](https://janolefi.github.io/RTMBdist/reference/ztnbinom2.md),
+  [`qztbetabinom()`](https://janolefi.github.io/RTMBdist/reference/ztbetabinom.md),
+  the zero-inflated
+  [`qzipois()`](https://janolefi.github.io/RTMBdist/reference/zipois.md),
+  [`qzibinom()`](https://janolefi.github.io/RTMBdist/reference/zibinom.md),
+  [`qzigeom()`](https://janolefi.github.io/RTMBdist/reference/zigeom.md),
+  [`qzinbinom()`](https://janolefi.github.io/RTMBdist/reference/zinbinom.md),
+  [`qzinbinom2()`](https://janolefi.github.io/RTMBdist/reference/zinbinom2.md),
+  [`qzibetabinom()`](https://janolefi.github.io/RTMBdist/reference/zibetabinom.md)
+  and the hurdle
+  [`qhpois()`](https://janolefi.github.io/RTMBdist/reference/hpois.md),
+  [`qhbinom()`](https://janolefi.github.io/RTMBdist/reference/hbinom.md),
+  [`qhgeom()`](https://janolefi.github.io/RTMBdist/reference/hgeom.md),
+  [`qhnbinom()`](https://janolefi.github.io/RTMBdist/reference/hnbinom.md),
+  [`qhnbinom2()`](https://janolefi.github.io/RTMBdist/reference/hnbinom2.md),
+  [`qhbetabinom()`](https://janolefi.github.io/RTMBdist/reference/hbetabinom.md).
+  The zero-truncated, zero-inflated and hurdle quantiles are exact
+  closed forms built on the quantile function of the base distribution.
+  For the families whose distribution function is a sum or an integral
+  (beta-binomial, beta negative binomial, PIG, Sichel, Skellam), the
+  probability mass function is summed upwards once, so 10,000 quantiles
+  take about 0.2 s, also with parameters per element; Waring and Yule
+  search their closed-form distribution function. They take numbers
+  only, as a count’s quantile is a step function without a useful
+  derivative.
+  [`dcopula()`](https://janolefi.github.io/RTMBdist/reference/dcopula.md)
+  uses them when simulating.
+
 - [`pexgauss()`](https://janolefi.github.io/RTMBdist/reference/exgauss.md)
   no longer returns `NaN` far in the lower tail, where an exponential
   term overflowed (`Inf * 0`), and

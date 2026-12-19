@@ -10,6 +10,8 @@ dhpois(x, lambda, zeroprob = 0.5, log = FALSE)
 
 phpois(q, lambda, zeroprob = 0.5, lower.tail = TRUE, log.p = FALSE)
 
+qhpois(p, lambda, zeroprob = 0.5, lower.tail = TRUE, log.p = FALSE)
+
 rhpois(n, lambda, zeroprob = 0.5)
 ```
 
@@ -36,6 +38,10 @@ rhpois(n, lambda, zeroprob = 0.5)
   logical; if `TRUE`, probabilities are \\P\[X \le x\]\\, otherwise,
   \\P\[X \> x\]\\.
 
+- p:
+
+  vector of probabilities.
+
 - n:
 
   number of random values to return.
@@ -43,7 +49,9 @@ rhpois(n, lambda, zeroprob = 0.5)
 ## Value
 
 `dhpois` gives the probability mass function, `phpois` gives the
-distribution function, and `rhpois` generates random deviates.
+distribution function, and `rhpois` generates random deviates. `qhpois`
+gives the quantile function, for numbers only (not for automatic
+differentiation).
 
 ## Details
 
@@ -90,4 +98,5 @@ set.seed(123)
 x <- rhpois(5, lambda = 2, zeroprob = 0.4)
 d <- dhpois(x, lambda = 2, zeroprob = 0.4)
 p <- phpois(x, lambda = 2, zeroprob = 0.4)
+q <- qhpois(p, lambda = 2, zeroprob = 0.4)
 ```

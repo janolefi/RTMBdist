@@ -10,6 +10,8 @@ dzinbinom(x, size, prob, zeroprob = 0, log = FALSE)
 
 pzinbinom(q, size, prob, zeroprob = 0, lower.tail = TRUE, log.p = FALSE)
 
+qzinbinom(p, size, prob, zeroprob = 0, lower.tail = TRUE, log.p = FALSE)
+
 rzinbinom(n, size, prob, zeroprob = 0)
 ```
 
@@ -41,18 +43,20 @@ rzinbinom(n, size, prob, zeroprob = 0)
   logical; if `TRUE`, probabilities are \\P\[X \le x\]\\, otherwise,
   \\P\[X \> x\]\\.
 
-- n:
-
-  number of random values to return.
-
 - p:
 
   vector of probabilities
 
+- n:
+
+  number of random values to return.
+
 ## Value
 
 `dzinbinom` gives the density, `pzinbinom` gives the distribution
-function, and `rzinbinom` generates random deviates.
+function, and `rzinbinom` generates random deviates. `qzinbinom` gives
+the quantile function, for numbers only (not for automatic
+differentiation).
 
 ## Details
 
@@ -68,4 +72,5 @@ set.seed(123)
 x <- rzinbinom(1, size = 2, prob = 0.5, zeroprob = 0.5)
 d <- dzinbinom(x, size = 2, prob = 0.5, zeroprob = 0.5)
 p <- pzinbinom(x, size = 2, prob = 0.5, zeroprob = 0.5)
+q <- qzinbinom(p, size = 2, prob = 0.5, zeroprob = 0.5)
 ```
