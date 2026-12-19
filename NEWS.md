@@ -14,6 +14,8 @@
 
 - New `pbvnorm(x, y, rho)`, the distribution function of the standard bivariate normal distribution, following Genz (2004), accurate to about 1e-15 and differentiable in all three arguments, also when `rho` is estimated. It gives the Gaussian copula `cgaussian()` its distribution function, so the Gaussian copula can now also join two discrete margins, e.g. two counts.
 
+- New `plot()` method for copula objects such as `cclayton(2)`: contours of the copula density with standard normal margins (the usual choice, `margins = "norm"`) or on the unit square (`margins = "unif"`), optionally with data as points.
+
 - New t copula `cstudent(rho, df)` for `dcopula()`, with symmetric tail dependence. Both the correlation and the degrees of freedom can be estimated, as its quantiles are computed by the new `qt.ad()`. It can join any combination of continuous and discrete margins; with two discrete margins its distribution function is needed, which is much slower (about 6 ms per observation for a gradient) and, because of a limitation of RTMB, cannot be combined with random effects. Its likelihood is computed accurately up to about `df = 1e7`.
 
 - New `pbvt(x, y, rho, df)`, the distribution function of the standard bivariate t distribution, also for non-integer degrees of freedom and differentiable in all four arguments. It integrates `pbvnorm()` over the chi-distributed scale with RTMB's differentiable `integrate()`, vectorised by RTMB's `Vectorize()`, on a log scale that works from `df = 0.01` to `1e9`, and agrees with the exact algorithm for integer degrees of freedom to about 1e-11. Its second derivatives are only correct for a single value (an RTMB limitation), so it cannot be used with random effects.

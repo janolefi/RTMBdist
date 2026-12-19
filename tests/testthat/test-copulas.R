@@ -236,3 +236,26 @@ test_that("dcopula refuses a discrete argument longer than 2", {
   expect_error(dcopula(d1, d2, u, v, cclayton(2), log = TRUE, discrete = c(TRUE, FALSE, TRUE)),
                "length 1 or 2")
 })
+
+test_that("plot draws the copula density on normal or uniform margins", {
+  pdf(NULL); on.exit(dev.off())
+  # with standard normal margins, the Gaussian copula is the bivariate normal density
+  g <- plot(cgaussian(0.5), n = 11)
+  xy <- expand.grid(x = g$x, y = g$y)
+  dens <- exp(-(xy$x^2 - xy$x * xy$y + xy$y^2) / (2 * 0.75)) / (2 * pi * sqrt(0.75))
+  expect_equal(g$x, seq(-3, 3, length.out = 11))
+  expect_equal(as.vector(g$z), dens, tolerance = 1e-12)
+  # on the unit square, the copula density itself
+  cop <- cclayton(2, rotation = 90)
+  g <- plot(cop, margins = "unif", n = 9)
+  uv <- expand.grid(u = g$x, v = g$y)
+  expect_equal(as.vector(g$z), exp(cop$logc(uv$u, uv$v)))
+  # data points and arguments for contour() are accepted
+  set.seed(1)
+  expect_silent(plot(cstudent(0.3, 4), data = cbind(runif(20), runif(20)), main = "t", nlevels = 5))
+  expect_silent(plot(cop, margins = "unif", data = cbind(runif(20), runif(20))))
+})
+
+test_that("plot asks for numeric parameters", {
+  F <- RTMB::MakeTape(function(theta) { expect_error(plot(cclayton(theta)), "estimates"); theta }, 2)
+})

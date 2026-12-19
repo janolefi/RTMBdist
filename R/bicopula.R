@@ -52,9 +52,8 @@ as_bicopula <- function(copula) {
   stop("copula must be a copula object such as cclayton(2), or a function returning the log copula density.")
 }
 
-#' @export
-#' @noRd
-print.bicopula <- function(x, ...) {
+# One line naming the copula, e.g. "Clayton copula, theta = 2, rotated by 90 degrees"
+bicopula_label <- function(x) {
   # parameters as "name = value"; AD values cannot be shown, vectors only by their length
   pars <- character(0)
   nms <- names(x$parameters)
@@ -67,9 +66,14 @@ print.bicopula <- function(x, ...) {
     # unnamed parameters, e.g. positional arguments of cjw(), print as their value
     pars <- c(pars, if (is.null(nms) || nms[k] == "") value else paste(nms[k], "=", value))
   }
-  first <- paste(c(paste(x$family, "copula"), pars), collapse = ", ")
-  if (x$rotation != 0) first <- paste0(first, ", rotated by ", x$rotation, " degrees")
+  label <- paste(c(paste(x$family, "copula"), pars), collapse = ", ")
+  if (x$rotation != 0) label <- paste0(label, ", rotated by ", x$rotation, " degrees")
+  label
+}
 
+#' @export
+#' @noRd
+print.bicopula <- function(x, ...) {
   # the available pieces decide which margin types dcopula() can combine
   if (!is.null(x$C) && !is.null(x$h1) && !is.null(x$h2)) {
     margins <- "any combination of continuous and discrete"
@@ -78,8 +82,77 @@ print.bicopula <- function(x, ...) {
   } else {
     margins <- "continuous only"
   }
-  cat(first, "\nMargins: ", margins, "\n", sep = "")
+  cat(bicopula_label(x), "\nMargins: ", margins, "\n", sep = "")
   invisible(x)
+}
+
+#' Plot a bivariate copula
+#'
+#' Draws contours of the density of a bivariate copula object, such as \code{cclayton(2)},
+#' optionally with data.
+#'
+#' With \code{margins = "norm"} (the default), the contours are those of the joint density with
+#' standard normal margins,
+#' \deqn{f(x, y) = c\big(\Phi(x), \Phi(y)\big)\, \varphi(x)\, \varphi(y), \qquad -3 \le x, y \le 3,}
+#' the usual way to show a copula: the Gaussian copula gives ellipses, and the shape of the tails
+#' is easy to see. With \code{margins = "unif"}, they are the contours of the copula density
+#' \eqn{c(u, v)} itself, on \eqn{0.01 \le u, v \le 0.99}. There the density can be huge in the
+#' corners, so the contour levels span only the lower 90\% of its values on the grid, unless
+#' \code{zlim} or \code{levels} is given.
+#'
+#' @param x a copula object of class \code{bicopula}, with numbers as parameters (for a fitted
+#'   copula, build it again with the estimates).
+#' @param margins \code{"norm"} for standard normal margins, \code{"unif"} for the unit square.
+#' @param data optional two-column matrix of pseudo-observations \eqn{(u, v)} in \eqn{(0, 1)},
+#'   for example \code{cbind(pnorm(x, mu1, sigma1), pnorm(y, mu2, sigma2))} from a fitted model,
+#'   drawn as points on the same scale.
+#' @param n number of grid points in each direction.
+#' @param ... further arguments for \code{\link[graphics]{contour}}, such as \code{nlevels},
+#'   \code{col}, \code{main} or \code{add = TRUE}.
+#'
+#' @return The grid and the density values, invisibly: a list with \code{x}, \code{y} and the
+#'   matrix \code{z}, as for \code{contour()}.
+#'
+#' @seealso [dcopula()] for the copula constructors.
+#'
+#' @export
+#' @importFrom graphics contour points
+#'
+#' @examples
+#' plot(cclayton(2))
+#' plot(cstudent(0.5, df = 3), margins = "unif")
+#'
+#' # with data, here simulated from the Gaussian copula
+#' z1 <- rnorm(200); z2 <- 0.6 * z1 + 0.8 * rnorm(200)
+#' plot(cgaussian(0.6), data = cbind(pnorm(z1), pnorm(z2)))
+plot.bicopula <- function(x, margins = c("norm", "unif"), data = NULL, n = 100, ...) {
+  margins <- match.arg(margins)
+  if (any(vapply(x$parameters, function(p) inherits(p, "advector"), logical(1)))) {
+    stop("The copula has AD parameters: build it again with the estimates to plot it.")
+  }
+  # grid on the plotting scale, and u, v = pnorm(grid) or the grid itself
+  if (margins == "norm") grid <- seq(-3, 3, length.out = n) else grid <- seq(0.01, 0.99, length.out = n)
+  to_u <- if (margins == "norm") stats::pnorm else identity
+  xy <- expand.grid(x = grid, y = grid) # x varies fastest, as contour() expects of z
+  logf <- x$logc(to_u(xy$x), to_u(xy$y))
+  if (margins == "norm") logf <- logf + stats::dnorm(xy$x, log = TRUE) + stats::dnorm(xy$y, log = TRUE)
+  z <- matrix(exp(logf), n, n)
+
+  # title and axis labels, unless given in ...
+  args <- list(...)
+  if (is.null(args$main)) args$main <- bicopula_label(x)
+  if (is.null(args$xlab)) args$xlab <- if (margins == "norm") "qnorm(u)" else "u"
+  if (is.null(args$ylab)) args$ylab <- if (margins == "norm") "qnorm(v)" else "v"
+  # on the unit square the density can be huge in the corners, which would put all levels there,
+  # so the levels span only the lower 90% of the density values
+  if (margins == "unif" && is.null(args$zlim)) args$zlim <- c(0, stats::quantile(z, 0.9))
+  do.call(graphics::contour, c(list(x = grid, y = grid, z = z), args))
+  if (!is.null(data)) {
+    data <- as.matrix(data)
+    if (margins == "norm") data <- stats::qnorm(data)
+    graphics::points(data[, 1], data[, 2], pch = 16, cex = 0.5, col = "grey50")
+  }
+  invisible(list(x = grid, y = grid, z = z))
 }
 
 # Multivariate copula objects: the log copula density as a function of a matrix U with one column per margin
