@@ -99,11 +99,10 @@ pyules <- function(q, shape = 1, lower.tail = TRUE, log.p = FALSE) {
 #' @rdname yules
 #' @export
 qyules <- function(p, shape = 1, lower.tail = TRUE, log.p = FALSE) {
-  p <- count_q_input(p, lower.tail, log.p, "qyules", shape)
-  # one value per element of the longest input
-  n <- max(lengths(list(p, shape)))
-  p <- rep_len(p, n); shape <- rep_len(shape, n)
-  count_quantile(p, function(k) pyules(k, shape), lower_end = 1) # the support starts at one
+  # the body runs on the elements whose parameters are all available, recycled to one length
+  count_q(p, lower.tail, log.p, "qyules", list(shape = shape), function(pr, shape) {
+    count_quantile(count_q_lower(pr), function(k) pyules(k, shape), lower_end = 1, name = "qyules()") # the support starts at one
+  })
 }
 
 #' @rdname yules

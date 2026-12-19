@@ -101,15 +101,15 @@ phpois <- function(q, lambda, zeroprob = 0.5, lower.tail = TRUE, log.p = FALSE) 
 #' @rdname hpois
 #' @export
 qhpois <- function(p, lambda, zeroprob = 0.5, lower.tail = TRUE, log.p = FALSE) {
-  p <- count_q_input(p, lower.tail, log.p, "qhpois", lambda, zeroprob)
-  # one value per element of the longest input
-  n <- max(lengths(list(p, lambda, zeroprob)))
-  p <- rep_len(p, n); lambda <- rep_len(lambda, n); zeroprob <- rep_len(zeroprob, n)
-  pfam <- function(k) phpois(k, lambda, zeroprob) # the family's cdf
-  pfam(0) # checks the parameters before the base functions warn
-  qbase <- function(pb) stats::qpois(pb, lambda) # quantile of the base distribution
-  F0 <- stats::dpois(0, lambda) # its probability of zero
-  hurdle_quantile(p, zeroprob, F0, qbase, pfam)
+  # the body runs on the elements whose parameters are all available, recycled to one length
+  count_q(p, lower.tail, log.p, "qhpois", list(lambda = lambda, zeroprob = zeroprob), function(pr, lambda, zeroprob) {
+    pfam <- function(k) phpois(k, lambda, zeroprob) # the family's cdf
+    pfam(0) # checks the parameters before the base functions warn
+    qbase <- function(pb, lower.tail = TRUE) stats::qpois(pb, lambda, lower.tail = lower.tail) # quantile of the base distribution
+    F0 <- stats::dpois(0, lambda) # its probability of zero
+    S0 <- stats::ppois(0, lambda, lower.tail = FALSE) # and of more than zero
+    hurdle_quantile(pr, zeroprob, F0, S0, qbase, pfam)
+  })
 }
 
 #' @rdname hpois

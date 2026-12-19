@@ -88,15 +88,15 @@ pzibetabinom <- function(q, size, shape1, shape2, zeroprob = 0, lower.tail = TRU
 #' @rdname zibetabinom
 #' @export
 qzibetabinom <- function(p, size, shape1, shape2, zeroprob = 0, lower.tail = TRUE, log.p = FALSE) {
-  p <- count_q_input(p, lower.tail, log.p, "qzibetabinom", size, shape1, shape2, zeroprob)
-  # one value per element of the longest input
-  n <- max(lengths(list(p, size, shape1, shape2, zeroprob)))
-  p <- rep_len(p, n); size <- rep_len(size, n); shape1 <- rep_len(shape1, n); shape2 <- rep_len(shape2, n); zeroprob <- rep_len(zeroprob, n)
-  pfam <- function(k) pzibetabinom(k, size, shape1, shape2, zeroprob) # the family's cdf
-  pfam(0) # checks the parameters before the base functions warn
-  qbase <- function(pb) qbetabinom(pb, size, shape1, shape2) # quantile of the base distribution
-  F0 <- dbetabinom(0, size, shape1, shape2) # its probability of zero
-  zi_quantile(p, zeroprob, F0, qbase, pfam)
+  # the body runs on the elements whose parameters are all available, recycled to one length
+  count_q(p, lower.tail, log.p, "qzibetabinom", list(size = size, shape1 = shape1, shape2 = shape2, zeroprob = zeroprob), function(pr, size, shape1, shape2, zeroprob) {
+    pfam <- function(k) pzibetabinom(k, size, shape1, shape2, zeroprob) # the family's cdf
+    pfam(0) # checks the parameters before the base functions warn
+    qbase <- function(pb, lower.tail = TRUE) qbetabinom(if (lower.tail) pb else 1 - pb, size, shape1, shape2) # quantile of the base distribution (its cdf is a sum, so no better in the upper tail)
+    F0 <- dbetabinom(0, size, shape1, shape2) # its probability of zero
+    S0 <- 1 - F0 # and of more than zero
+    zi_quantile(pr, zeroprob, F0, S0, qbase, pfam)
+  })
 }
 
 #' @rdname zibetabinom

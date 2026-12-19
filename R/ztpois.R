@@ -80,15 +80,15 @@ pztpois <- function(q, lambda, lower.tail = TRUE, log.p = FALSE) {
 #' @rdname ztpois
 #' @export
 qztpois <- function(p, lambda, lower.tail = TRUE, log.p = FALSE) {
-  p <- count_q_input(p, lower.tail, log.p, "qztpois", lambda)
-  # one value per element of the longest input
-  n <- max(lengths(list(p, lambda)))
-  p <- rep_len(p, n); lambda <- rep_len(lambda, n)
-  pfam <- function(k) pztpois(k, lambda) # the family's cdf
-  pfam(0) # checks the parameters before the base functions warn
-  qbase <- function(pb) stats::qpois(pb, lambda) # quantile of the base distribution
-  F0 <- stats::dpois(0, lambda) # its probability of zero
-  zt_quantile(p, F0, qbase, pfam)
+  # the body runs on the elements whose parameters are all available, recycled to one length
+  count_q(p, lower.tail, log.p, "qztpois", list(lambda = lambda), function(pr, lambda) {
+    pfam <- function(k) pztpois(k, lambda) # the family's cdf
+    pfam(0) # checks the parameters before the base functions warn
+    qbase <- function(pb, lower.tail = TRUE) stats::qpois(pb, lambda, lower.tail = lower.tail) # quantile of the base distribution
+    F0 <- stats::dpois(0, lambda) # its probability of zero
+    S0 <- stats::ppois(0, lambda, lower.tail = FALSE) # and of more than zero
+    zt_quantile(pr, F0, S0, qbase, pfam)
+  })
 }
 
 #' @rdname ztpois

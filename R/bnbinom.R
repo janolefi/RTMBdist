@@ -108,11 +108,10 @@ pbnbinom <- function(q, size, shape1, shape2, lower.tail = TRUE, log.p = FALSE) 
 #' @rdname bnbinom
 #' @export
 qbnbinom <- function(p, size, shape1, shape2, lower.tail = TRUE, log.p = FALSE) {
-  p <- count_q_input(p, lower.tail, log.p, "qbnbinom", size, shape1, shape2)
-  # one value per element of the longest input
-  n <- max(lengths(list(p, size, shape1, shape2)))
-  p <- rep_len(p, n); size <- rep_len(size, n); shape1 <- rep_len(shape1, n); shape2 <- rep_len(shape2, n)
-  count_walk(p, dbnbinom, pbnbinom, list(size = size, shape1 = shape1, shape2 = shape2))
+  # the body runs on the elements whose parameters are all available, recycled to one length
+  count_q(p, lower.tail, log.p, "qbnbinom", list(size = size, shape1 = shape1, shape2 = shape2), function(pr, size, shape1, shape2) {
+    count_walk(count_q_lower(pr), dbnbinom, pbnbinom, list(size = size, shape1 = shape1, shape2 = shape2), name = "qbnbinom()")
+  })
 }
 
 #' @rdname bnbinom

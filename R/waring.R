@@ -103,11 +103,10 @@ pwaring <- function(q, mu = 2, sigma = 2, lower.tail = TRUE, log.p = FALSE) {
 #' @rdname waring
 #' @export
 qwaring <- function(p, mu = 2, sigma = 2, lower.tail = TRUE, log.p = FALSE) {
-  p <- count_q_input(p, lower.tail, log.p, "qwaring", mu, sigma)
-  # one value per element of the longest input
-  n <- max(lengths(list(p, mu, sigma)))
-  p <- rep_len(p, n); mu <- rep_len(mu, n); sigma <- rep_len(sigma, n)
-  count_quantile(p, function(k) pwaring(k, mu, sigma))
+  # the body runs on the elements whose parameters are all available, recycled to one length
+  count_q(p, lower.tail, log.p, "qwaring", list(mu = mu, sigma = sigma), function(pr, mu, sigma) {
+    count_quantile(count_q_lower(pr), function(k) pwaring(k, mu, sigma), name = "qwaring()")
+  })
 }
 
 #' @rdname waring

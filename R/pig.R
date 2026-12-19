@@ -87,11 +87,10 @@ ppig <- function(q, mu, sigma, lower.tail = TRUE, log.p = FALSE) {
 #' @rdname pig
 #' @export
 qpig <- function(p, mu, sigma, lower.tail = TRUE, log.p = FALSE) {
-  p <- count_q_input(p, lower.tail, log.p, "qpig", mu, sigma)
-  # one value per element of the longest input
-  n <- max(lengths(list(p, mu, sigma)))
-  p <- rep_len(p, n); mu <- rep_len(mu, n); sigma <- rep_len(sigma, n)
-  count_walk(p, dpig, ppig, list(mu = mu, sigma = sigma))
+  # the body runs on the elements whose parameters are all available, recycled to one length
+  count_q(p, lower.tail, log.p, "qpig", list(mu = mu, sigma = sigma), function(pr, mu, sigma) {
+    count_walk(count_q_lower(pr), dpig, ppig, list(mu = mu, sigma = sigma), name = "qpig()")
+  })
 }
 
 #' @rdname pig

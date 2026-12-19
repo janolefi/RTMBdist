@@ -96,11 +96,10 @@ pbetabinom <- function(q, size, shape1, shape2, lower.tail = TRUE, log.p = FALSE
 #' @rdname betabinom
 #' @export
 qbetabinom <- function(p, size, shape1, shape2, lower.tail = TRUE, log.p = FALSE) {
-  p <- count_q_input(p, lower.tail, log.p, "qbetabinom", size, shape1, shape2)
-  # one value per element of the longest input
-  n <- max(lengths(list(p, size, shape1, shape2)))
-  p <- rep_len(p, n); size <- rep_len(size, n); shape1 <- rep_len(shape1, n); shape2 <- rep_len(shape2, n)
-  count_walk(p, dbetabinom, pbetabinom, list(size = size, shape1 = shape1, shape2 = shape2), upper_end = size)
+  # the body runs on the elements whose parameters are all available, recycled to one length
+  count_q(p, lower.tail, log.p, "qbetabinom", list(size = size, shape1 = shape1, shape2 = shape2), function(pr, size, shape1, shape2) {
+    count_walk(count_q_lower(pr), dbetabinom, pbetabinom, list(size = size, shape1 = shape1, shape2 = shape2), upper_end = size, name = "qbetabinom()")
+  })
 }
 
 #' @rdname betabinom

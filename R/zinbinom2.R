@@ -76,15 +76,15 @@ pzinbinom2 <- function(q, mu, size, zeroprob = 0, lower.tail = TRUE, log.p = FAL
 #' @rdname zinbinom2
 #' @export
 qzinbinom2 <- function(p, mu, size, zeroprob = 0, lower.tail = TRUE, log.p = FALSE) {
-  p <- count_q_input(p, lower.tail, log.p, "qzinbinom2", mu, size, zeroprob)
-  # one value per element of the longest input
-  n <- max(lengths(list(p, mu, size, zeroprob)))
-  p <- rep_len(p, n); mu <- rep_len(mu, n); size <- rep_len(size, n); zeroprob <- rep_len(zeroprob, n)
-  pfam <- function(k) pzinbinom2(k, mu, size, zeroprob) # the family's cdf
-  pfam(0) # checks the parameters before the base functions warn
-  qbase <- function(pb) stats::qnbinom(pb, size = size, mu = mu) # quantile of the base distribution
-  F0 <- stats::dnbinom(0, size = size, mu = mu) # its probability of zero
-  zi_quantile(p, zeroprob, F0, qbase, pfam)
+  # the body runs on the elements whose parameters are all available, recycled to one length
+  count_q(p, lower.tail, log.p, "qzinbinom2", list(mu = mu, size = size, zeroprob = zeroprob), function(pr, mu, size, zeroprob) {
+    pfam <- function(k) pzinbinom2(k, mu, size, zeroprob) # the family's cdf
+    pfam(0) # checks the parameters before the base functions warn
+    qbase <- function(pb, lower.tail = TRUE) stats::qnbinom(pb, size = size, mu = mu, lower.tail = lower.tail) # quantile of the base distribution
+    F0 <- stats::dnbinom(0, size = size, mu = mu) # its probability of zero
+    S0 <- stats::pnbinom(0, size = size, mu = mu, lower.tail = FALSE) # and of more than zero
+    zi_quantile(pr, zeroprob, F0, S0, qbase, pfam)
+  })
 }
 
 #' @rdname zinbinom2

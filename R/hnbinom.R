@@ -101,15 +101,15 @@ phnbinom <- function(q, size, prob, zeroprob = 0.5, lower.tail = TRUE, log.p = F
 #' @rdname hnbinom
 #' @export
 qhnbinom <- function(p, size, prob, zeroprob = 0.5, lower.tail = TRUE, log.p = FALSE) {
-  p <- count_q_input(p, lower.tail, log.p, "qhnbinom", size, prob, zeroprob)
-  # one value per element of the longest input
-  n <- max(lengths(list(p, size, prob, zeroprob)))
-  p <- rep_len(p, n); size <- rep_len(size, n); prob <- rep_len(prob, n); zeroprob <- rep_len(zeroprob, n)
-  pfam <- function(k) phnbinom(k, size, prob, zeroprob) # the family's cdf
-  pfam(0) # checks the parameters before the base functions warn
-  qbase <- function(pb) stats::qnbinom(pb, size, prob) # quantile of the base distribution
-  F0 <- stats::dnbinom(0, size, prob) # its probability of zero
-  hurdle_quantile(p, zeroprob, F0, qbase, pfam)
+  # the body runs on the elements whose parameters are all available, recycled to one length
+  count_q(p, lower.tail, log.p, "qhnbinom", list(size = size, prob = prob, zeroprob = zeroprob), function(pr, size, prob, zeroprob) {
+    pfam <- function(k) phnbinom(k, size, prob, zeroprob) # the family's cdf
+    pfam(0) # checks the parameters before the base functions warn
+    qbase <- function(pb, lower.tail = TRUE) stats::qnbinom(pb, size, prob, lower.tail = lower.tail) # quantile of the base distribution
+    F0 <- stats::dnbinom(0, size, prob) # its probability of zero
+    S0 <- stats::pnbinom(0, size, prob, lower.tail = FALSE) # and of more than zero
+    hurdle_quantile(pr, zeroprob, F0, S0, qbase, pfam)
+  })
 }
 
 #' @rdname hnbinom

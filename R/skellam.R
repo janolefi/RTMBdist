@@ -137,13 +137,12 @@ pskellam <- function(q, mu1, mu2, lower.tail = TRUE, log.p = FALSE) {
 #' @rdname skellam
 #' @export
 qskellam <- function(p, mu1, mu2, lower.tail = TRUE, log.p = FALSE) {
-  p <- count_q_input(p, lower.tail, log.p, "qskellam", mu1, mu2)
-  # one value per element of the longest input
-  n <- max(lengths(list(p, mu1, mu2)))
-  p <- rep_len(p, n); mu1 <- rep_len(mu1, n); mu2 <- rep_len(mu2, n)
-  # no lower end: start 8 standard deviations below the mean, where one pskellam() is cheap to sum from
-  start <- floor(mu1 - mu2 - 8 * sqrt(mu1 + mu2)) - 5
-  count_walk(p, dskellam, pskellam, list(mu1 = mu1, mu2 = mu2), lower_end = -Inf, start = start)
+  # the body runs on the elements whose parameters are all available, recycled to one length
+  count_q(p, lower.tail, log.p, "qskellam", list(mu1 = mu1, mu2 = mu2), function(pr, mu1, mu2) {
+    # no lower end: start 8 standard deviations below the mean, where one pskellam() is cheap to sum from
+    start <- floor(mu1 - mu2 - 8 * sqrt(mu1 + mu2)) - 5
+    count_walk(count_q_lower(pr), dskellam, pskellam, list(mu1 = mu1, mu2 = mu2), lower_end = -Inf, start = start, name = "qskellam()")
+  })
 }
 
 #' @rdname skellam

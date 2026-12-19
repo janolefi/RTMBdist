@@ -78,15 +78,15 @@ pzigeom <- function(q, prob, zeroprob = 0, lower.tail = TRUE, log.p = FALSE) {
 #' @rdname zigeom
 #' @export
 qzigeom <- function(p, prob, zeroprob = 0, lower.tail = TRUE, log.p = FALSE) {
-  p <- count_q_input(p, lower.tail, log.p, "qzigeom", prob, zeroprob)
-  # one value per element of the longest input
-  n <- max(lengths(list(p, prob, zeroprob)))
-  p <- rep_len(p, n); prob <- rep_len(prob, n); zeroprob <- rep_len(zeroprob, n)
-  pfam <- function(k) pzigeom(k, prob, zeroprob) # the family's cdf
-  pfam(0) # checks the parameters before the base functions warn
-  qbase <- function(pb) stats::qgeom(pb, prob) # quantile of the base distribution
-  F0 <- stats::dgeom(0, prob) # its probability of zero
-  zi_quantile(p, zeroprob, F0, qbase, pfam)
+  # the body runs on the elements whose parameters are all available, recycled to one length
+  count_q(p, lower.tail, log.p, "qzigeom", list(prob = prob, zeroprob = zeroprob), function(pr, prob, zeroprob) {
+    pfam <- function(k) pzigeom(k, prob, zeroprob) # the family's cdf
+    pfam(0) # checks the parameters before the base functions warn
+    qbase <- function(pb, lower.tail = TRUE) stats::qgeom(pb, prob, lower.tail = lower.tail) # quantile of the base distribution
+    F0 <- stats::dgeom(0, prob) # its probability of zero
+    S0 <- stats::pgeom(0, prob, lower.tail = FALSE) # and of more than zero
+    zi_quantile(pr, zeroprob, F0, S0, qbase, pfam)
+  })
 }
 
 #' @rdname zigeom

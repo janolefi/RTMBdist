@@ -120,11 +120,10 @@ psichel <- function(q, mu, sigma, nu, lower.tail = TRUE, log.p = FALSE) {
 #' @rdname sichel
 #' @export
 qsichel <- function(p, mu, sigma, nu, lower.tail = TRUE, log.p = FALSE) {
-  p <- count_q_input(p, lower.tail, log.p, "qsichel", mu, sigma, nu)
-  # one value per element of the longest input
-  n <- max(lengths(list(p, mu, sigma, nu)))
-  p <- rep_len(p, n); mu <- rep_len(mu, n); sigma <- rep_len(sigma, n); nu <- rep_len(nu, n)
-  count_walk(p, dsichel, psichel, list(mu = mu, sigma = sigma, nu = nu))
+  # the body runs on the elements whose parameters are all available, recycled to one length
+  count_q(p, lower.tail, log.p, "qsichel", list(mu = mu, sigma = sigma, nu = nu), function(pr, mu, sigma, nu) {
+    count_walk(count_q_lower(pr), dsichel, psichel, list(mu = mu, sigma = sigma, nu = nu), name = "qsichel()")
+  })
 }
 
 #' @rdname sichel

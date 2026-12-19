@@ -81,15 +81,15 @@ pztgeom <- function(q, prob, lower.tail = TRUE, log.p = FALSE) {
 #' @rdname ztgeom
 #' @export
 qztgeom <- function(p, prob, lower.tail = TRUE, log.p = FALSE) {
-  p <- count_q_input(p, lower.tail, log.p, "qztgeom", prob)
-  # one value per element of the longest input
-  n <- max(lengths(list(p, prob)))
-  p <- rep_len(p, n); prob <- rep_len(prob, n)
-  pfam <- function(k) pztgeom(k, prob) # the family's cdf
-  pfam(0) # checks the parameters before the base functions warn
-  qbase <- function(pb) stats::qgeom(pb, prob) # quantile of the base distribution
-  F0 <- stats::dgeom(0, prob) # its probability of zero
-  zt_quantile(p, F0, qbase, pfam)
+  # the body runs on the elements whose parameters are all available, recycled to one length
+  count_q(p, lower.tail, log.p, "qztgeom", list(prob = prob), function(pr, prob) {
+    pfam <- function(k) pztgeom(k, prob) # the family's cdf
+    pfam(0) # checks the parameters before the base functions warn
+    qbase <- function(pb, lower.tail = TRUE) stats::qgeom(pb, prob, lower.tail = lower.tail) # quantile of the base distribution
+    F0 <- stats::dgeom(0, prob) # its probability of zero
+    S0 <- stats::pgeom(0, prob, lower.tail = FALSE) # and of more than zero
+    zt_quantile(pr, F0, S0, qbase, pfam)
+  })
 }
 
 #' @rdname ztgeom

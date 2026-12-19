@@ -102,11 +102,10 @@ pbnbinom2 <- function(q, mu, sigma, nu, lower.tail = TRUE, log.p = FALSE) {
 #' @rdname bnbinom2
 #' @export
 qbnbinom2 <- function(p, mu, sigma, nu, lower.tail = TRUE, log.p = FALSE) {
-  p <- count_q_input(p, lower.tail, log.p, "qbnbinom2", mu, sigma, nu)
-  # one value per element of the longest input
-  n <- max(lengths(list(p, mu, sigma, nu)))
-  p <- rep_len(p, n); mu <- rep_len(mu, n); sigma <- rep_len(sigma, n); nu <- rep_len(nu, n)
-  count_walk(p, dbnbinom2, pbnbinom2, list(mu = mu, sigma = sigma, nu = nu))
+  # the body runs on the elements whose parameters are all available, recycled to one length
+  count_q(p, lower.tail, log.p, "qbnbinom2", list(mu = mu, sigma = sigma, nu = nu), function(pr, mu, sigma, nu) {
+    count_walk(count_q_lower(pr), dbnbinom2, pbnbinom2, list(mu = mu, sigma = sigma, nu = nu), name = "qbnbinom2()")
+  })
 }
 
 #' @rdname bnbinom2

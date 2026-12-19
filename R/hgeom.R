@@ -96,15 +96,15 @@ phgeom <- function(q, prob, zeroprob = 0.5, lower.tail = TRUE, log.p = FALSE) {
 #' @rdname hgeom
 #' @export
 qhgeom <- function(p, prob, zeroprob = 0.5, lower.tail = TRUE, log.p = FALSE) {
-  p <- count_q_input(p, lower.tail, log.p, "qhgeom", prob, zeroprob)
-  # one value per element of the longest input
-  n <- max(lengths(list(p, prob, zeroprob)))
-  p <- rep_len(p, n); prob <- rep_len(prob, n); zeroprob <- rep_len(zeroprob, n)
-  pfam <- function(k) phgeom(k, prob, zeroprob) # the family's cdf
-  pfam(0) # checks the parameters before the base functions warn
-  qbase <- function(pb) stats::qgeom(pb, prob) # quantile of the base distribution
-  F0 <- stats::dgeom(0, prob) # its probability of zero
-  hurdle_quantile(p, zeroprob, F0, qbase, pfam)
+  # the body runs on the elements whose parameters are all available, recycled to one length
+  count_q(p, lower.tail, log.p, "qhgeom", list(prob = prob, zeroprob = zeroprob), function(pr, prob, zeroprob) {
+    pfam <- function(k) phgeom(k, prob, zeroprob) # the family's cdf
+    pfam(0) # checks the parameters before the base functions warn
+    qbase <- function(pb, lower.tail = TRUE) stats::qgeom(pb, prob, lower.tail = lower.tail) # quantile of the base distribution
+    F0 <- stats::dgeom(0, prob) # its probability of zero
+    S0 <- stats::pgeom(0, prob, lower.tail = FALSE) # and of more than zero
+    hurdle_quantile(pr, zeroprob, F0, S0, qbase, pfam)
+  })
 }
 
 #' @rdname hgeom

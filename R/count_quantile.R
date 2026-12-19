@@ -3,22 +3,46 @@
 # and hurdle families built on a base distribution. All work with plain numbers only, since a
 # count's quantile is a step function without a useful derivative.
 
-# p as lower-tail probabilities; stops for AD values and for p outside [0, 1]
-count_q_input <- function(p, lower.tail, log.p, name, ...) {
-  args <- c(list(p), list(...))
-  if (any(vapply(args, function(a) inherits(a, "advector"), logical(1)))) {
+# The common frame of the q functions of the count families. It stops for AD values and for p
+# outside [0, 1], recycles all inputs to the length of the longest (none if one is empty), and
+# calls body(pr, <parameters>) for the elements whose parameters are all available; the
+# others are NA. pr holds the probabilities in both tails, the given one exact: pr$lower,
+# pr$upper, pr$given_lower (whether the lower tail was given) and the function's name.
+count_q <- function(p, lower.tail, log.p, name, pars, body) {
+  if (any(vapply(c(list(p), pars), function(a) inherits(a, "advector"), logical(1)))) {
     stop(name, "() is not available for AD values.")
   }
   if (log.p) p <- exp(p)
-  if (!lower.tail) p <- 1 - p
   if (any(!is.na(p) & (p < 0 | p > 1))) stop("p must be in [0,1]")
-  p
+  len <- lengths(c(list(p), pars))
+  n <- if (any(len == 0)) 0 else max(len)
+  p <- rep_len(as.numeric(p), n)
+  pars <- lapply(pars, rep_len, n)
+  ok <- rep(TRUE, n)
+  for (x in pars) ok <- ok & !is.na(x)
+
+  out <- rep(NA_real_, n)
+  if (!any(ok)) return(out)
+  pr <- list(lower = if (lower.tail) p[ok] else 1 - p[ok],
+             upper = if (lower.tail) 1 - p[ok] else p[ok],
+             given_lower = lower.tail, name = name)
+  out[ok] <- do.call(body, c(list(pr), lapply(pars, function(x) x[ok])))
+  out
+}
+
+# Lower-tail probabilities for the searches, which work with the cdf: a given upper tail below
+# 1e-15 would be lost in 1 - p, which would round the quantile to Inf
+count_q_lower <- function(pr) {
+  if (!pr$given_lower && any(pr$upper > 0 & pr$upper < 1e-15, na.rm = TRUE)) {
+    stop(pr$name, "() cannot give quantiles for upper-tail probabilities below 1e-15.")
+  }
+  pr$lower
 }
 
 # Smallest integer k with cdf(k) >= p. cdf is a function of a vector k with one value per
-# element of p, so that parameters with one value per element stay aligned. p = 0 and p = 1
+# element of p, so that parameters with one value per element stay aligned; name is for errors. p = 0 and p = 1
 # give the ends of the support directly.
-count_quantile <- function(p, cdf, lower_end = 0, upper_end = Inf) {
+count_quantile <- function(p, cdf, lower_end = 0, upper_end = Inf, name = "the count distribution") {
   n <- length(p)
   out <- rep(NA_real_, n)
   out[which(p == 0)] <- rep_len(lower_end, n)[which(p == 0)]
@@ -33,14 +57,14 @@ count_quantile <- function(p, cdf, lower_end = 0, upper_end = Inf) {
   repeat { # double the bracket upwards until cdf(upper) >= u ...
     low <- Fupper < u
     if (!any(low)) break
-    if (any(upper[low] > 1e7)) stop("The quantile search exceeded 1e7.")
+    if (any(upper[low] > 1e7)) stop("The quantile search of ", name, " exceeded 1e7.")
     upper[low] <- 2 * upper[low] + 1
     Fnew <- cdf(upper)
     # rounding can keep the cdf below a u close to 1: then u is lowered to the largest attainable value
     stuck <- low & Fnew <= Fupper
     # but a gap larger than rounding means the summed cdf has only stalled, not ended
     if (any(u[stuck] - Fnew[stuck] > 1e-13)) {
-      stop("The quantile search exceeded the accuracy of the distribution function.")
+      stop("The quantile search of ", name, " exceeded the accuracy of the distribution function.")
     }
     u[stuck] <- Fnew[stuck]
     Fupper <- Fnew
@@ -64,9 +88,10 @@ count_quantile <- function(p, cdf, lower_end = 0, upper_end = Inf) {
 # for families whose cdf is itself such a sum or is expensive: each term is computed once,
 # instead of the cdf being re-evaluated at every step of a bisection. dfun and pfun are the
 # family's d and p functions, pars a named list of their parameters with one value per element
-# of p. The walk starts at the lower end of the support or, where there is none, at start
+# of p, name the function for errors. The walk starts at the lower end of the support or, where there is none, at start
 # (below the bulk of the distribution, with one evaluation of pfun there).
-count_walk <- function(p, dfun, pfun, pars, lower_end = 0, upper_end = Inf, start = lower_end - 1) {
+count_walk <- function(p, dfun, pfun, pars, lower_end = 0, upper_end = Inf, start = lower_end - 1,
+                       name = "the count distribution") {
   n <- length(p)
   upper_end <- rep_len(upper_end, n)
   out <- rep(NA_real_, n)
@@ -90,7 +115,7 @@ count_walk <- function(p, dfun, pfun, pars, lower_end = 0, upper_end = Inf, star
   }
   gap <- 1
   while (any(high <- S >= u)) { # a start not below the quantile steps down by doubling gaps
-    if (gap > 1e7) stop("The quantile search exceeded 1e7.")
+    if (gap > 1e7) stop("The quantile search of ", name, " exceeded 1e7.")
     k[high] <- k[high] - gap
     S[high] <- p_at(k[high], todo[high])
     gap <- 2 * gap
@@ -100,7 +125,7 @@ count_walk <- function(p, dfun, pfun, pars, lower_end = 0, upper_end = Inf, star
 
   B <- 16 # the mass function is evaluated in blocks of B values, doubling each round
   while (length(todo)) {
-    if (any(k > 1e7)) stop("The quantile search exceeded 1e7.")
+    if (any(k > 1e7)) stop("The quantile search of ", name, " exceeded 1e7.")
     kk <- outer(k, 1:B, "+") # the next B values, one row per element
     up <- upper_end[todo]
     d <- matrix(d_at(pmin(kk, up), rep(todo, B)), ncol = B) * (kk <= up) # no mass beyond the end
@@ -118,7 +143,7 @@ count_walk <- function(p, dfun, pfun, pars, lower_end = 0, upper_end = Inf, star
     # of u, take where it last grew, otherwise the cdf is not accurate enough
     stalled <- !found & cum[, B] <= S
     if (any(u[stalled] - S[stalled] > 1e-13)) {
-      stop("The quantile search exceeded the accuracy of the distribution function.")
+      stop("The quantile search of ", name, " exceeded the accuracy of the distribution function.")
     }
     done <- found | stalled
     out[todo[done]] <- ifelse(found, k + j, klast)[done]
@@ -131,41 +156,61 @@ count_walk <- function(p, dfun, pfun, pars, lower_end = 0, upper_end = Inf, star
   }
   # close to a jump, the summed cdf and pfun can differ by rounding: one step against pfun
   i <- which(near)
-  if (length(i)) out[i] <- count_q_polish(out[i], p[i], function(kk) p_at(kk, i), lower_end)
+  pr <- list(lower = p[i], upper = 1 - p[i], given_lower = TRUE)
+  if (length(i)) out[i] <- count_q_polish(out[i], pr, function(kk) p_at(kk, i), lower_end)
   out
 }
 
 # The closed forms below can be one off at the jumps of the cdf, as rescaling p rounds.
-# One step against the family's own cdf pfam makes k the smallest with pfam(k) >= p; calling
-# pfam also checks the parameters.
-count_q_polish <- function(k, p, pfam, lower_end) {
-  up <- pfam(k) < p # too small
-  k <- ifelse(is.finite(k) & !is.na(up) & up, k + 1, k)
-  down <- k > lower_end & pfam(k - 1) >= p # not the smallest
-  ifelse(is.finite(k) & !is.na(down) & down, k - 1, k)
+# One step against the family's own cdf pfam makes k the smallest with pfam(k) >= p. Far in
+# the upper tail (below 1e-8) the family cdf rounds, so the closed form is kept there.
+count_q_polish <- function(k, pr, pfam, lower_end) {
+  p <- pr$lower
+  use <- is.finite(k) & (pr$given_lower | pr$upper >= 1e-8)
+  up <- use & pfam(k) < p # too small
+  k <- ifelse(!is.na(up) & up, k + 1, k)
+  down <- use & k > lower_end & pfam(k - 1) >= p # not the smallest
+  ifelse(!is.na(down) & down, k - 1, k)
 }
 
-# Zero-truncated: F_zt(k) = (F(k) - F(0)) / (1 - F(0)), so q_zt(p) = q(F(0) + p (1 - F(0))).
-# F0 is the base probability of zero, qbase the base quantile function, pfam the family's
-# cdf (NULL for no polishing); the max guards rounding.
-zt_quantile <- function(p, F0, qbase, pfam = NULL) {
-  k <- pmax(1, qbase(F0 + p * (1 - F0)))
-  if (is.null(pfam)) k else count_q_polish(k, p, pfam, 1)
+# Zero-truncated: P_zt(X <= k) = (F(k) - F(0)) / S(0) with S(0) = P(X > 0) of the base, so the
+# base quantile is at the lower-tail probability F(0) + p_lower S(0), or equally at the
+# upper-tail probability p_upper S(0); the smaller of the two is used, as it is accurate.
+# qbase(pb, lower.tail) is the base quantile function, pfam the family's cdf (NULL for no
+# polishing); the max guards rounding.
+zt_quantile <- function(pr, F0, S0, qbase, pfam = NULL) {
+  bl <- F0 + pr$lower * S0
+  bu <- pr$upper * S0
+  k <- pmax(1, ifelse(bl <= 0.5, qbase(bl), qbase(bu, lower.tail = FALSE)))
+  if (is.null(pfam)) k else count_q_polish(k, pr, pfam, 1)
 }
 
-# Zero-inflated with extra zero probability zeroprob: zero up to P(0), the base quantile above
-zi_quantile <- function(p, zeroprob, F0, qbase, pfam = NULL) {
-  zero <- p <= zeroprob + (1 - zeroprob) * F0
-  # rescaled p for the base; 0 where the result is zero anyway (also avoids 0 / 0 for zeroprob = 1)
-  pbase <- ifelse(zero, 0, pmin((p - zeroprob) / (1 - zeroprob), 1))
-  k <- ifelse(zero, 0, qbase(pbase))
-  if (is.null(pfam)) k else count_q_polish(k, p, pfam, 0)
+# Zero-inflated with extra zero probability zeroprob: zero up to P(0) = zeroprob + (1 - zeroprob) F(0),
+# decided in the given tail; above, the base quantile at the rescaled lower-tail probability
+# (p_lower - zeroprob) / (1 - zeroprob) or upper-tail probability p_upper / (1 - zeroprob)
+zi_quantile <- function(pr, zeroprob, F0, S0, qbase, pfam = NULL) {
+  if (pr$given_lower) {
+    zero <- pr$lower <= zeroprob + (1 - zeroprob) * F0
+  } else {
+    zero <- pr$upper >= (1 - zeroprob) * S0
+  }
+  # placeholders where the result is zero anyway (also avoids 0 / 0 for zeroprob = 1)
+  bl <- ifelse(zero, 0, pmax(0, pmin((pr$lower - zeroprob) / (1 - zeroprob), 1)))
+  bu <- ifelse(zero, 1, pmin(pr$upper / (1 - zeroprob), 1))
+  k <- ifelse(zero, 0, ifelse(bl <= 0.5, qbase(bl), qbase(bu, lower.tail = FALSE)))
+  if (is.null(pfam)) k else count_q_polish(k, pr, pfam, 0)
 }
 
-# Hurdle with P(0) = zeroprob: zero up to zeroprob, the zero-truncated quantile above
-hurdle_quantile <- function(p, zeroprob, F0, qbase, pfam = NULL) {
-  zero <- p <= zeroprob
-  pzt <- ifelse(zero, 0, pmin((p - zeroprob) / (1 - zeroprob), 1))
-  k <- ifelse(zero, 0, zt_quantile(pzt, F0, qbase))
-  if (is.null(pfam)) k else count_q_polish(k, p, pfam, 0)
+# Hurdle with P(0) = zeroprob: zero up to zeroprob, decided in the given tail; above, the
+# zero-truncated quantile at the rescaled probabilities
+hurdle_quantile <- function(pr, zeroprob, F0, S0, qbase, pfam = NULL) {
+  if (pr$given_lower) {
+    zero <- pr$lower <= zeroprob
+  } else {
+    zero <- pr$upper >= 1 - zeroprob
+  }
+  zt <- list(lower = ifelse(zero, 0, pmax(0, pmin((pr$lower - zeroprob) / (1 - zeroprob), 1))),
+             upper = ifelse(zero, 1, pmin(pr$upper / (1 - zeroprob), 1)))
+  k <- ifelse(zero, 0, zt_quantile(zt, F0, S0, qbase))
+  if (is.null(pfam)) k else count_q_polish(k, pr, pfam, 0)
 }

@@ -84,15 +84,15 @@ pztbinom <- function(q, size, prob, lower.tail = TRUE, log.p = FALSE) {
 #' @rdname ztbinom
 #' @export
 qztbinom <- function(p, size, prob, lower.tail = TRUE, log.p = FALSE) {
-  p <- count_q_input(p, lower.tail, log.p, "qztbinom", size, prob)
-  # one value per element of the longest input
-  n <- max(lengths(list(p, size, prob)))
-  p <- rep_len(p, n); size <- rep_len(size, n); prob <- rep_len(prob, n)
-  pfam <- function(k) pztbinom(k, size, prob) # the family's cdf
-  pfam(0) # checks the parameters before the base functions warn
-  qbase <- function(pb) stats::qbinom(pb, size, prob) # quantile of the base distribution
-  F0 <- stats::dbinom(0, size, prob) # its probability of zero
-  zt_quantile(p, F0, qbase, pfam)
+  # the body runs on the elements whose parameters are all available, recycled to one length
+  count_q(p, lower.tail, log.p, "qztbinom", list(size = size, prob = prob), function(pr, size, prob) {
+    pfam <- function(k) pztbinom(k, size, prob) # the family's cdf
+    pfam(0) # checks the parameters before the base functions warn
+    qbase <- function(pb, lower.tail = TRUE) stats::qbinom(pb, size, prob, lower.tail = lower.tail) # quantile of the base distribution
+    F0 <- stats::dbinom(0, size, prob) # its probability of zero
+    S0 <- stats::pbinom(0, size, prob, lower.tail = FALSE) # and of more than zero
+    zt_quantile(pr, F0, S0, qbase, pfam)
+  })
 }
 
 #' @rdname ztbinom
