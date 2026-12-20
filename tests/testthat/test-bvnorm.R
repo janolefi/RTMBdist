@@ -49,6 +49,28 @@ test_that("pbvnorm derivatives stay finite at the clipped copula arguments", {
   }
 })
 
+test_that("pbvnorm(sparse = FALSE) has the same values, gradients and Hessians as the taped version", {
+  # per point, also where |rho| > 0.925, near +-1 and at infinite or clamped arguments
+  pts <- rbind(c(0.5, -1, 0.3), c(-0.3, 0.4, 0.93), c(0.8, -0.8, -0.97), c(1, 1.0001, 0.999),
+               c(Inf, 0.5, 0.4), c(50, -0.2, 0.96), c(-6, -6, 0.98))
+  for (i in seq_len(nrow(pts))) {
+    v <- pts[i, ]
+    Ft <- RTMB::MakeTape(function(p) pbvnorm(p[1], p[2], p[3]), v)
+    Fa <- RTMB::MakeTape(function(p) pbvnorm(p[1], p[2], p[3], sparse = FALSE), v)
+    expect_equal(Fa(v), Ft(v), tolerance = 1e-15)
+    expect_equal(Fa$jacobian(v), Ft$jacobian(v), tolerance = 1e-12)
+    expect_equal(Fa$jacfun()$jacobian(v), Ft$jacfun()$jacobian(v), tolerance = 1e-10)
+  }
+  # many values with recycled rho: Hessian in shifts of x, y and rho (several values at once is
+  # where atomic Hessians have gone wrong on macOS, kaskr/adcomp#427)
+  set.seed(2); x <- rnorm(50); y <- rnorm(50)
+  f <- function(sparse) function(p) sum(log(pbvnorm(x + p[1], y + p[2], p[3], sparse)))
+  Ht <- RTMB::MakeTape(f(TRUE), c(0, 0, 0.5))$jacfun()$jacobian(c(0.1, -0.1, 0.6))
+  Ha <- RTMB::MakeTape(f(FALSE), c(0, 0, 0.5))$jacfun()$jacobian(c(0.1, -0.1, 0.6))
+  expect_equal(Ha, Ht, tolerance = 1e-8)
+  expect_equal(cgaussian(0.6, sparse = FALSE)$C(0.3, 0.8), cgaussian(0.6)$C(0.3, 0.8))
+})
+
 test_that("the Gaussian copula has a distribution function and works with two discrete margins", {
   u <- c(0.05, 0.2, 0.5, 0.77, 0.95); v <- c(0.3, 0.9, 0.5, 0.1, 0.6)
   expect_equal(cgaussian(0.6)$C(u, v), pbvnorm(qnorm(u), qnorm(v), 0.6))

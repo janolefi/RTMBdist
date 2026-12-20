@@ -4,12 +4,16 @@
 \alias{cgaussian}
 \title{Gaussian copula}
 \usage{
-cgaussian(rho = 0, rotation = 0)
+cgaussian(rho = 0, rotation = 0, sparse = TRUE)
 }
 \arguments{
 \item{rho}{Correlation parameter (\eqn{-1 < \rho < 1}).}
 
 \item{rotation}{Rotation of the copula in degrees: 0, 90, 180 or 270, see \code{\link{dcopula}}.}
+
+\item{sparse}{logical; passed to \code{\link{pbvnorm}} for the distribution function
+\code{C}, needed only for discrete margins. \code{FALSE} makes fits much faster, but must not
+be used with random effects in the margins or in \code{rho}.}
 }
 \value{
 A copula object of class \code{bicopula}: a list with the log density \code{logc},

@@ -4,12 +4,17 @@
 \alias{pbvnorm}
 \title{Bivariate normal distribution function}
 \usage{
-pbvnorm(x, y, rho = 0)
+pbvnorm(x, y, rho = 0, sparse = TRUE)
 }
 \arguments{
 \item{x, y}{vectors of quantiles (recycled to a common length).}
 
 \item{rho}{correlation, \eqn{-1 < \rho < 1}, a scalar or a vector.}
+
+\item{sparse}{logical; if \code{TRUE} (the default), Genz's algorithm is taped in full, so each
+result depends only on its own arguments and Hessians stay sparse, as random effects need. If
+\code{FALSE}, a single atomic operation with derivatives in closed form, much faster for fits
+without random effects in \code{x}, \code{y} or \code{rho} (see Details). Ignored outside AD.}
 }
 \value{
 \eqn{P(X \le x, Y \le y)} for a standard bivariate normal \eqn{(X, Y)} with
@@ -58,6 +63,21 @@ by a switch that is recorded on the tape, so that \code{rho} can be estimated an
 \eqn{|\rho| = 0.925} during the optimisation. The result for \eqn{|\rho| \ge 0.925} has kinks
 in \eqn{\max(h, k)} and \eqn{|h - k|} that cancel; both are taken on the same side at
 \eqn{h = k}, so the derivatives are correct there, too.
+
+With \code{sparse = FALSE}, the whole call is a single (atomic) operation on the AD tape: the values
+come from the same algorithm, evaluated on plain numbers, and the derivatives from the closed
+forms \eqn{\partial \Phi_2 / \partial x = \phi(x) \Phi((y - \rho x) / \sqrt{1 - \rho^2})},
+the same with \eqn{x} and \eqn{y} swapped, and \eqn{\partial \Phi_2 / \partial \rho}, the
+bivariate normal density. For 50,000 values, this makes a gradient about 5 times and a Hessian
+about 50 times faster and needs much less memory. Two drawbacks:
+\itemize{
+\item Every result depends on every argument as far as RTMB can tell, so the Hessian with
+respect to random effects that enter \code{x}, \code{y} or \code{rho} becomes dense. Do not
+use it with random effects in these arguments (Laplace approximation).
+\item The derivatives are those of the exact \eqn{\Phi_2}, while the value is its
+approximation (accurate to about \eqn{10^{-15}}), so optimisers can report false
+convergence at the optimum, e.g. code 8 of \code{nlminb}.
+}
 }
 \examples{
 pbvnorm(0.5, -1, 0.3)

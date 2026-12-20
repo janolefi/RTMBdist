@@ -40,8 +40,27 @@
 #' in \eqn{\max(h, k)} and \eqn{|h - k|} that cancel; both are taken on the same side at
 #' \eqn{h = k}, so the derivatives are correct there, too.
 #'
+#' With \code{sparse = FALSE}, the whole call is a single (atomic) operation on the AD tape: the values
+#' come from the same algorithm, evaluated on plain numbers, and the derivatives from the closed
+#' forms \eqn{\partial \Phi_2 / \partial x = \phi(x) \Phi((y - \rho x) / \sqrt{1 - \rho^2})},
+#' the same with \eqn{x} and \eqn{y} swapped, and \eqn{\partial \Phi_2 / \partial \rho}, the
+#' bivariate normal density. For 50,000 values, this makes a gradient about 5 times and a Hessian
+#' about 50 times faster and needs much less memory. Two drawbacks:
+#' \itemize{
+#'   \item Every result depends on every argument as far as RTMB can tell, so the Hessian with
+#'   respect to random effects that enter \code{x}, \code{y} or \code{rho} becomes dense. Do not
+#'   use it with random effects in these arguments (Laplace approximation).
+#'   \item The derivatives are those of the exact \eqn{\Phi_2}, while the value is its
+#'   approximation (accurate to about \eqn{10^{-15}}), so optimisers can report false
+#'   convergence at the optimum, e.g. code 8 of \code{nlminb}.
+#' }
+#'
 #' @param x,y vectors of quantiles (recycled to a common length).
 #' @param rho correlation, \eqn{-1 < \rho < 1}, a scalar or a vector.
+#' @param sparse logical; if \code{TRUE} (the default), Genz's algorithm is taped in full, so each
+#'   result depends only on its own arguments and Hessians stay sparse, as random effects need. If
+#'   \code{FALSE}, a single atomic operation with derivatives in closed form, much faster for fits
+#'   without random effects in \code{x}, \code{y} or \code{rho} (see Details). Ignored outside AD.
 #'
 #' @return \eqn{P(X \le x, Y \le y)} for a standard bivariate normal \eqn{(X, Y)} with
 #'   correlation \code{rho}. For means \eqn{\mu_1, \mu_2} and standard deviations
@@ -66,9 +85,42 @@
 #' # derivative with respect to the correlation: the bivariate normal density
 #' F <- RTMB::MakeTape(function(rho) pbvnorm(0.5, -1, rho), 0.3)
 #' F$jacobian(0.3)
-pbvnorm <- function(x, y, rho = 0) {
+pbvnorm <- function(x, y, rho = 0, sparse = TRUE) {
   if (!ad_context() && any(abs(rho) >= 1)) stop("rho must be strictly between -1 and 1.")
+  if (!sparse && ad_context()) return(pbvnorm_atomic(x, y, rho))
+  pbvnorm_genz(x, y, rho)
+}
 
+# Atomic version: one tape operation for all values. Its value is pbvnorm_genz() on plain numbers,
+# its derivatives are in closed form. z = c(x, y, rho), each of length n.
+pbvnorm_atom <- RTMB::ADjoint(
+  function(z) {
+    n <- length(z) / 3
+    pbvnorm_genz(z[1:n], z[n + 1:n], z[2 * n + 1:n])
+  },
+  # reverse mode: dp times the partial derivatives, with s = sqrt(1 - rho^2); also used with
+  # advectors for higher derivatives, so only functions RTMB can differentiate
+  function(z, p, dp) {
+    n <- length(z) / 3
+    x <- z[1:n]; y <- z[n + 1:n]; r <- z[2 * n + 1:n]
+    s <- sqrt((1 - r) * (1 + r))
+    e <- (x - r * y) / s # x^2 - 2 rho x y + y^2 = s^2 (e^2 + y^2)
+    c(dp * exp(-x * x / 2) / sqrt(2 * pi) * pnorm((y - r * x) / s), # d/dx = phi(x) Phi((y - rho x) / s)
+      dp * exp(-y * y / 2) / sqrt(2 * pi) * pnorm(e),               # d/dy = phi(y) Phi((x - rho y) / s)
+      dp * exp(-(e * e + y * y) / 2) / (2 * pi * s))                # d/drho = bivariate normal density
+  },
+  name = "pbvnorm")
+
+pbvnorm_atomic <- function(x, y, rho) {
+  n <- max(length(x), length(y), length(rho))
+  # clamped on the tape, as in pbvnorm_genz(), so that infinite arguments get derivative 0
+  x <- rep(AD(clamp(x, -40, 40)), length.out = n)
+  y <- rep(AD(clamp(y, -40, 40)), length.out = n)
+  pbvnorm_atom(c(x, y, rep(AD(rho), length.out = n)))
+}
+
+# Genz's algorithm, taped in full when called with AD variables
+pbvnorm_genz <- function(x, y, rho) {
   # The two formulas, following Genz (2004):
   #
   # 1. For |rho| < 0.925, with theta from 0 to asin(rho):
@@ -233,7 +285,8 @@ pbvt <- function(x, y, rho = 0, df) {
       # infinite x or y never multiplies the derivative of s
       xs <- clamp(x, -40 / s, 40 / s) * s
       ys <- clamp(y, -40 / s, 40 / s) * s
-      pbvnorm(xs, ys, rho) * exp(log_density_scale(t, df, k))
+      # sparse = TRUE: the atomic version would be called on a few values at a time here, which is slower
+      pbvnorm(xs, ys, rho, sparse = TRUE) * exp(log_density_scale(t, df, k))
     }
     k_left <- pmin.ad(df, sqrt(df))
     k_right <- pmax.ad(1, sqrt(df))

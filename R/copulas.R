@@ -261,6 +261,9 @@ cindep <- function() {
 #'
 #' @param rho Correlation parameter (\eqn{-1 < \rho < 1}).
 #' @param rotation Rotation of the copula in degrees: 0, 90, 180 or 270, see \code{\link{dcopula}}.
+#' @param sparse logical; passed to \code{\link{pbvnorm}} for the distribution function
+#'   \code{C}, needed only for discrete margins. \code{FALSE} makes fits much faster, but must not
+#'   be used with random effects in the margins or in \code{rho}.
 #'
 #' @return A copula object of class \code{bicopula}: a list with the log density \code{logc},
 #' the distribution function \code{C} and the h-functions \code{h1} and \code{h2}, each a
@@ -294,7 +297,7 @@ cindep <- function() {
 #' x <- c(1, 4)
 #' d1 <- dpois(x, 3, log = TRUE); p1 <- ppois(x, 3)
 #' dcopula_custom(d1, d2, p1, p2, copula = cgaussian(0.5), discrete = TRUE, log = TRUE)
-cgaussian <- function(rho = 0, rotation = 0) {
+cgaussian <- function(rho = 0, rotation = 0, sparse = TRUE) {
   s <- sqrt(1 - rho * rho) # conditional standard deviation of z2 given z1
   h1 <- function(u, v) pnorm((qnorm(v) - rho * qnorm(u)) / s) # z2 given z1 is N(rho z1, 1 - rho^2)
   cop <- new_bicopula("Gaussian", list(rho = rho),
@@ -305,7 +308,7 @@ cgaussian <- function(rho = 0, rotation = 0) {
       -0.5 * log1p(-rho * rho) -
         0.5 / (1 - rho * rho) * (z1 * z1 - 2 * rho * z1 * z2 + z2 * z2) + 0.5 * (z1 * z1 + z2 * z2)
     },
-    C = function(u, v) pbvnorm(qnorm(u), qnorm(v), rho), # the bivariate normal distribution function
+    C = function(u, v) pbvnorm(qnorm(u), qnorm(v), rho, sparse), # the bivariate normal distribution function
     h1 = h1,
     h2 = function(u, v) h1(v, u)) # the copula is exchangeable, so h2 is h1 with u and v swapped
   rotate_bicopula(cop, rotation)
