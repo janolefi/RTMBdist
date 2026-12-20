@@ -8,7 +8,7 @@ three arguments.
 ## Usage
 
 ``` r
-pbvnorm(x, y, rho = 0)
+pbvnorm(x, y, rho = 0, sparse = TRUE)
 ```
 
 ## Arguments
@@ -20,6 +20,14 @@ pbvnorm(x, y, rho = 0)
 - rho:
 
   correlation, \\-1 \< \rho \< 1\\, a scalar or a vector.
+
+- sparse:
+
+  logical; if `TRUE` (the default), Genz's algorithm is taped in full,
+  so each result depends only on its own arguments and Hessians stay
+  sparse, as random effects need. If `FALSE`, a single atomic operation
+  with derivatives in closed form, much faster for fits without random
+  effects in `x`, `y` or `rho` (see Details). Ignored outside AD.
 
 ## Value
 
@@ -68,6 +76,24 @@ can be estimated and cross \\\|\rho\| = 0.925\\ during the optimisation.
 The result for \\\|\rho\| \ge 0.925\\ has kinks in \\\max(h, k)\\ and
 \\\|h - k\|\\ that cancel; both are taken on the same side at \\h = k\\,
 so the derivatives are correct there, too.
+
+With `sparse = FALSE`, the whole call is a single (atomic) operation on
+the AD tape: the values come from the same algorithm, evaluated on plain
+numbers, and the derivatives from the closed forms \\\partial \Phi_2 /
+\partial x = \phi(x) \Phi((y - \rho x) / \sqrt{1 - \rho^2})\\, the same
+with \\x\\ and \\y\\ swapped, and \\\partial \Phi_2 / \partial \rho\\,
+the bivariate normal density. For 50,000 values, this makes a gradient
+about 5 times and a Hessian about 50 times faster and needs much less
+memory. Two drawbacks:
+
+- Every result depends on every argument as far as RTMB can tell, so the
+  Hessian with respect to random effects that enter `x`, `y` or `rho`
+  becomes dense. Do not use it with random effects in these arguments
+  (Laplace approximation).
+
+- The derivatives are those of the exact \\\Phi_2\\, while the value is
+  its approximation (accurate to about \\10^{-15}\\), so optimisers can
+  report false convergence at the optimum, e.g. code 8 of `nlminb`.
 
 ## References
 

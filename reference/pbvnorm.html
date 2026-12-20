@@ -50,7 +50,7 @@ differentiation with <code>RTMB</code> with respect to all three arguments.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">pbvnorm</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, rho <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">pbvnorm</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, rho <span class="op">=</span> <span class="fl">0</span>, sparse <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -63,6 +63,13 @@ differentiation with <code>RTMB</code> with respect to all three arguments.</p>
 
 <dt id="arg-rho">rho<a class="anchor" aria-label="anchor" href="#arg-rho"></a></dt>
 <dd><p>correlation, \(-1 &lt; \rho &lt; 1\), a scalar or a vector.</p></dd>
+
+
+<dt id="arg-sparse">sparse<a class="anchor" aria-label="anchor" href="#arg-sparse"></a></dt>
+<dd><p>logical; if <code>TRUE</code> (the default), Genz's algorithm is taped in full, so each
+result depends only on its own arguments and Hessians stay sparse, as random effects need. If
+<code>FALSE</code>, a single atomic operation with derivatives in closed form, much faster for fits
+without random effects in <code>x</code>, <code>y</code> or <code>rho</code> (see Details). Ignored outside AD.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -106,7 +113,18 @@ by a switch that is recorded on the tape, so that <code>rho</code> can be estima
 \(|\rho| = 0.925\) during the optimisation. The result for \(|\rho| \ge 0.925\) has kinks
 in \(\max(h, k)\) and \(|h - k|\) that cancel; both are taken on the same side at
 \(h = k\), so the derivatives are correct there, too.</p>
-    </div>
+<p>With <code>sparse = FALSE</code>, the whole call is a single (atomic) operation on the AD tape: the values
+come from the same algorithm, evaluated on plain numbers, and the derivatives from the closed
+forms \(\partial \Phi_2 / \partial x = \phi(x) \Phi((y - \rho x) / \sqrt{1 - \rho^2})\),
+the same with \(x\) and \(y\) swapped, and \(\partial \Phi_2 / \partial \rho\), the
+bivariate normal density. For 50,000 values, this makes a gradient about 5 times and a Hessian
+about 50 times faster and needs much less memory. Two drawbacks:</p><ul><li><p>Every result depends on every argument as far as RTMB can tell, so the Hessian with
+respect to random effects that enter <code>x</code>, <code>y</code> or <code>rho</code> becomes dense. Do not
+use it with random effects in these arguments (Laplace approximation).</p></li>
+<li><p>The derivatives are those of the exact \(\Phi_2\), while the value is its
+approximation (accurate to about \(10^{-15}\)), so optimisers can report false
+convergence at the optimum, e.g. code 8 of <code>nlminb</code>.</p></li>
+</ul></div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Genz, A. (2004) Numerical computation of rectangular bivariate and trivariate normal and t

@@ -44,7 +44,7 @@
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">cgaussian</span><span class="op">(</span>rho <span class="op">=</span> <span class="fl">0</span>, rotation <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">cgaussian</span><span class="op">(</span>rho <span class="op">=</span> <span class="fl">0</span>, rotation <span class="op">=</span> <span class="fl">0</span>, sparse <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -57,6 +57,12 @@
 
 <dt id="arg-rotation">rotation<a class="anchor" aria-label="anchor" href="#arg-rotation"></a></dt>
 <dd><p>Rotation of the copula in degrees: 0, 90, 180 or 270, see <code><a href="dcopula.html">dcopula</a></code>.</p></dd>
+
+
+<dt id="arg-sparse">sparse<a class="anchor" aria-label="anchor" href="#arg-sparse"></a></dt>
+<dd><p>logical; passed to <code><a href="pbvnorm.html">pbvnorm</a></code> for the distribution function
+<code>C</code>, needed only for discrete margins. <code>FALSE</code> makes fits much faster, but must not
+be used with random effects in the margins or in <code>rho</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

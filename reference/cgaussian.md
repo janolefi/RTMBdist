@@ -6,7 +6,7 @@ Constructs the bivariate Gaussian copula as a copula object for
 ## Usage
 
 ``` r
-cgaussian(rho = 0, rotation = 0)
+cgaussian(rho = 0, rotation = 0, sparse = TRUE)
 ```
 
 ## Arguments
@@ -19,6 +19,14 @@ cgaussian(rho = 0, rotation = 0)
 
   Rotation of the copula in degrees: 0, 90, 180 or 270, see
   [`dcopula`](https://janolefi.github.io/RTMBdist/reference/dcopula.md).
+
+- sparse:
+
+  logical; passed to
+  [`pbvnorm`](https://janolefi.github.io/RTMBdist/reference/pbvnorm.md)
+  for the distribution function `C`, needed only for discrete margins.
+  `FALSE` makes fits much faster, but must not be used with random
+  effects in the margins or in `rho`.
 
 ## Value
 
